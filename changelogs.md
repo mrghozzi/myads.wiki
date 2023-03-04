@@ -1,0 +1,50 @@
+# v3.0.5-beta `work in progress`
+[https://github.com/mrghozzi/myads/discussions/37](https://github.com/mrghozzi/myads/discussions/37)
+# v3.0.4-beta
+* Add: French language
+* fix: some bugs
+# v3.0.3-beta
+* Improvement: multi-language
+* Fix: Some errors in templates
+* Add: Number of views for text ads
+# v3.0.2-beta
+* Addition: Find out who interacted with the posts in the community
+* Fix: Some errors in templates
+# v3.0.1-beta
+* Fix: Error on product update page
+* Addition: The ability to change the user's password from the admin panel
+* Fix: Error in the number of posts by the user on his personal page
+* Fix: Some errors in templates
+* FIX: Error editing ads when activating manager mode
+* Fix: Error showing some components about visitors assigned to members (such as: the number of points and the edit box for posts)
+* Improvement: Multilingualism
+* Fix: Error calculating the number of incoming notifications and messages
+* Addition: The option to block educational links from members and visitors to the site
+* Improvement: Posts from plugin codes
+* Fix: Error in admin panel when long links or long names appear
+* Add: The ability to add footer ads.
+* Add: human verification code when registering a new account
+* Add: Widgets (suggested users) can be controlled from the admin panel widgets page
+# v3.0.0-beta
+* ***[Update]*** : in general appearance (updated all templates and updated Bootstrap library to v4.4.1
+* ***[Add]*** : Publish text posts
+* ***[Addition]*** : The system for interacting with publications (👍❤️👎☺️😄😮😡😢)
+* ***[Delete]*** : Sharing posts between members to be rebuilt again in future versions
+* ***[Improvement]*** : posting images within the community and removing the (beta) tag
+* ***[Improvement]*** : the store, adding sections and deleting the (beta) tag
+* ***[Improvement]*** : notifications and messages system
+* ***[Improvement]*** : the community comments system and adding the ability to comment on links
+* ***[Update]*** : Forum and Website Directory
+* ***[Update]*** : User's personal page
+* ***[Update]*** : Sitemap and rebuilding
+# v2.4.6
+* Fix : A problem with responsive ad banners appearing
+* Various fixes and script preparation for the transition to the 3rd generation
+# v2.4.5
+* Fix some bugs during installation
+* Some minor tweaks
+# v2.4.4
+* Fix : the problem of editing posts.
+* Fix : multiple pages.
+* Improve : the appearance of posts.
+* Addition: Automatic update of the latest "myads" updates.
