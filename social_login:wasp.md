@@ -4,7 +4,7 @@
 ## Create a new app
 
 
-[www.wasp.gq/create-app](www.wasp.gq/create-app)
+[www.wasp.gq/create-app](https://www.wasp.gq/create-app)
 
 - See this example
 
