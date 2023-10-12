@@ -1,15 +1,15 @@
 # v3.0.6-beta `work in progress`
 [https://github.com/mrghozzi/myads/discussions/40](https://github.com/mrghozzi/myads/discussions/40)
 # v3.0.5-beta
-*Fix: Message template and add `reloadChat()` to even see incoming messages without resorting to reloading the page.
-*Fix: Wrongly translated dates.
-*Improvement: List of ad banners.
-*Fix: Error with writing editor in store knowledge base.
-*Fix: Error when a white page appears when entering a non-existent member page.
-*Fix: The problem of entering a member profile whose name consists of numbers only.
-*Add: Earn points by posting in the community and participating in posts and comments.
-*Add: Stats Box widgets.
-*Fix: Problem showing posts.
+* Fix: Message template and add `reloadChat()` to even see incoming messages without resorting to reloading the page.
+* Fix: Wrongly translated dates.
+* Improvement: List of ad banners.
+* Fix: Error with writing editor in store knowledge base.
+* Fix: Error when a white page appears when entering a non-existent member page.
+* Fix: The problem of entering a member profile whose name consists of numbers only.
+* Add: Earn points by posting in the community and participating in posts and comments.
+* Add: Stats Box widgets.
+* Fix: Problem showing posts.
 # v3.0.4-beta
 * Add: French language
 * fix: some bugs
