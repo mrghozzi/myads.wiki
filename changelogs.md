@@ -1,5 +1,15 @@
-# v3.0.6-beta `work in progress`
-[https://github.com/mrghozzi/myads/discussions/40](https://github.com/mrghozzi/myads/discussions/40)
+# v3.1.0 `work in progress`
+[#53](https://github.com/mrghozzi/myads/discussions/53)
+# v3.0.6-beta
+* Fix: security bugs.
+* Added: PTS History.
+* Fix: Syntax error in language files.
+* Fix: Error in site directory notifications.
+* Added: Button to report ads.
+* Improve the template /follow.php
+* Change: Twitter logo
+* Update: Font Awesome library to version v6.4.2
+* Improvement: The appearance of forum topics in the portal
 # v3.0.5-beta
 * Fix: Message template and add `reloadChat()` to even see incoming messages without resorting to reloading the page.
 * Fix: Wrongly translated dates.
