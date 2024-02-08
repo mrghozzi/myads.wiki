@@ -1,5 +1,14 @@
 # v3.1.0 `work in progress`
-[#53](https://github.com/mrghozzi/myads/discussions/53)
+* **Improvement**: Site directory
+* **Update**: privacy policy
+* **Fix**: Error in advertisement manager template
+* **Improvement**: admin_nav & admin_home template
+* **Addition**: Follow all posts or posts from those you follow in the community
+* **Improvement**: Private message template
+* **Improvement**: Community posts and images template
+* **Fix**: Bugs and vulnerabilities
+* **Addition**: The ability to arrange forum categories
+* **Added**: Description of forum categories
 # v3.0.6-beta
 * Fix: security bugs.
 * Added: PTS History.
