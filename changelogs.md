@@ -1,4 +1,4 @@
-# v3.1.0 `work in progress`
+# v3.1.0
 * **Improvement**: Site directory
 * **Update**: privacy policy
 * **Fix**: Error in advertisement manager template
