@@ -1,3 +1,12 @@
+# Work on update v3.2.0 has started
+* **Fix**: Multiple security bugs.
+* **Delete**: Share and login from `wasp.gq`
+* **Add**: Share via telegram
+* **Add**: Added `<nav>` to divide posts in the member's profile
+* **Add**: Friends page (following from both sides)
+* **Improvement**: Multilingual system
+* **Fix**: Update system to the latest version
+* **Fix**: Multiple page issue in the forum
 # v3.1.0
 * **Improvement**: Site directory
 * **Update**: privacy policy
