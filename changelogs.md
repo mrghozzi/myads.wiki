@@ -4,7 +4,7 @@
 * **Add**: Share via telegram
 * **Add**: Added `<nav>` to divide posts in the member's profile
 * **Add**: Friends page (following from both sides)
-* **Improvement**: Multilingual system
+* **Improvement**: Multi-language system
 * **Fix**: Update system to the latest version
 * **Fix**: Multiple page issue in the forum
 # v3.1.0
