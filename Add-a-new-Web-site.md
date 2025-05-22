@@ -23,7 +23,7 @@ Keywords | Text Input | Comma-separated list of keywords for search indexing.
 <p data-start="1289" data-end="1353"><strong data-start="1289" data-end="1314">Submit (<code data-start="1299" data-end="1304">نشر</code>) Button</strong>: Triggers the form submission process.</p>
 </li>
 <li data-start="1354" data-end="1444">
-<p data-start="1356" data-end="1444"><strong data-start="1356" data-end="1377">Help (<code data-start="1364" data-end="1367">?</code>) Button</strong>: Optionally provides tooltips or guidance (assumed based on icon).</p>
+<p data-start="1356" data-end="1444"><strong data-start="1356" data-end="1377">Help (<code data-start="1364" data-end="1367">?</code>) Button</strong>: Optionally provides tooltips or guidance .</p>
 </li>
 </ul>
 <hr data-start="1446" data-end="1449">
