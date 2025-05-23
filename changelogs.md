@@ -7,6 +7,8 @@
 * **Improvement**: Multi-language system
 * **Fix**: Update system to the latest version
 * **Fix**: Multiple page issue in the forum
+* **Improvement**: Visit Exchange System
+* **Add**: Auto-copy feature when clicking on text boxes in `b_code.php`, `l_code.php` and `r_code.php` pages
 # v3.1.0
 * **Improvement**: Site directory
 * **Update**: privacy policy
