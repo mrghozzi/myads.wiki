@@ -9,6 +9,9 @@
 * **Fix**: Multiple page issue in the forum
 * **Improvement**: Visit Exchange System
 * **Add**: Auto-copy feature when clicking on text boxes in `b_code.php`, `l_code.php` and `r_code.php` pages
+* **Improvement**: message list
+* **Add**: notifications when ads are blocked, enabled, or removed
+* **Add**: a copy link button for community posts
 # v3.1.0
 * **Improvement**: Site directory
 * **Update**: privacy policy
