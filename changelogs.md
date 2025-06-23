@@ -12,6 +12,7 @@
 * **Improvement**: message list
 * **Add**: notifications when ads are blocked, enabled, or removed
 * **Add**: a copy link button for community posts
+* **Add**: The ability to publish works in the store in exchange for points (PTS).
 # v3.1.0
 * **Improvement**: Site directory
 * **Update**: privacy policy
