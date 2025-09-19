@@ -1,4 +1,4 @@
-# Work on update v3.2.0 has started
+# v3.2.0
 * **Fix**: Multiple security bugs.
 * **Delete**: Share and login from `wasp.gq`
 * **Add**: Share via telegram
