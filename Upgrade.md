@@ -1,4 +1,4 @@
-## Upgrading from legacy v3.2.x
+## Upgrading from legacy v3.2.x or v4.x.x
 
 Since v4.0 is a complete rewrite to Laravel, the upgrade process preserves your data while moving it to the new architecture.
 
