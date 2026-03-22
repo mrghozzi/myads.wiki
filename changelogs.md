@@ -1,3 +1,36 @@
+# v4.1.2
+> **Patch Release** - RTL, Smart Ads, and ad code fixes.
+
+### 🎨 UI & Responsive Fixes
+* **Fix**: Fixed a bug where the profile page (`/u/{username}`) content disappears to the far right on mobile devices when switching to RTL mode.
+* **Fix**: Resolved an infinite scrolling bug on Community, Directory, Forum, and Profile pages where the loader occasionally stopped fetching older posts.
+* **Fix**: Fixed an AJAX parsing error on infinite scroll and other API endpoints caused by UTF-8 BOM encodings in language files.
+
+### Smart Ads & Embed Code
+* **Fix**: Smart Ads code page (`/ads/smart/code`) now shows a direct built-in preview of the latest active owned smart ad instead of relying on the live loader response.
+* **Fix**: Smart ad serving (`smart.php`) now tries eligible ads from other members first, then falls back to the publisher's own smart ad when no external campaign matches.
+* **Fix**: Self-fallback smart ads no longer award points, consume `nsmart`, or record impression/click tracking when the publisher's own ad is shown as a fallback.
+* **Improvement**: Added clearer Smart Ads code page messaging and empty-state translations across all shipped languages.
+
+### Text Ads & Link Code
+* **Fix**: Responsive text ads served from `/l_code` now open ad clicks in a new browser tab.
+
+### Store Editor & Product Flow
+* **Improvement**: Redesigned the store product create page (`/store/create`) and product update page (`/store/{name}/update`) into a clearer shared editor layout with stronger card hierarchy and a reusable file source picker.
+* **Improvement**: Store file delivery now uses a unified `ZIP Upload / Direct Link` switcher with a single `linkzip` submission contract, clearer upload feedback, and safer reusable frontend logic.
+* **Fix**: Product updates now redirect back to the product detail page after publishing instead of staying on the update form.
+* **Fix**: Product detail pages now surface success flash messages after creating or updating a store product.
+* **Fix**: The product create page keeps the `SCEditor` experience on `textarea#editor1`, preserving rich content submission for the main topic body.
+* **Improvement**: Product update pages now show file version history inside a collapsible card instead of mixing it directly into the edit form.
+
+### Store Product & Knowledgebase Experience
+* **Improvement**: Rebuilt the store product page (`/store/{name}`) into a stronger product shell with clearer hierarchy, publisher summary, stat tiles, and a single actions menu.
+* **Add**: Product pages now support inline reporting for the product and its publisher, while owners and admins can manage the same page from the new actions menu.
+* **Fix**: Deleting a product from its detail page now redirects back to `/store` with a visible success flash, while the existing JSON delete response remains compatible with current JavaScript clients.
+* **Improvement**: Rebuilt the shared knowledgebase experience across `/kb/{name}`, `/kb/{name}:{article}`, `/edk/{name}:{article}`, `/pgk/{name}:{article}`, `/hkd/{name}:{article}`, and `/kb/{name}?st={name}` with a unified product-linked shell and clearer review/editor layouts.
+* **Add**: Knowledgebase topics now support inline reporting for the topic itself and for the current topic publisher, with guest-authored topics hiding publisher report actions automatically.
+* **Add**: Admin reports now recognize a dedicated Knowledgebase report type and link directly back to the current KB topic preview.
+
 # v4.1.1
 > **Patch Release** - Store enhancements, UI, RTL, and translation fixes.
 
