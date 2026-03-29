@@ -1,3 +1,239 @@
+# v4.2.0
+> **Feature Release** - Community feed overhaul, profile hub privacy, admin ACL, and platform integrations.
+
+### 📊 Admin Analytics & Charts (Community Stats)
+* **Add**: Introduced a new **Community Stats Charts** section in the Admin Dashboard (`/admin`).
+* **Add**: **30-Day Activity Visualization**: Two new interactive line charts (Chart.js) visualizing trends over the last 30 days.
+    *   **Posts Chart**: Tracks new content by type — **Text Posts**, **Link Posts**, **Gallery Posts**, **Forum Topics**, **Store Products**, **Order Requests**, and **News Articles**.
+    *   **Engagement Chart**: Tracks community interactions — **Forum Comments**, **Store Comments**, **Order Comments**, **Directory Comments**, **Forum Reactions**, **Store Reactions**, and **New Member Follows**.
+* **Add**: **Reaction Counters Widget**: A new horizontal stats bar below the charts showing total counts for all 8 reaction types: `Like`, `Love`, `Dislike`, `Funny`, `Wow`, `Sad`, `Angry`, and `Happy`.
+* **Add**: Support for the **Dislike** reaction type in both timeline charts and total counters.
+* **i18n**: Added comprehensive translation keys for all 15+ new chart labels and categories across Arabic and English.
+* **Architecture**: Implemented a performant backend query logic in `AdminController.index` using `DB::raw` and `FROM_UNIXTIME` for grouped daily stats across disparate tables (`status`, `f_coment`, `options`, `like`).
+* **UI/UX**: Refined chart containers with fixed heights (`350px`) to prevent layout jumping and ensure consistency with the Duralux admin theme.
+
+### 🔍 Advanced Inventory Filters
+* **Add**: Implemented a new **Advanced Filter System** for admin inventory pages: `/admin/banners`, `/admin/links`, `/admin/smart-ads`, and `/admin/visits`.
+* **Add**: Multiple filter fields based on data type (text, date, number, dropdown select) for comprehensive search capabilities.
+* **Add**: Support for **AND/OR logic** to combine filters, allowing for more precise data retrieval.
+* **Add**: "Apply Filter" and "Reset" buttons for easy management of filter settings.
+* **Add**: Display of **results count** after filtering to provide immediate feedback on search outcomes.
+* **Add**: User preference saving for filter settings, ensuring that preferred filters are retained across sessions.
+* **Improvement**: Standardized UI components, CSS styles, JavaScript functionality, data structure, and responsive behavior across all affected admin inventory pages.
+* **i18n**: Added new translation keys for all filter-related labels and messages across all 9 supported languages.
+* **Tests**: Added `AdminInventoryFiltersTest` to cover functional testing of the new filter system, including saved preferences and AND/OR logic.
+
+### Security Suite
+* **Add**: Introduced a dedicated **Security** admin area at `/admin/security` with a new ACL module, Duralux sidebar entry, main settings page, IP ban management, member session audit log, and admin password confirmation flow.
+* **Add**: Added centralized `SecuritySettings` backed by `options` (`o_type = security_settings`) for link/domain blacklists, cooldowns, registration caps, login throttling, admin reconfirmation, private message encryption, and public member IDs.
+* **Add**: Added `SecurityPolicyService`, `LocalUrlSafetyInspector`, and `SecurityThrottleService` to enforce local URL safety rules and per-member cooldowns across registration, login, posts, comments, forum topics, private messages, link previews, and banner/link/smart/visit ads.
+* **Add**: Added global `BlockBannedIp` and `TrackMemberSecuritySession` middleware plus the `security_ip_bans` and `security_member_sessions` tables for whole-site IP blocking and revocable member session tracking.
+* **Add**: Added `users.public_uid` with backward-compatible public shortcut routing so `/u/id/{id}` can redirect toward canonical public IDs when enabled.
+* **Add**: Added optional at-rest encryption for newly created private messages using `enc:` payloads and Laravel `Crypt`, while keeping legacy plaintext messages readable.
+* **Improvement**: Private message URLs now use encrypted conversation identifiers on `messages/{id}` while legacy numeric links remain compatible.
+* **Improvement**: Mixed legacy/private-message threads now show a lightweight in-thread notice when newer encrypted messages begin, so both participants can clearly distinguish the encrypted section.
+* **Fix**: Header and sidebar avatar/profile shortcuts now respect `public_member_ids_enabled` and switch to public short-profile identifiers immediately.
+* **i18n**: Added security/admin translation keys across all 9 supported languages.
+* **Tests**: Added `SecuritySuiteFeatureTest` covering security ACL access, admin password confirmation middleware, private message encryption, and public profile shortcut identifiers.
+
+### Update Safety & Backups
+* **Add**: Introduced a hard safety layer for test execution using `.env.testing`, `database/testing.sqlite`, and `TestingSafetyGuard` so automated tests can no longer touch the live MySQL database.
+* **Add**: Added `php artisan myads:update:preflight` and `UpdateSafetyService` to verify the active database connection, writable update paths, pending migrations, and destructive operations before any upgrade is allowed to continue.
+* **Improvement**: The admin updater now blocks execution unless the operator confirms that both the database and files were backed up, and it runs maintenance mode plus `migrate --force` / `optimize:clear` only after safety checks pass.
+* **Docs**: Added a dedicated Git upgrade guide and strengthened installation/upgrade documentation with explicit backup requirements and warnings against `migrate:fresh`, `db:wipe`, and non-isolated test runs.
+
+### Promoted Community Posts
+* **Add**: Introduced a full **Promoted Posts** system for community activity, allowing members to promote eligible posts they own from `/portal` using `PTS`.
+* **Add**: Added a dedicated member flow from the post settings menu to `/ads/posts/{status}/promote`, including campaign setup, smart quote preview, points affordability checks, and launch confirmation.
+* **Add**: Added `status_promotions`, `StatusPromotion`, `StatusPromotionService`, `StatusPromotionPricingService`, and `StatusPromotionSettings` to support campaign storage, smart pricing, delivery pacing, progress tracking, and admin-configurable limits.
+* **Add**: Added member and admin management pages for promoted posts, including `/ads/posts`, `/admin/ads/posts`, and `/admin/ads/posts/settings`, with integration into the existing ads ACL module.
+* **Add**: Promoted posts now appear inside `/portal?filter=all` alongside organic activity with a visible **Ad** label, pacing controls, non-adjacent insertion rules, and per-viewer cooldown protection.
+* **Improvement**: Added support for promotion objectives based on views, comments, reactions, or campaign duration in days, with smart `PTS` pricing and delivery-cap calculations.
+* **Improvement**: Added campaign progress monitoring for members and administrators, including `active`, `completed`, `expired`, `paused`, and `budget_capped` statuses plus owner notifications for campaign milestones.
+* **Fix**: Resolved AJAX quote loading on the promoted-post setup page so campaign pricing works correctly even when MYADS is installed in a subdirectory such as `/myads`.
+* **Fix**: Resolved infinite-scroll loading on `/portal` so additional community posts continue loading correctly when follow-up pagination URLs are generated from subdirectory or mixed-base paths.
+* **i18n**: Added promoted-post translation coverage across all 9 supported languages for member flows, admin settings, statuses, notifications, and pricing labels.
+* **Tests**: Added feature coverage for promoted-post purchase rules, quote validation, feed injection, budget-capped campaigns, admin settings, member dashboards, and portal follow-up page loading.
+
+### 🗺️ Sitemap & Privacy
+* **Add**: Implemented a comprehensive **Sitemap Privacy Suite** that enforces author privacy and forum visibility rules across the search engine index.
+* **Add**: Integrated `visible()` scope for Topics and Users, ensuring "Private" and "Followers-only" content is excluded from guest crawlers.
+* **Add**: Added a dedicated **Forum Category Section** to the sitemap to improve SEO discoverability for public boards.
+* **Add**: Automated exclusion of restricted forum topics belonging to members-only or moderator-only categories.
+* **Improvement**: Hardened `SitemapController` with schema-safe queries and robust date parsing for legacy timestamps.
+
+### 👥 Users & Admin Roles
+* **Fix**: Resolved an issue in the Admin Panel (`/admin/users`) where verified users (`ucheck`) were incorrectly displayed as Admins in the Role column and filter.
+* **Add**: Introduced sortable columns in the Admin Users table (Username, Role, Connection Status, Points) with persistent sorting via pagination.
+* **Add**: Added a visual verification badge (<i class="bi bi-patch-check-fill"></i>) next to verified usernames in the Admin Users list.
+
+### 🔌 Plugins & Themes System
+* **Add**: Advanced Plugin & Theme management system with a secure thumbnail delivery route.
+* **Add**: Real-time update checking via GitHub API, featuring version badges and "Update Now" links.
+* **Add**: Interactive **Changelog Modal** that fetches and displays release notes directly from GitHub.
+* **Add**: Support for **Thumbnails** in the admin panel (checks `plugin.json`/`theme.json` or falls back to `screenshot.png`).
+* **Add**: Compatibility locking using the new `min_myads` metadata field to ensure system stability.
+* **Security**: Deletion of active plugins or themes is now restricted to prevent system breakage.
+* **Architecture**: Standardized `plugins/` and `themes/` directory tracking in Git while keeping contents ignored.
+* **Dev Resources**: Created comprehensive `PLUGIN_GUIDE.md` and `THEME_GUIDE.md` for third-party developers.
+* **i18n**: Added new translation keys for plugin/theme management across all 9 supported languages.
+
+### 🏆 Gamification & Badges
+* **Add**: Introduced a new **Badges Hub** (`/badges`) featuring a premium responsive grid for browsing all community achievements.
+* **Add**: Implemented 12 brand-new unlockable badges across various categories:
+    * **Community Activity**: `Night Owl` (late-night posting), `Social Butterfly` (follow count), `Point Millionaire` (wealth milestone).
+    * **Marketplace & Directory**: `Marketplace Collector` (store additions), `Directory Guru` (site listings), `Knowledge Contributor` (wiki articles).
+    * **Orders System**: `Order Pioneer` (first request), `Best Helper` (winning offers), `Top Bidder` (participation), `Highly Rated` (5-star feedback).
+    * **Forum**: `Forum Veteran` (topic count), `Helpful Member` (replies), `Topic Starter` (diversity), `Expert Moderator` (moderation actions).
+* **Add**: Integrated **Visual Progress Tracking** with animated progress bars and status tags (Locked/Unlocked) for every badge.
+* **Add**: Enhanced **Badge Icons** using a curated set of FontAwesome 6 icons specifically matched to each achievement.
+* **Improvement**: Rebuilt the **Badge Showcase** on member profiles to support the new dynamic icons and localized badge names.
+* **Architecture**: Hardened `GamificationService` with silent error handling and automatic activity triggers across Store, Directory, Orders, and Forum modules.
+* **i18n**: Fully localized all badge titles, descriptions, and hub interfaces across all 9 supported languages.
+* **Fix**: Resolved an issue where the **Highly Rated** badge was not- Fix: Corrected misspelled `v_visited` and implemented surfing progress recording in `GamificationService`.
+
+### [Order Requests]
+- Fix: Added error and validation feedback to order creation page for better debugging.
+- Fix: Corrected reaction type in `Status` model to align with `ReactionController` (Type 6).
+- Fix: Separated order social comments (`order_comment`) from bids (`o_order`) in `CommentController` to fix broken counters.
+- Fix: (Systemic) Database encoding transition to `utf8mb4` to support Arabic content.
+* **Fix**: Resolved progress tracking for the **Active Surfer** badge by implementing visit recording and correcting a typo in the criteria query.
+* **UI/UX**: Implemented a modern "Badges Hub" header with dynamic gradients, RTL support, and mobile-responsive layouts.
+
+### 🌐 Localization & i18n
+* **Improvement**: Conducted a full synchronization of all translation files with the English master (`lang/en/messages.php`).
+* **Fix**: Repaired missing or broken translation keys for Arabic, German, Spanish, Persian, French, Italian, Portuguese, and Turkish.
+* **i18n**: Standardized the localization architecture, ensuring consistent PHP array formatting across all language packs.
+* **Fix**: Corrected RTL layout issues in the Badges Hub and Profile sections for better alignment in Arabic and Persian modes.
+
+### 💼 Services & Order Requests
+* **Add**: Introduced a standalone **Order Request System** for website owners to hire service providers (developers, designers, writers).
+* **Add**: Automatic social integration where new order requests are published as interactive cards in the **Community Feed**.
+* **Add**: Dedicated browsing and creation interfaces for order requests, supporting category filtering and budget tracking.
+* **Add**: Direct messaging integration from order request cards to facilitate quick communication between owners and providers.
+* **Add**: **Engagement Enhancements**: Implemented advanced sorting (Newest, Most Active, Highest Rated), "Best Offer" selection by owners, and a mutual rating system for orders and participants.
+* **Gamification**: Integrated with `PointLedgerService` to award PTS for posting orders, bidding, and winning the "Best Offer" selection.
+* **Management**: Added order closure functionality for owners and site administrators, with automated information notifications.
+
+### 📰 News & Community Portal
+* **Fix**: Resolved an issue where news posts appeared on the profile page of the admin who created them; news now strictly appears only in the Community Portal feed (`/portal`).
+* **Fix**: Resolved `500 Internal Server Error` when posting news by fixing missing `statu` and `img` database columns.
+* **Add**: News articles are now automatically posted to the Community Portal feed (`/portal`) upon creation.
+* **Add**: News articles in the portal now display uploaded images dynamically with a default cover fallback.
+* **Improvement**: Updated `FeedService` to rank current news articles by recency and engagement.
+* **Improvement**: News articles are now searchable via the community portal search bar.
+
+### SEO & Indexing Suite
+* **Add**: Introduced a centralized SEO engine for public pages, unifying titles, descriptions, canonical tags, robots directives, Open Graph, Twitter cards, and structured data output.
+* **Add**: Added a full `/admin/seo` suite with Dashboard, Settings, Head Meta, Rules, and Indexing screens for managing and auditing search visibility.
+* **Add**: Added local SEO analytics with charts for page views, unique visitors, bot hits, top scopes, and top content pages.
+* **Add**: Added optional Google Analytics 4 integration through a GA4 Measurement ID with safe injection on public indexable pages only.
+* **Improvement**: `robots.txt` is now managed dynamically from the admin panel instead of blocking indexing site-wide, with full support for multi-site `APP_URL` configurations.
+* **Improvement**: `sitemap.xml` now respects `lastmod`, skips `noindex` content, and stays aligned with published public resources using absolute URLs.
+* **Fix**: Resolved `500 Internal Server Error` on the SEO Indexing admin page by naming the dynamic robots route.
+* **Fix**: Hardened `SitemapController` and `SeoAuditService` with robust `try-catch` blocks and `V420SchemaService` to prevent 500 errors during database instability or incomplete upgrades.
+* **Improvement**: Standardized `RobotsTxtService` for consistent, dynamic sitemap URL generation across all server environments.
+* **i18n**: Added SEO translation keys across all 9 supported languages and removed hardcoded SEO admin strings.
+
+### Community Feed & Composer
+* **Add**: Expanded `POST /status/create` to support `text`, `link`, `gallery`, and `repost` publishing flows while remaining compatible with legacy `s_type` inputs.
+* **Add**: Added URL preview fetching via `POST /status/link-preview`, optional Directory saves from the same composer flow, and automatic duplicate suppression so generated Directory statuses no longer appear twice in `/portal?filter=all`.
+* **Add**: Added multi-image gallery publishing with support for up to 10 images per post, persisted through `forum_attachments` while preserving legacy `image_post` compatibility.
+* **Add**: Added quote reposts backed by `status_reposts`, repost counters in activity cards, and repost notifications to original authors.
+* **Improvement**: Refactored gallery posts to store attachments in `public/upload/` and decoupled them from forum moderation logic (Pin/Lock).
+* **Improvement**: Redesigned the gallery view (`/t{id}`) into a premium responsive image grid and simplified the editor for non-forum gallery posts.
+* **Improvement**: Reworked `/portal?filter=all` around a hybrid ranking model that blends recency, follows, author affinity, content affinity, social proof, reactions, comments, reposts, capped view boosts, and diversity penalties with a 5-minute cache.
+* **Improvement**: Kept `/portal?filter=me` chronological for followed accounts and the current member while excluding duplicated directory statuses from the ranked feed.
+* **Improvement**: Activity cards now render link previews, galleries, repost embeds, repost counts, and quote repost actions more consistently across supported content types.
+* **Standardization**: Unified post and comment deletion into a single, robust 'in-place' confirmation system across all platform modules (Forum, Store, Directory, Orders).
+* **UI/UX**: Replaced inconsistent native browser confirmation dialogs with premium theme-integrated confirmation boxes that replace content in-place for a seamless experience.
+* **Architecture**: Centralized deletion logic in `master.blade.php` with support for type-specific API routing and dynamic container targeting.
+
+### 📚 Wiki & Markdown Knowledgebase
+* **Feature**: Transformed the legacy Knowledgebase into a collaborative **Wiki-style system** with a dedicated creation flow for missing articles.
+* **Add**: Integrated **StackEdit** for a premium, Markdown-first editing experience with real-time preview and full-screen support.
+* **Add**: Implemented a high-performance **AJAX Preview System** that allows side-by-side review of historical and pending article versions.
+* **Improvement**: Optimized the Wiki layout for **RTL (Right-to-Left)** languages, ensuring the preview area and sidebar are correctly aligned.
+* **Architecture**: Integrated `marked.js` and `DOMPurify` for secure client-side Markdown rendering and XSS prevention.
+* **Fix**: Resolved UI issues where the site header overlapped with the StackEdit editor using dynamic JavaScript-based positioning.
+* **i18n**: Added new translation keys for the StackEdit editor across all 9 supported languages.
+
+### Mentions, Notifications & Formatting
+* **Add**: Added server-side `@mentions` extraction and storage through `status_mentions` for both posts and comments, including member notifications without self-notify behavior.
+* **Add**: Added `GET /mentions/users?q=` lookup support for composer/autocomplete integrations and filtered it through member privacy rules.
+* **Improvement**: Unified text formatting for community posts and comments so hashtags, safe links, Markdown, and mentions now flow through shared formatter services instead of Blade regex fragments.
+
+### Profile Hub, Privacy & Gamification
+* **Add**: Added `/settings/privacy` with per-member controls for profile, about, photos, followers, following, points history, direct messages, mentions, reposts, and online status visibility.
+* **Improvement**: Enforced the new privacy rules across profile tabs, SEO profile descriptions, direct messaging, mention delivery, repost delivery, and profile navigation visibility.
+* **Add**: Added badge showcase management via `/settings/badges`, badge display on profile pages, and a refreshed points history ledger on `/history`.
+* **Improvement**: Rebuilt profile `About Me` around `users.sig`, upgraded `/u/{username}?tab=photos`, and refreshed `/history` toward a more profile-hub style layout.
+* **Add**: Introduced `point_transactions`, `badges`, `user_badges`, `badge_showcase`, `quests`, and `quest_progress` with seeded v1 milestones and daily/weekly quests for posts, comments, reactions, reposts, and follow growth.
+### 🏆 Premium Quests & Gamification
+*   **Add**: Introduced a new **Premium Quests Page** (`/quests`) with a high-fidelity "MyAds_Default_Theme" design, featuring fluid animations and entrance effects.
+*   **Add**: Implemented 5 brand-new repeatable quests: **New Connections** (Follows), **Forum Starter** (Topics), **Web Explorer** (Directory), **Tool Collector** (Store), and **Service Helper** (Order Bids).
+*   **Improvement**: Enhanced the **Daily Quests Sidebar Widget** with a prominent "All Quests" button and a direct "History" link for improved user navigation.
+*   **Architecture**: Integrated quest event hooks across `ProfileController`, `ForumController`, `StoreController`, `DirectoryController`, `AuthController`, and `CommentController`.
+*   **Maintenance**: Built a centralized `repairQuestData` service and a dedicated migration (`2026_03_26_040000_fix_legacy_quest_icons.php`) to permanently correct icon mappings and target counts.
+*   **Automation**: Quest data repair is now automatically triggered during **System Installations**, **Dashboard Updates**, and through the **Admin Maintenance** "Repair Database" tool.
+*   **i18n**: Fully localized all new quest strings and widget actions across all **9 supported languages**.
+
+### 🏛️ Forum & Category Management
+* **Add**: Introduced **Forum Category Visibility Controls**, allowing administrators to restrict access to specific categories and their topics based on user roles (Everyone, Registered Members, or Moderators/Admins only).
+* **Add**: Implemented **Safe Category Deletion** with mandatory topic migration. Administrators must now select a target category to move existing topics to before a category can be deleted, preventing accidental data loss.
+* **i18n**: Added comprehensive translation keys for visibility settings and deletion migration flows across all supported languages.
+* **Fix**: Resolved `500 Internal Server Error` when updating forum categories by refactoring `AdminController.php` to use a secure whitelisted input flow for model updates.
+* **Add**: Integrated a premium searchable **FontAwesome 6 Icon Picker** in the forum category admin panel, replacing the legacy static dropdown with a dynamic, real-time preview component.
+* **Add**: Massive expansion of the available icon set, featuring over **250+ curated FontAwesome 6 icons** across categories like Places, Transport, Digital, and Brands (including user-requested icons like PlayStation, Bilibili, and Satellite).
+* **Improvement**: Standardized the icon selector to follow the **Duralux Admin** design pattern (hstack, gap-3), providing interactive previews and better alignment inside the selection box.
+* **i18n**: Added missing `select_icon` translation keys for all supported locales to ensure a localized interface for the new icon picker.
+* **Add**: Dedicated **SEO Sidebar Section**, moving all search-related tools (Dashboard, Settings, Head Meta, Rules, Indexing) into a standalone menu for better organization.
+
+### Admin ACL & Forum Navigation
+* **Add**: Added `/admin/admins` CRUD for site administrators with full-access and module-scoped permissions backed by `site_admins`.
+* **Improvement**: Centralized admin authorization through `AdminAccessService`, updated `AdminMiddleware`, and wired admin navigation visibility to module-based access rules.
+* **Security**: Locked `user_id=1` as the default super-admin, preventing scoped admins from managing administrators and preventing super-admin removal.
+* **Add**: Permanent **Admin Maintenance Dashboard** (`/admin/maintenance`) for cache clearing, database migrations, and table optimization (Repair & Optimize) directly from the browser.
+* **Add**: Integrated "System Maintenance" link into the admin sidebar under the "Options" menu for quick system recovery.
+* **Delete**: Safely removed the temporary `maintenance.php` web utility after successful integration into the secure admin panel.
+* **Improvement**: Switched forum category pages `/f{id}` from infinite-scroll loading to standard HTML pagination with 20 topics per page.
+
+### 🧩 Portal Widgets
+* **Add**: Expanded the platform's widget system with new dynamic components for the Community Portal and Member Profiles.
+* **Add**: **Latest Orders**: A new sidebar widget that fetches and displays the 5 most recent service requests from the marketplace with live categorization and budget tracking.
+* **Add**: **Badge Showcase**: A personalized widget for authenticated members that renders their manually selected and showcased achievements directly in the sidebar.
+* **Add**: **Daily Quests**: An interactive gamification widget that tracks and displays real-time progress for daily milestones (Posts, Comments, Reactions, Visits) with visual progress bars.
+* **Standardization**: Unified the Portal Sidebar widget ecosystem, ensuring all "Latest Content" blocks (Topics, News, Products, Sites, Orders) follow a consistent design pattern and localized title management.
+* **Improvement**: Updated the Admin Widget management interface to support the new v4.2.0 widget types and unified the selection dropdown with localized labels.
+* **i18n**: Added comprehensive translation keys for all new widget labels and states in both English and Arabic.
+
+### i18n, Recovery & Validation
+* **Fix**: Repaired corrupted v4.2.0 locale entries and ensured the new community, privacy, badge, quest, mention, repost, and admin ACL keys are present across all 9 shipped locales.
+* **Fix**: Added centralized v4.2.0 schema detection with graceful fallback handling so missing upgrade tables such as `site_admins`, `user_privacy_settings`, and `status_link_previews` no longer trigger `500` errors on `/portal`, profile pages, forum topic cards, sidebars, and other authenticated surfaces.
+* **Fix**: Hardened `/portal` activity cards and repost embeds against legacy feed rows whose author account no longer exists, so missing users now fall back to translated placeholders instead of triggering Blade `500` errors.
+* **Fix**: Settings and admin pages that depend on incomplete v4.2.0 tables now render upgrade notices and block writes with friendly translated messages instead of crashing, while public reads continue in compatibility mode where possible.
+* **Fix**: Resolved a critical syntax error in `AdminController@validatedBannerSize` that caused 500 errors across several admin panel surfaces.
+* **Add**: Manual `.env` loader in `bootstrap/app.php` to ensure correct configuration loading in restrictive hosting environments.
+* **Add**: Added a dedicated repair migration for the March 23, 2026 social feed extension schema and new fallback-focused feature coverage for incomplete-upgrade scenarios.
+* **Add**: Added feature coverage for social publishing, mention privacy, profile privacy enforcement, badge showcase limits, admin ACL, portal feed deduplication and chronology, forum pagination, and v4.2.0 translation key coverage.
+* **Validation**: Verified updated PHP files with `php -l`, confirmed the new routes during route inspection, and ran the dedicated `V420*` feature test suite successfully.
+
+### 🛒 Store & Product Management
+* **Add**: Introduced a robust **Product Suspension System**. Administrators can now suspend specific products, hiding them from the public store index and search results while maintaining access for owners and admins.
+* **Add**: High-visibility **Suspension Notice** displayed on the product page for owners and administrators to clearly identify the product status.
+* **Add**: **Status Badges** for suspended products in store preview cards for an improved administrative workflow.
+* **Add**: **Automated Update Notifications**. The system now automatically publishes a community feed post whenever a product owner updates their product version, increasing visibility for new releases.
+* **i18n**: Added comprehensive translation keys for product suspension and update labels across all 9 supported languages.
+* **Architecture**: Overrode the `visible` scope in the `Product` model to seamlessly integrate with `HasPrivacy` while enforcing new suspension visibility rules.
+
+### 🖼️ Community Feed & Directory Modernization
+* **Add**: Introduced a premium **"Superdesign"** card layout for directory and forum activities, featuring high-fidelity visuals, shadow depth, and localized RTL support.
+* **Add**: Implemented a **Persistent Image System** that stores website banners in the database, providing returning users with an instant visual experience without waiting for background fetches.
+* **Add**: Introduced **Asynchronous Lazy Loading** for directory images using the **Intersection Observer API** and a dedicated AJAX endpoint, significantly reducing initial page load times and bandwidth.
+* **Improvement**: Implemented a **"Stale-While-Revalidate"** logic for directory images; the system displays the stored image immediately while revalidating and updating it in the background if a change is detected.
+* **Add**: Enhanced **Broken Link Detection** with automatic 404 status persistence, displaying a specialized alert icon and preventing redundant external fetches for dead links.
+* **Standardization**: Unified directory image fallbacks and placeholders across the Community Feed, Website Directory, and Member Profiles.
+
 # v4.1.3
 > **Patch Release** - Embed delivery, routing, and Smart Ads reliability fixes.
 
