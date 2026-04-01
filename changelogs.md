@@ -1,3 +1,72 @@
+# v4.2.2
+> **Corrective Release** - User Social Links, admin extensions redesign, stability fixes, and localization polish.
+
+### ✍️ Content Editing Modernization
+*   **Editor**: Replaced the legacy `sceditor` with `StackEdit` for all rich content editing fields in the following areas:
+    *   **Admin News**: `/admin/news` (create and edit news articles).
+    *   **Store Product Creation**: `/store/create` (main product body/description).
+    *   **Store Product Update**: `/store/{name}/update` (new version description/release notes).
+    *   **Admin Product Edit**: `/admin/products/{id}/edit` (main product body/description).
+*   **Editor**: Enhanced public news display (`/news/{id}`) to now correctly render Markdown content using `marked.js` and `DOMPurify`, ensuring new StackEdit-generated content is beautifully displayed.
+*   **Editor**: Enhanced store product display (`/store/{name}`) to correctly render Markdown for main product details (`o_valuer`) and product file descriptions (in versions tab) using `marked.js` and `DOMPurify`.
+
+### ⚡ Inline Editing for Store
+*   **Add**: Introduced inline editing functionality for the main product **Topic Body** directly from the `/store/{name}` public page.
+    *   **Access**: Available to product publishers and site administrators.
+    *   **Editor**: Utilizes `StackEdit` for a seamless Markdown editing experience.
+    *   **UX**: Features AJAX-based saving with real-time feedback (`Saving...`, `Saved!`) without page reload.
+    *   **UI**: "Edit Topic" button integrated into the product's action menu for quick access.
+*   **Add**: Introduced inline editing functionality for the main product **Details (Description)** (`o_valuer`) directly from the `/store/{name}` public page.
+    *   **Access**: Available to product publishers and site administrators.
+    *   **Editor**: Utilizes `StackEdit` for a seamless Markdown editing experience.
+    *   **UX**: Features AJAX-based saving with real-time feedback (`Saving...`, `Saved!`) without page reload.
+    *   **UI**: "Edit Product" button integrated into the Details tab for direct content modification.
+*   **Fix**: Improved topic retrieval logic in `StoreController` for the `/store/{name}` page to ensure the associated forum topic is correctly fetched, enabling the inline editing functionality where applicable.
+
+### 🌍 Localization & i18n
+*   **Add**: Added new translation keys (`saving`, `saved`, `topic_updated`) across all 9 supported languages to support the new inline editing features.
+
+### 🔗 User Social Links
+* **Add**: Introduced a new **Social Links** section in the user settings (`/settings/social`).
+* **Add**: Support for **10 major platforms**: Facebook, Twitter (X), Vkontakte, LinkedIn, Instagram, YouTube, Threads, Reddit, GitHub, and **ADStn**.
+* **Add**: Brand-specific icons and colors for every platform, including a high-fidelity integration for the ADStn community platform.
+* **Add**: Smart URL normalization engine that clean-validates handles and URLs into standardized profile links.
+* **Improvement**: Integrated the social links widget into the member profile hub, positioned elegantly below the badges section.
+* **i18n**: Fully localized platform names and social settings labels across all **9 supported languages**.
+
+### 🎨 UI & UX Modernization
+* **Improvement**: Standardized the **Floating Label** behavior across the **Social Links** settings (`/settings/social`), **Registration** (Verification Code), and **Order Request** creation pages (`/orders/create`) by enforcing the `active` class on themed form inputs for a more consistent and polished UI.
+* **Improvement**: Overhauled the **Forum Categories** admin interface (`/admin/forum/categories`) with a "Superdesign" aesthetic, featuring glassmorphic headers, modern card layouts, and refined CRUD modals.
+* **Improvement**: Modernized the **Directory Categories** admin interface (`/admin/directory/categories`) with a matching glassmorphic design, hierarchical visual cues, and improved table layouts.
+*   **Improvement**: Redesigned the **Plugins** admin page (`/admin/plugins`) into a modern extension hub with a hero header, live stats, responsive management cards, reusable changelog/delete modals, and lazy-loaded previews.
+*   **Improvement**: Enhanced the **Plugin Deletion Workflow** by implementing a client-side safety check that intercepts the deletion modal for active plugins. It now displays a localized warning and hides the delete action until the plugin is deactivated, ensuring a safer management experience across all **9 supported languages**.
+* **Improvement**: Redesigned the **Themes** admin page (`/admin/themes`) with the same Duralux-aligned visual system, including a hero header, status chips, richer preview cards, clearer activation/update actions, and responsive gallery behavior.
+* **Improvement**: Redesigned the **Reports** admin page (`/admin/reports`) into a dedicated moderation hub with a hero header, moderation stats, modern report cards, clearer reporter/target actions, and a responsive review queue while preserving the existing review and delete flows.
+* **Improvement**: Enhanced the visual hierarchy of the **Add Category** buttons on management pages, using high-contrast "pop" colors (Warning/Primary) to distinguish them from the background.
+* **Architecture**: Introduced shared admin partials for the new extension management shell and report-specific moderation styles so Plugins, Themes, and Reports stay visually consistent without duplicating heavy UI markup.
+* **i18n**: Added missing translation keys for category lists, descriptions, placeholder text, plugin/theme management labels, report moderation copy, extension stats, modal content, and action feedback across all **9 supported languages**.
+
+### 🛡️ Core Stability & Database
+* **Fix**: Resolved `Integrity constraint violation` when creating or updating Forum and Directory categories without a description by enforcing default empty strings in `AdminController`.
+* **Fix**: Created a repair migration to make `txt` and `metakeywords` columns `nullable` for `f_cat` and `directory_cat` tables.
+* **Refactor**: Simplified `storeNews` logic in the Admin panel to remove redundant input handling.
+* **Fix**: Standardized translation key usage in `deleteDirectoryCategory`.
+* **Fix**: Corrected the plugin deletion flow so success is only reported when deletion actually returns `true`; active or blocked plugins now surface a translated error message instead of a false success notice.
+* **Fix**: Resolved the **Reported Content Removed** false state on `/admin/reports` for **Order Requests** and reported request publishers by unifying report type handling for both current and legacy report flows (`6/99` and `701/702`).
+* **Improvement**: Refactored admin report target resolution into a centralized controller path, reducing scattered per-row lookup logic and improving consistency for Directory, Forum, News, Store, Knowledgebase, Ads, Orders, and User reports.
+
+### 🌍 Localization & UX
+* **Improvement**: Replaced technical placeholders (`confirm_suspend`) with descriptive, human-readable confirmation messages across all **9 supported languages**.
+* **Improvement**: Removed remaining visible English fallback copy from the Plugins and Themes admin pages so extension management now follows the active locale more consistently.
+* **Improvement**: Added localized moderation copy for the redesigned Reports admin experience, including queue descriptions and reviewed-state labels across all **9 supported languages**.
+* **Policy**: Updated technical documentation (`Agents.md`) with new safety guidelines for AI agents regarding terminal command execution.
+
+### 🛠️ Metadata & Encoding
+* **Fix**: Implemented robust character encoding detection and conversion in `LinkPreviewService` to resolve "strange symbols" (mojibake) in community link previews, especially for sites missing charset headers or using legacy encodings (Windows-1256, ISO-8859-6).
+* **Improvement**: `LinkPreviewService` now explicitly hints UTF-8 to `DOMDocument` using pseudo-XML declarations, preventing default fallback to Latin-1 for Arabic content.
+* **Refactor**: Unified website metadata extraction in `DirectoryController` (`fetchMetadata`) by integrating the improved `LinkPreviewService`, ensuring consistent title, description, and keyword retrieval while reducing code duplication.
+* **Add**: Added keyword (meta keywords) extraction support to `LinkPreviewService` to maintain feature parity across discovery modules.
+
 # v4.2.1
 > **Patch Release** - Version consistency, installer metadata fixes, and update flow polish.
 
