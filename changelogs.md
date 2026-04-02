@@ -1,3 +1,37 @@
+# v4.2.3
+> **Corrective Release** — User slug synchronization, RTL post layout fixes, and UI consistency.
+
+### 🔐 Users & Admin Management
+* **Fix**: Resolved an issue where updating a member's slug (username) in the admin panel would break their public profile URL; the system now correctly synchronizes the `username` field in the `users` table with the unique `options` identifier.
+* **Fix**: Corrected the slug update redirect in the admin panel to ensure administrators are returned to the correct user entry after a successful name change.
+
+### 🎨 UI & RTL Modernization
+* **Fix**: Overhauled the **RTL layout** for community activity posts and forum topics to ensure visual consistency in Arabic and Persian locales.
+    * **Avatar Position**: Moved the user's avatar to the right side of the post header.
+    * **Action Icons**: Relocated the settings dropdown (three dots) and the post-category sticker (globe, blog, gallery icons) to the left side.
+    * **Padding & Spacing**: Implemented specialized padding rules to ensure post metadata and usernames correctly clear both the avatar and the action icons.
+* **Architecture**: Introduced the `activity-post-card` hook across `wrapper.blade.php`, `forum/post.blade.php`, and `forum/image.blade.php` to centralize RTL layout logic and prevent layout drift in future updates.
+
+### 🛡️ Core Stability
+* **Fix**: Resolved layout clipping on forum topic pages in RTL mode where long titles could overlap with the absolutely positioned action icons.
+
+### Admin Premium Refresh
+* **Improvement**: Expanded the Duralux-aligned "premium admin" redesign across a wide set of management pages, including users, pages, ads monitoring, banners, links, smart ads, visits, knowledgebase, forum settings/moderators, emojis, products, menus, site ads, SEO, Security, Settings, Maintenance, Admins, Plugins, Themes, Reports, and category management screens.
+* **Improvement**: Standardized admin pages around shared `admin-hero`, `admin-panel`, `admin-suite-nav`, `admin-control-grid`, `admin-action-tiles`, and `admin-form-workspace` patterns through the shared `admin-redesign.css` layer while preserving all existing routes, form contracts, filters, and AJAX flows.
+* **Fix**: Added an explicit `admin_shell_header_mode` contract in the admin layout so pages with custom hero headers can suppress the lightweight shell header instead of rendering duplicated top sections.
+* **Fix**: Migrated remaining legacy `page-header` screens and suite pages toward the new hero contract, improving placement on desktop/mobile and preventing awkward stacked headers inside the admin shell.
+
+### Ads, Inventory & Moderation Polish
+* **Fix**: Resolved dropdown clipping on shared `Filter` controls for `/admin/users`, `/admin/banners`, `/admin/links`, `/admin/smart-ads`, and `/admin/visits` so the full filter panel now renders correctly inside the redesigned admin hero.
+* **Fix**: Resolved a `500 Internal Server Error` on `/admin/ads/posts` caused by an undefined status badge variable in the promoted-posts monitoring view.
+* **Improvement**: Added stronger, high-contrast visual status badges for promoted-post campaign states on `/admin/ads/posts` so `active`, `paused`, `completed`, `expired`, and `budget_capped` campaigns are easier to scan against the admin background.
+* **Add**: Added admin-side editing for visit ads directly from the `/admin/visits` table through an inline modal flow, preserving the existing update route and field contract.
+
+### Translation Workspace & Localization
+* **Improvement**: Rebuilt `/admin/languages/{id}/terms` into a dedicated translation workspace with a sticky search/filter toolbar, progress counters, accordion-based term cards, multiline auto-growing textareas, and a separate extra-keys section so long strings remain readable without horizontal expansion.
+* **Add**: Added translation-workspace UI labels, counters, and status copy across all 9 supported language packs to support the new admin translation flow.
+* **Fix**: Corrected mojibake/encoding issues in the Arabic and Persian language files for the newly added translation-workspace keys.
+
 # v4.2.2
 > **Corrective Release** - User Social Links, admin extensions redesign, stability fixes, and localization polish.
 
