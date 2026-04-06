@@ -1,3 +1,99 @@
+# v4.2.4
+> **Feature Release** — Public extension catalogs, ZIP manifest parsing, and remote marketplace browsing.
+
+### Marketplace Extensions
+* **Add**: Added public marketplace extension feeds at `/api/marketplace/extensions/plugins` and `/api/marketplace/extensions/themes` so MYADS sites can expose remote plugin and theme catalogs in JSON.
+* **Add**: Added ZIP manifest parsing for marketplace extensions, reading `plugin.json` or `theme.json` from the latest store package and caching the generated catalog for faster responses.
+* **Add**: Added a new `Marketplace` tab to `/admin/plugins` and `/admin/themes` with browse-only cards that open remote product pages on `https://www.adstn.ovh` without changing local install or upgrade behavior.
+* **Improvement**: Added the official `themes` store category while keeping legacy `templates` products readable for compatibility and merge logic in the marketplace theme feed.
+
+### 📤 External Sharing & Developer Tools
+* **Feature**: Introduced the **External Share API** (`/share`), allowing third-party websites to integrate a "Share on MYADS" button.
+* **Add**: Added support for the `text` query parameter on `/share`, which automatically pre-fills the community post composer with the provided content (including links, hashtags, and mentions).
+* **Feature**: Added a dedicated **Developer Documentation** page (`/developer`) with technical guides, HTML/JS code examples, and best practices for site owners to integrate MYADS sharing.
+* **i18n**: Fully localized the sharing interface and developer documentation across all **9 supported languages**, including specialized Arabic terminology for "External Share API".
+* **Improvement**: Enhanced the core post composer (`add_post.blade.php`) with a fallback mechanism that prioritizes URL parameters when no old form input is present.
+
+
+### 🎨 Admin Panel Architecture (Super-Independence)
+* **Feature**: Decoupled the **Admin Panel Templates** from the primary public theme. Admin templates now reside in a dedicated root-level `admin_themes/` directory, ensuring that future admin panel redesigns do not affect the public site design.
+* **Architecture**: Introduced a new `admin::` view namespace in `AppServiceProvider` that dynamically resolves templates based on the active admin theme stored in the `options` table.
+* **Add**: Added a dedicated **Admin Theme** setting in `/admin/settings`, allowing administrators to switch admin panel designs independently from the main site theme.
+* **Helper**: Introduced the `admin_asset()` helper to manage admin-specific CSS, JS, and image assets, ensuring they are served from the independent `admin_themes/` repository.
+* **Cleanup**: Migrated 39+ controllers to use the new `admin::` namespace and purged legacy admin templates from the default public theme, resulting in a cleaner and more modular codebase.
+
+### 🔌 Plugins Management
+* **Feature**: Introduced a new **Plugin Details Modal** in the admin panel (`/admin/plugins`), allowing administrators to view comprehensive plugin documentation and metadata without leaving the dashboard.
+* **Add**: Support for local documentation files:
+    * `README.md`: Rendered as the main plugin description.
+    * `changelogs.md`: Displayed in a dedicated "Changelog" tab.
+    * `screenshots.md`: Displayed in a "Screenshots" tab.
+* **Improvement**: Dynamic tab visibility: The "Changelog" and "Screenshots" tabs are now automatically hidden if the corresponding files are missing.
+* **Architecture**: Integrated `marked.js` and `DOMPurify` for secure client-side Markdown rendering of local plugin documentation.
+* **i18n**: Added new translation keys for plugin documentation labels (`screenshots`, `requires_myads`, `adstn_page`, `plugin_website`) across all supported languages.
+
+### 🌍 Internationalization & Localization
+* **Architecture**: Relocated the **Default Language** setting from the General Settings page to the dedicated **Languages** management interface, providing a more contextual workflow.
+* **Feature**: Added a "Set as Default" one-click action for all installed languages, allowing administrators to switch the site's primary locale without manually entering ISO codes.
+* **UI**: Introduced a visual "Default" indicator (Star badge) in the languages table to clearly identify the active site-wide locale.
+* **i18n**: Added new translation strings for `default`, `set_as_default`, and success notifications across shared language packs.
+
+### 🧹 Feature Purge & Cleanup
+* **Removal**: Permanently removed the **Educational Links** (روابط تعليمية) feature from the entire platform to streamline the user and admin experience.
+* **Cleanup**: Purged `e_links` logic and help-center icon triggers from the User Dashboard, Forum, Visit Exchange, and Ads management screens.
+* **Database**: Updated the `Setting` model to exclude legacy `e_links` data while maintaining schema compatibility.
+### 🛡️ Admin Management & Fixes
+* **Fix**: Resolved a critical synchronization bug in the **User Edit** form (`/admin/users/{id}/edit`) where updating the "User Slug" would unintentionally overwrite the "Username".
+* **Improvement**: Decoupled **Username** and **User Slug** updates in the admin panel, allowing administrators to manage login identities and profile handles independently.
+* **Security**: Added robust unique validation for `username` and `email` during admin-side user updates to prevent accidental account conflicts.
+* **Fix**: Resolved `500 Internal Server Error` in the **Arabic Fixer** plugin after the admin template decoupling by correcting the layout namespace reference.
+* **Fix**: Corrected database table name mapping in the Arabic Fixer service to resolve failed character-fix operations on forum comments.
+
+### ⚡ Performance & Core Web Vitals
+* **Optimization**: Consolidated Google Fonts into a single HTTP/2 request and purged redundant `@import` rules to reduce font-loading latency.
+* **Optimization**: Implemented **Critical CSS inlining** for the header and layout grid, improving First Contentful Paint (FCP).
+* **Speed**: Leveraged the `media="print"` technique for non-critical stylesheets to prevent render-blocking and unblock the browser's main thread.
+* **Payload**: Reduced the initial page weight by minifying `styles.min.css` and critical inline theme-selection scripts in `master.blade.php`.
+* **Deferral**: Migrated **jQuery** and secondary UI plugins to the document footer with `defer` attributes, ensuring the visual page renders before heavy script execution.
+* **Stability (CLS)**: Eliminated **Cumulative Layout Shift** (CLS) by enforcing explicit dimensions for the header search bar, SVG icons, and site logos in both HTML and CSS.
+* **Architecture**: Added persistent resource hints (`preconnect`, `dns-prefetch`) for FontAwesome and DataTables CDNs to accelerate external asset resolution.
+* **Fix**: Resolved missing image dimensions for `Alert-icon.png` in ad serving templates, ensuring stable ad delivery.
+* **Fix**: Resolved a critical layout regression where misplaced script tags caused raw JavaScript to render as text and broke the theme toggle functionality.
+* **Fix**: Corrected a shared `content-grid` positioning regression that caused public pages to appear visually pushed to the right in desktop `LTR` mode by neutralizing the sidebar translation offset when the active locale is not RTL.
+* **Fix**: Corrected dark-mode `RTL` desktop alignment so the main page container stays centered instead of inheriting a forced right-side offset from the dark RTL override stylesheet.
+
+### 🛡️ Security & Privacy
+* **Feature**: Implemented strict enforcement of **Public Member IDs** for user profiles. When enabled in `/admin/security`, access to profiles via internal numeric IDs (e.g., `/u/1` or `/u/id/1`) is automatically blocked with a **404 Not Found** error, ensuring that internal identifiers are never exposed to the public.
+* **Feature**: Implemented strict enforcement of **Encrypted Conversation Keys** for private messages. When "Private message encryption" is enabled, access to conversations via numeric message IDs (e.g., `/messages/123`) is strictly disabled, forcing the use of secure, system-generated hash keys to prevent ID-enumeration and metadata discovery.
+
+### 📢 Site Ads & Inventory Reliability
+* **Feature**: Added **Bulk Deletion** capabilities for Site Ads and Visits (`/admin/banners`, `/admin/links`, `/admin/smart-ads`, and `/admin/visits`), allowing administrators to select multiple records and permanently delete them in a single action.
+* **Improvement**: Integrated a reactive deletion confirmation modal across all ad inventories that dynamically displays the total count of selected items to prevent accidental bulk deletions.
+* **Improvement**: Refactored the underlying deletion logic for banners, text ads, smart ads, and visits to ensure that the system automatically sends an unread, localized system notification to the ad owner whenever the administration deletes their ad (during both individual and bulk operations).
+* **Fix**: Resolved `500 Internal Server Error` and potential data corruption on the **Site Ads** management page (`/admin/site-ads`) when using the "Save All" feature.
+* **Fix**: Standardized individual ad saving logic to prevent cross-contamination between different ad slots (e.g., Header vs Footer) during update operations.
+* **Stability**: Implemented strict non-null enforcement for ad code fields, preventing SQL integrity violations when clearing ad content.
+
+### Ads Settings & Branding
+* **Add**: Added a dedicated `/admin/ads/settings` page for shared ad-delivery configuration, including the ad brand name, banner repeat window, and Smart Ads points divisor.
+* **Change**: Ad branding for banner, link, and smart ads now reads from database-backed ad settings instead of `APP_NAME` in `.env`, with graceful fallback to the site title and runtime config when needed.
+* **Change**: Removed banner repeat-window and Smart Ads divisor controls from `/admin/settings` so general site settings stay focused on site-wide metadata.
+* **Fix**: Resolved a `500 Internal Server Error` on `/b_code` by stabilizing the banner code page variable bootstrapping after the new ad-branding integration.
+
+### 👥 User Deletion & Data Integrity
+* **Feature**: Added **Bulk User Deletion** to the admin users management page (`/admin/users`), allowing administrators to select multiple members and permanently delete them in a single action.
+* **Improvement**: Added a reactive deletion confirmation modal that dynamically displays the total count of selected users to prevent accidental bulk deletions.
+* **Fix**: Resolved a critical SQL `Column not found` error (`uid`, `rid`) in the `deleteUser()` action that previously triggered a `500 Internal Server Error` during both individual and bulk user deletions.
+* **Fix**: Resolved `500 Internal Server Error` on `/u/{username}/followers` and `/u/{username}/following` pages when a deleted member still had follow records in the database.
+* **Fix**: Follower and following counts on profile pages no longer include deleted members, ensuring accurate statistics.
+* **Fix**: The `deleteUser()` and bulk delete admin actions now perform full cleanup of orphaned data: follow/reaction records, user options (slug, social links, point history), notifications, statuses, and messages.
+* **Security**: Enforced hard-coded protection logic inside the centralized `performUserDeletion` service to secure the super-admin account (ID 1) from being deleted during single or bulk operations.
+* **Add**: Added a null-safety guard to the `user_preview_landscape` partial to gracefully skip rendering for deleted users as a defense-in-depth layer.
+* **Add**: Added a new **Repair Orphaned Records** tool to the `/admin/maintenance` page, allowing administrators to clean up follow and reaction records linked to previously deleted members.
+* **Add**: Added a new **Repair Orphaned Content** tool to the `/admin/maintenance` page, allowing administrators to clean up orphaned comments and reactions linked to deleted posts, forum topics, directory listings, store products, and order requests across all content types.
+* **Add**: Added a new **Repair Orphaned Stats** tool to the `/admin/maintenance` page, allowing administrators to clean up orphaned view and click statistics from the `state` table for deleted ads.
+* **i18n**: Added translation keys for the bulk deletion interface (`delete_selected`, `selected_users_count`, `bulk_delete_warning`) and orphaned records tools across all **9 supported languages**.
+
 # v4.2.3
 > **Corrective Release** — User slug synchronization, RTL post layout fixes, and UI consistency.
 
