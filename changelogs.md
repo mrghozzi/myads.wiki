@@ -1,3 +1,31 @@
+# v4.2.5
+> **Feature Release** — Member session monitoring, security refinements, and maintenance polish.
+
+### 🛡️ Privacy & Security
+* **Feature**: Introduced **Member Session Monitoring** (`/settings/sessions`), allowing members to track and manage their active login sessions across all their devices and browsers.
+* **Add**: Support for **Remote Session Revocation**, enabling users to instantly end sessions on other devices or log out from the current device with a confirmation safety check.
+* **UI**: Implemented a premium "Superdesign" sessions dashboard featuring glassmorphism headers, device-aware icons (Laptop, Mobile, Tablet), and comprehensive session metadata (IP Address, Last Activity, Start Time).
+* **i18n**: Fully localized the session management interface, device types, and security notifications across all **9 supported languages**.
+* **Architecture**: Integrated session monitoring with `V420SchemaService` to ensure graceful fallback on non-upgraded databases and utilized `SecuritySessionService` for secure revocation logic.
+
+### 🛠️ Maintenance & Polish
+* **Fix**: Resolved a critical `500 Internal Server Error` on the **Admin Product Edit** page (`/admin/products/{id}/edit`) caused by nested parentheses in a Blade `@php` directive that mis-parsed during compilation; refactored the template to use stable `@php ... @endphp` blocks.
+* **Fix**: Resolved a potential `ParseError` on the **Admin Banner Edit** page (`/admin/banners/{id}/edit`) by standardizing the `@php` block syntax for better consistency and compilation reliability.
+* **Fix**: Resolved a 404 error on Marketplace API endpoints (`/api/marketplace/extensions/plugins` and `/api/marketplace/extensions/themes`) by correctly registering the `api.php` route file in the application bootstrap configuration.
+* **Fix**: Resolved a routing conflict where the product update page (`/store/{name}/update`) was being incorrectly intercepted by the store filtering route, ensuring the update form renders correctly for all products.
+* **Fix**: Resolved a script race condition on the Store creation page (`/store/create`) that prevented the "Upload Image" button from triggering and blocked the dynamic AJAX loading of subcategories when jQuery was deferred; refactored the image upload and category handlers to the global scope with safety retries to ensure consistent theme interaction.
+* **Refactor**: Overhauled the **Landing Page Statistics** on `welcome.blade.php` to provide a high-impact overview of platform growth, replacing legacy counters with accurate, real-time metrics for **Total Members**, **Active Ads**, **Total Posts**, and **Engagement** (Consolidated Comments + Reactions).
+* **i18n**: Enhanced localization for landing page statistics, providing branded and clear labels for the new community metrics in both Arabic and English.
+* **Feature**: Modernized the **Landing Page Footer** with interactive navigation links for **Sitemap**, **Developers**, **Privacy Policy**, and **Terms & Conditions**, featuring stylized FontAwesome icons and hover animations.
+* **Branding**: Integrated a dynamic "Powered by MyAds SEO Engine" attribution in the footer with automatic version tagging through `SystemVersion::tag()`.
+* **Add**: Introduced a new **Landing Footer Widget** (`widget_landing_footer`) that allows administrators to replicate the landing page's stylized footer in any sidebar (Portal, Forum, Profile, etc.) via the admin panel.
+* **Architecture**: Standardized the new footer widget around the `widget-box` design system, featuring theme-aware color palettes for both Light and Dark modes.
+* **Improvement**: Enhanced the **Widget System Flexibility** by removing legacy placement restrictions, allowing all widget types to be added to **Profile Sidebars** (`profile_left` and `profile_right`) for greater customization.
+* **Fix**: Resolved an issue where the **Reaction Counters** were failing to display in the Admin Dashboard (`/admin`) due to incorrect asset path resolution; updated the template to correctly source icons from the public theme directory via `theme_asset()`.
+* **Improvement**: Hardened the **Reaction Summary Logic** in the dashboard to provide a consistent engagement overview by automatically counting legacy or uncharacterized reactions as standard "likes."
+* **Fix**: Resolved an issue where the **Admin Dropdown Menus** (User profile and Language Switcher) were being cut off on the left side of the screen in RTL mode; implemented high-priority specificity overrides in `rtl.css` to ensure correct left-alignment and rightward expansion in Arabic and Persian locales.
+* **Security**: Updated **phpseclib/phpseclib** from `3.0.50` to `3.0.51` to ensure the latest security patches and cryptographic stability.
+
 # v4.2.4
 > **Feature Release** — Public extension catalogs, ZIP manifest parsing, and remote marketplace browsing.
 
@@ -451,6 +479,8 @@
 * **Add**: Enhanced **Broken Link Detection** with automatic 404 status persistence, displaying a specialized alert icon and preventing redundant external fetches for dead links.
 * **Standardization**: Unified directory image fallbacks and placeholders across the Community Feed, Website Directory, and Member Profiles.
 
+---
+
 # v4.1.3
 > **Patch Release** - Embed delivery, routing, and Smart Ads reliability fixes.
 
@@ -685,6 +715,8 @@
 * **Fix**: `Directory` model — added `date` to `$fillable` array (was silently dropped on create).
 * **Fix**: `InstallerController::finish()` — disable `APP_DEBUG` after installation for security.
 
+---
+
 # v4.0.0
 > **Major Release** — Complete rewrite from plain PHP to the Laravel framework.
 
@@ -789,6 +821,8 @@
 * **Delete**: Legacy `wasp.php` integration.
 * **Update**: Font Awesome, Bootstrap, and all frontend libraries to latest versions.
 
+---
+
 # v3.2.0
 * **Fix**: Multiple security bugs.
 * **Delete**: Share and login from `wasp.gq`
@@ -805,6 +839,9 @@
 * **Add**: a copy link button for community posts
 * **Add**: The ability to publish works in the store in exchange for points (PTS).
 * **Improvement**: UI and security in state and template files
+
+---
+
 # v3.1.0
 * **Improvement**: Site directory
 * **Update**: privacy policy
@@ -816,6 +853,9 @@
 * **Fix**: Bugs and vulnerabilities
 * **Addition**: The ability to arrange forum categories
 * **Added**: Description of forum categories
+
+---
+
 # v3.0.6-beta
 * Fix: security bugs.
 * Added: PTS History.
@@ -873,6 +913,9 @@
 * ***[Update]*** : Forum and Website Directory
 * ***[Update]*** : User's personal page
 * ***[Update]*** : Sitemap and rebuilding
+
+---
+
 # v2.4.6
 * Fix : A problem with responsive ad banners appearing
 * Various fixes and script preparation for the transition to the 3rd generation
