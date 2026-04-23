@@ -1,3 +1,134 @@
+# v4.3.0
+> **Strategic Release** — Preparing major platform advancements and core infrastructure updates.
+
+### Paid Subscriptions & Billing
+* **Feature**: Added an optional paid-subscriptions and billing system that administrators can enable or disable from `/admin/billing/settings` without affecting historical records.
+* **Add**: Introduced a full billing workspace in `/admin/billing` for plans, orders, transactions, currencies, gateways, and system-wide billing settings with ACL support through the new `billing` admin module.
+* **Add**: Added member-facing billing pages at `/plans`, `/settings/billing`, and `/billing/orders/{order}` for plan discovery, subscription history, hosted checkout follow-up, and secure bank-transfer receipt uploads.
+* **Fix**: Standardized subscription purchase bonuses (`PTS`, banner/link/smart credits) so they are granted exactly once per paid order, including queued-plan purchases, without being re-applied again on later activation.
+* **Fix**: Removed duplicate subscription-bonus history rows on upgraded installations by stopping the legacy `hest_pts` mirror for billing bonuses when `point_transactions` is available, while keeping fallback compatibility for incomplete upgrades.
+* **Add**: Expanded plan entitlements with a subscription-scoped **Verified Badge** and an **Extra Included Benefits** list that administrators can manage directly from `/admin/billing/plans`.
+* **Payments**: The first billing release supports `Stripe`, `PayPal`, and `Bank Transfer`, using hosted external checkout flows for cards and provider-managed payment pages while avoiding collection of personal payment data inside MYADS.
+* **Privacy**: Billing records now store only minimal payment metadata, external references, currency snapshots, and review notes while keeping gateway secrets encrypted and masked in the admin UI.
+* **UX**: Active subscription badges can now appear on member profile pages, and billing navigation is injected into both the Duralux admin sidebar and the member settings navigation when the feature is available.
+* **Compatibility**: Integrated the new billing surfaces with `V420SchemaService` so incomplete upgrades degrade gracefully with notices instead of fatal errors.
+* **Tests**: Added feature-test coverage for billing availability, bank-transfer upload and approval/rejection flows, queued-vs-extended subscriptions, admin ACL enforcement, and incomplete-upgrade fallback behavior.
+
+### Services Marketplace / Orders
+* **Feature**: Rebuilt `/orders` as a professional services marketplace with a Superdesign-guided member experience for discovery, request publishing, offer comparison, award flow, delivery tracking, and post-completion ratings.
+* **Fix**: Standardized owner avatar look in service marketplace requests.
+* **Fix**: Fixed profile picture overlap in order detail sidebar.
+* **Add**: Introduced first-class `order_offers` and `order_contracts` tables, separating structured provider offers from the generic comment system while preserving existing order URLs and community-feed integration.
+* **Workflow**: Standardized the order lifecycle around `open`, `awarded`, `in_progress`, `delivered`, `completed`, `cancelled`, and `closed`, with a derived `under_review` UI state for open requests that already received active offers.
+* **Member UX**: Rebuilt `/orders`, `/orders/create`, `/orders/{order}`, `/orders/mine`, and `/orders/offers` with searchable discovery cards, organized budget and delivery metadata, structured offer cards, and role-aware workflow actions.
+* **Admin**: Added `/admin/orders` for community administrators, including review dashboards and moderation actions for closing or cancelling service requests without introducing a separate ACL module.
+* **Compatibility**: Added migration and backfill support to promote legacy offer metadata from `options` and old order-comment flows into the new marketplace tables, and to snapshot `OrderContract` records for previously awarded requests.
+* **Community**: Creating an order still publishes a community `Status` with `s_type = 6`, but feed engagement, latest-order widgets, and recent-trend calculations now use `order_offers` instead of legacy order-comment storage.
+* **Gamification**: Moved offer, award, and rating signals to the new marketplace domain so points, badge progress, and provider reputation are updated from structured offers and completed contracts rather than the old "Best Offer" comment path.
+* **Tests**: Added workflow coverage for offer submission, award/start/deliver/complete transitions, admin access to `/admin/orders`, and recent-trend timestamps for marketplace offers.
+
+### Specialized Groups
+* **Feature**: Added dedicated **Specialized Groups** at `/groups`, allowing MYADS members to build focused communities for niches such as WordPress site owners, SaaS builders, and SEO experts.
+* **Add**: Introduced group shells with `public` and `private by request` privacy modes, member roles (`owner`, `moderator`, `member`), membership requests, approvals, and lightweight moderation tools.
+* **Community**: Group posts and group discussions now reuse the existing community `Status` + `ForumTopic` pipeline, so feed cards, comments, reactions, moderation, and visibility stay consistent with the rest of MYADS.
+* **Enforcement**: Fully integrated the group feature toggle; when disabled, group-related menu items, portal filters, and posts are automatically hidden platform-wide.
+* **Portal**: Added `/portal?filter=groups` for signed-in members to browse posts from their own groups, while public-group posts can still surface inside the main community feed.
+* **Widgets**: Introduced dedicated group widget locations (`Groups Left` and `Groups Right`) and enforced widget isolation to ensure group pages display only group-specific sidebar content.
+* **UX**: Group pages now use the shared post composer for `text`, `link`, and `gallery` publishing, while keeping group discussions as a separate focused flow for topic creation.
+* **Privacy**: Private groups expose only the header, description, and rules to non-members; posts, discussions, comments, and reactions remain locked behind active membership.
+* **Admin**: Added `/admin/groups` and `/admin/groups/settings` so community administrators can review group status, toggle featured groups, and control creation policy (`all_members`, `approval`, `paid_plan`).
+* **SEO**: Only active public groups are indexable and included in the sitemap; private groups are automatically rendered as `noindex`.
+* **i18n**: Added group-management translations across all 9 supported languages for member and admin surfaces.
+* **Tests**: Added regression coverage for public/private visibility, join flows, creation policies, group feed publishing, portal filtering, forum isolation, sitemap exposure, and translation completeness.
+
+### Community Feed Intelligence
+* **Refactor**: Rebuilt the `/portal?filter=all` ranking pipeline around configurable community-feed settings, shifting priority toward freshness, followed authors, member affinity, and recent momentum instead of static historical totals.
+* **Add**: Introduced recent-trend rescue logic so older posts only return to the front of the community feed when they cross configurable recent engagement thresholds for comments, reactions, or reposts.
+* **Add**: Added a dedicated admin page at `/admin/community/feed/settings` to tune freshness, personalization, trend windows, rescue thresholds, diversity penalties, candidate-pool limits, and cache TTL without touching code.
+* **ACL**: Mapped the new community feed settings routes into the `community` admin-permission module so delegated community administrators can manage the ranking configuration safely.
+* **Compatibility**: Order-request comments now store their creation timestamp in `options.o_mode`, allowing legacy community content to participate in recent-trend calculations without schema changes.
+
+### Knowledgebase Sharing & Community Publishing
+* **Feature**: Replaced the old `/share` hand-off for Knowledgebase topics with a new native **community post type** for published KB articles, stored as `status.s_type = 205`.
+* **Add**: Added direct Knowledgebase publishing from both the topic creation flow (`/kb/{product}`) and the live topic page (`/kb/{product}:{topic}`), creating a fresh community post each time without overwriting previous shares.
+* **Community**: Enabled full feed interactions for Knowledgebase posts, including reactions, inline comments, quote reposts, copy-link actions, and external sharing while keeping KB comments/reactions isolated per community post instance.
+* **UI**: Introduced a dedicated Knowledgebase activity card in the portal feed using a Superdesign-guided compact layout, with strong product/topic metadata and clear CTA routing back to the article.
+* **Compatibility**: Direct community publishing is limited to published Knowledgebase articles (`o_order = 0`); guest submissions and pending suggestions continue to save safely without generating community posts.
+* **i18n**: Updated the Knowledgebase community-publishing hints and success messages across all **9 supported languages**.
+
+### User Management & Localization
+* **i18n**: Fully localized the **User Edit** page (`/admin/users/{id}/edit`) and **Widget Management** labels across all **9 supported languages**, replacing English fallbacks with dynamic translation keys for global administrators.
+* **Feature**: Added a dedicated **Subscription Management** section to the User Edit page (visible when billing is enabled), allowing administrators to manually grant, change, or cancel member subscriptions directly from the dashboard.
+* **Notifications**: Introduced a **Notify user of changes** toggle in the User Edit form, enabling administrators to send internal system notifications to members whenever their account details or subscription status are modified.
+* **Add**: Added new translation keys for manual subscription grants, cancellation actions, and administrator update notifications in both Arabic and English.
+* **Fix**: Resolved visual styling inconsistencies in the registration and password reset forms by updating email input types and removing conflicting CSS classes to match the custom theme.
+
+### Admin Notifications
+* **Feature**: Introduced a centralized **Admin Notification System** in the dashboard header to alert the administration team about critical events.
+* **Real-time Alerts**: Provides dynamic notifications for **New Billing Orders** (pending reviews), **New Content Reports**, **System Updates**, **Plugin Updates**, and **Theme Updates**.
+* **ACL Integrated**: Notifications are fully permission-aware; administrators only see alerts for modules they are authorized to manage (Billing, Community, Updates, Plugins, Themes).
+* **UI**: Implemented a premium notification dropdown with a live count badge, category-specific icons, and direct-action routing to relevant management pages.
+* **i18n**: Fully localized all notification labels and module descriptions across all **9 supported languages**, including specialized Arabic terminology.
+* **Architecture**: Centrally managed via `AdminNotificationService` and injected through `AdminNotificationComposer` for consistent header state across all admin views.
+* **Performance**: Integrated 1-hour caching for external update checks to ensure optimal dashboard performance.
+
+### Security & Hardening
+* **Audit**: Completed a comprehensive security audit of v4.3.0 modules, including OAuth 2.0, Billing, Marketplace, and Groups.
+* **Fix**: Resolved a critical functional bug in the OAuth 2.0 flow where the hashed authorization code was being incorrectly sent in the redirect URI; refactored to securely send the plain code while maintaining hashed storage for exchange verification.
+* **Add**: Hardened the **Redirect URI Validation** for developer applications, enforcing strict string matching against registered URIs to prevent authorization code leakage.
+* **Add**: Implemented **Admin Password Confirmation** for high-risk security actions in the dashboard, manageable via a configurable TTL (Time-To-Live).
+* **Fix**: Updated **phpseclib/phpseclib** from `3.0.50` to `3.0.51` to ensure the latest security patches and cryptographic stability.
+
+### Store Responsiveness & UX Tuning
+* **UI**: Completely overhauled the Store Product page (`/store/{name}`) responsiveness, ensuring a premium experience across all mobile viewports (320px to 768px).
+* **Fix**: Resolved a massive horizontal overflow ("ghost width") issue that caused the page content to shift and scroll incorrectly in both LTR and RTL orientations.
+* **Fix**: Implemented strict viewport constraints on the `html` and `body` elements to prevent background elements from pushing out the page boundaries.
+* **RTL**: Corrected internal layout alignment for the "Publisher" card and statistics grid in RTL mode, ensuring avatars and labels follow the correct right-to-left flow.
+* **Improvement**: Refined the global header search bar to progressively shrink and hide on smaller screens, preventing overlap with site branding and navigation icons.
+* **UX**: Unified grid and flex behaviors in the store shell to handle long titles and metadata through automated wrapping and word-breaking safety rules.
+
+### SEO & Analytics
+* **Fix**: Improved Google Analytics 4 (GA4) injection reliability by implementing case-insensitive measurement ID validation and automatic whitespace trimming.
+* **Improvement**: Standardized GA4 Measurement ID storage to always use uppercase, ensuring consistent script rendering across public pages.
+
+### UX & Gamification Tuning
+* **Fix**: Resolved an icon-rendering issue where **Badge Icons** appeared as broken character boxes; implemented a robust auto-prefixing logic to handle FontAwesome icon names across all showcase and hub surfaces.
+* **Widgets**: Refined the `Badge Showcase` widget visibility and rendering logic to improve member engagement and ensure correct content display.
+
+### Extension Management & Marketplace
+* **Feature**: Enabled direct installation of Plugins and Themes from the marketplace at `https://www.adstn.ovh`, allowing administrators to browse and install extensions with a single click from `/admin/plugins` and `/admin/themes`.
+* **Security**: Implemented a URL safety pre-check for marketplace downloads to ensure only valid and secure packages are retrieved.
+* **Architecture**: Enhanced the `ExtensionPackageUpgrader` to support fresh installations (skipping folder existence checks for new extensions) while maintaining existing upgrade behavior for installed ones.
+* **UX**: Marketplace extensions now display an "Installed" label and disabled status once present on the system, preventing redundant downloads.
+* **Add**: Introduced a new **Details Modal** for marketplace items, allowing administrators to view metadata (Author, Version, Description) before installation.
+* **i18n**: Added comprehensive translation keys for successful marketplace installations and safety-check errors in both English and Arabic.
+
+### Store & Admin Product Management
+* **Feature**: Completely overhauled the **Admin Product Edit** page (`/admin/products/{id}/edit`) with a premium, collapsible interface for file versions, allowing independent management of version numbers, external links, and release descriptions for each version.
+* **Add**: Implemented administrative **Ownership Transfer** for products; changing the product owner now automatically triggers system notifications to both the previous and new sellers, ensuring clear communication of asset transfers.
+* **Add**: Integrated dynamic **Sub-category Selection** via AJAX in the admin product edit view, matching the member storefront experience and allowing for precise script/template categorization directly from the dashboard.
+* **Fix**: Standardized the **Store Localization Engine** across all public and member views (`index`, `show`, `create`), ensuring that categories, sub-categories, and technical types are consistently translated from `lang/{locale}/messages.php`.
+* **Fix**: Resolved dark-mode UI inconsistencies in the product version management rows, ensuring high-fidelity visual contrast for version metadata in both Light and Dark modes.
+* **Fix**: Corrected the **Store Action Menu** positioning and overflow rules in RTL mode to prevent the menu from being clipped at the edges of the product header.
+* **UX**: Improved the administrative feedback loop by implementing a direct redirect back to the product edit page with clear status messages after successful updates or ownership changes.
+
+### Developer Platform
+* **Feature**: Introduced the **Developer Platform (v1)**, allowing third-party website owners to build integrations and applications powered by MYADS.
+* **OAuth 2.0**: Implemented a secure **OAuth 2.0 Authorization Code** flow for confidential web applications, including `client_id`, `client_secret`, and redirect URI validation.
+* **Member UX**: Redesigned the **Authorized Applications** settings page (`/settings/apps`) to align with the platform's standard settings layout, featuring hex-avatars, glassmorphic headers, and modern widget boxes.
+* **Add**: Added a dedicated **My Applications** dashboard at `/developer/apps` for members to create, manage, and monitor their applications.
+* **Developer Docs**: Overhauled the `/developer` page into a full documentation hub with guides for OAuth, Client Credentials, and Application Management.
+* **Admin Moderation**: Introduced a new **Developer Management** workspace at `/admin/developers`, allowing administrators to review application requests, manage active apps, and revoke credentials.
+* **Eligibility Rules**: Added platform-wide **Developer Eligibility Rules** manageable from `/admin/developers/settings`, including requirements for account age, follower count, and active paid plans.
+* **Superdesign**: Completely redesigned the developer-related admin views (`/admin/developers`, `/admin/developers/settings`, `/admin/developers/show`) with the premium Duralux aesthetic, featuring high-fidelity stats, glassmorphic headers, and responsive layouts.
+* **RTL**: Fixed visual layout overlap between checkboxes and labels in the Developer App creation form for RTL languages (Arabic, Persian).
+* **Fix**: Resolved a critical `500 Internal Server Error` on the **Community Portal** (`/portal`) and landing page footer caused by a legacy route name reference (`portal.developer`).
+* **Fix**: Resolved a Blade compilation error where the `requested_scopes` identifier was incorrectly interpreted as a class name during app creation.
+* **i18n**: Fully localized the developer platform across all **9 supported languages**, ensuring site names and platform descriptions are dynamically retrieved from system settings.
+* **Architecture**: Integrated the developer platform with the existing `Option` settings engine and `AdminNotificationService` for real-time moderation alerts.
+
+---
+
 # v4.2.5
 > **Feature Release** — Member session monitoring, security refinements, and maintenance polish.
 
