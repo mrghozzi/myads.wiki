@@ -1,3 +1,61 @@
+# v4.3.1
+> **Maintenance Release** — OAuth stability, CSRF refinements, and admin mail configuration.
+
+### Messages System Rebuild
+* **Feature**: Completely rebuilt the messages module interface into a responsive, modern, and unified layout (`_page.blade.php`, `messages.css`), optimizing readability for both desktop and mobile views.
+* **Feature**: Replaced traditional page-by-page links with a seamless **AJAX Infinite Scroll** for the sidebar conversation list (`messages-app.js`).
+* **Feature**: Added a dynamic **Smart Merge** logic during background auto-refresh to push new incoming messages to the top while preserving the user's scrolled conversation history, ensuring uninterrupted navigation.
+* **Feature**: Integrated an audio notification (`pop.wav`) that plays automatically when a new message toast is received, with proactive preloading to minimize browser autoplay restrictions.
+* **Feature**: Upgraded the Emoji Picker into a fully responsive, theme-aware, grid-based popup. Expanded the library to include hundreds of emojis across all standard categories, and implemented a strict, curated flags filter in accordance with platform policies.
+* **Fix**: Resolved a duplicated names issue in the infinite scroll sidebar by explicitly utilizing the unique `data-name` attributes to deduplicate DOM elements, bypassing encryption key inconsistencies during AJAX re-renders.
+
+### Mail Settings (Database-Driven)
+* **Feature**: Migrated mail configuration from the static `.env` file to a dedicated **database-driven** management page at `/admin/settings/mail`, enabling runtime mail configuration changes without server file edits.
+* **Add**: Created the `mail_settings` singleton table storing `mail_mailer`, `mail_host`, `mail_port`, `mail_username`, `mail_password` (encrypted via `Crypt`), `mail_encryption`, `mail_from_address`, and `mail_from_name`.
+* **Add**: Introduced `MailConfigServiceProvider` that boots early and overrides Laravel's `config('mail.*')` from the database at runtime, with graceful fallback to `config/mail.php` defaults when the table is missing or empty.
+* **Add**: Built a Duralux-themed admin form with JS-driven SMTP section toggle (show/hide based on selected mail driver), password-keep-on-blank logic, and conditional SMTP field validation.
+* **Cleanup**: Removed legacy SMTP fields from `/admin/settings/system` and the corresponding `.env`-writing logic from `AdminController::updateSystemSettings()`, replacing them with a redirect link to the new dedicated page.
+* **Security**: Mail password is stored encrypted in the database using Laravel `Crypt` and is never displayed in the admin form; submitting a blank password preserves the existing stored value.
+* **i18n**: Added 18 mail settings translation keys across all **9 supported languages**, with full Arabic and Persian translations.
+
+### Performance & Statistics
+* **Performance**: Replaced full-dataset retrieval with a server-side **Pagination system** (`paginate(50)`) across all statistics pages (`/state`). This eliminates the significant loading latency for users with large traffic datasets while maintaining full accessibility to historical data via modern Bootstrap 5 navigation links.
+* **Feature**: Introduced a granular **IP Visibility Control** system in the Ads Settings admin dashboard. Administrators can now restrict the visibility of visitor IP addresses in statistics to: Everyone, All Paid Members, specific Subscription Plans, Administrators Only, or disable it entirely for privacy.
+* **Refactor**: Globally enforced **Bootstrap 5 pagination** styling via `AppServiceProvider` to ensure visual consistency across all paginated modules, including the newly updated statistics and messages modules.
+* **i18n**: Added **IP visibility translation keys** to English and Arabic to support the new admin configuration options.
+
+### Billing & Payment Gateways
+* **Feature**: Integrated **Lemon Squeezy** as a fully supported payment gateway for the subscription and paid plans system, processing checkout sessions via `JSON:API`.
+* **Feature**: Added dynamic gateway configuration for Lemon Squeezy in the admin panel (`/admin/billing/gateways`), supporting Store ID, Variant ID, API Key, and Webhook Secret setup.
+* **Feature**: Implemented HMAC SHA256 Webhook verification (`order_created`) to securely complete checkout lifecycles asynchronously.
+* **Feature**: Introduced a dedicated "Local Development Sync Tool" in the admin order details page to simulate Lemon Squeezy Webhooks and instantly approve orders when testing locally.
+* **Fix**: Restructured the Lemon Squeezy return URL flow to lookup checkout sessions directly via local database reference, bypassing Lemon Squeezy's lack of dynamic `redirect_url` tokens.
+* **Fix**: Expanded the max validation length for API keys in gateway settings to 5,000 characters to safely accommodate extremely long Lemon Squeezy Bearer tokens without triggering validation 404 errors.
+* **Fix**: Updated API key masking logic in `SubscriptionGatewaySettings` to use a fixed-length mask (`***`) instead of repeating characters, preventing severe CSS overflow issues in the admin panel.
+* **i18n**: Added English and Arabic translation keys for Lemon Squeezy integration UI.
+
+### Staged Admin Updates
+* **Feature**: Reworked `/admin/updates` into a staged AJAX updater with visible progress for download, extraction, package safety checks, maintenance mode, file installation, database migration, and cleanup.
+* **Reliability**: Each update stage now runs as a separate request and stores session state in `options`, reducing pressure on weak/shared hosting while preserving maintenance-mode recovery on failure.
+* **Safety**: Release packages are extracted into isolated storage, checked for unsafe ZIP paths, and scanned for destructive migrations before any live files are copied.
+
+### OAuth 2.0 & Integrations
+* **Fix**: Resolved "Page Expired" (419) error during the **ADStn OAuth token exchange** flow. The `/oauth/token` endpoint is now excluded from CSRF verification in `bootstrap/app.php`, allowing server-to-server POST requests for access token retrieval without a session-based CSRF token.
+
+### Marketplace & Extensions
+* **Fix**: Resolved an issue where marketplace extension downloads (plugins/themes) via the API were not being tracked in the download counter by transitioning to tracked download routes.
+* **UX**: Enabled guest downloads for free products in the store to support automated extension installers and improve public accessibility for free resources.
+
+### Notifications & Email Preferences
+* **Feature**: Added a dedicated **Email Notification Settings** page (`/settings/notification`) allowing members to toggle email alerts for specific events such as new messages, comments, follows, mentions, reposts, reactions, forum replies, and marketplace updates.
+* **Architecture**: Introduced `UserNotificationSetting` model and `user_notification_settings` table to persist fine-grained member email preferences.
+* **Architecture**: Centralized notification dispatching through `NotificationService` to automatically evaluate member opt-in rules before dispatching any `SystemNotificationMail`.
+* **Fix**: Resolved `500 Internal Server Error` during member follow actions caused by a missing namespace for the injected `NotificationService` in `ProfileController`.
+* **Fix**: Resolved `500 Internal Server Error` (Data too long for column 'nurl') that prevented new message notifications from being saved—and blocked the subsequent email dispatch—by altering the `notif` table's `nurl` column to `TEXT` to accommodate the long encrypted URLs.
+* **Security**: System email notifications for new private messages now strictly generate encrypted URL keys (`/messages/{key}`) instead of predictable numeric IDs when private message encryption is enabled in `/admin/security`.
+* **UX**: Added an **Unsubscribe** link to the footer of all system notification emails, leading directly to the member's notification settings page.
+* **i18n**: Fully localized the notification settings interface and event descriptions across all 9 supported languages.
+
 # v4.3.0
 > **Strategic Release** — Preparing major platform advancements and core infrastructure updates.
 
