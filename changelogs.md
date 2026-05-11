@@ -1,3 +1,67 @@
+# v4.3.2
+> **Feature Release** — Plugin Documentation Hub, Two-Factor Authentication, Ads.txt Management, Search Performance, Smart Archiving, Paddle Billing, and Legal Pages.
+
+### Security & Performance
+* **Feature**: Implemented **Two-Factor Authentication (2FA)** via email. Members can now enable an extra layer of security from their Privacy Settings, requiring a unique verification code sent to their email during login.
+* **Feature**: Added **Recovery Codes** for 2FA, allowing members to regain access to their accounts if they lose access to their email.
+* **Performance**: Upgraded global search on the Community Portal to use **MySQL FULLTEXT** indexing with `MATCH AGAINST` (Boolean Mode), significantly improving search speed and relevance across posts, forum topics, directory listings, products, and news.
+* **Performance**: Introduced a **Smart Archiving** system for ad impressions. High-volume tracking data is now automatically moved to dedicated archive tables after 30 days via a daily Artisan task (`myads:archive-impressions`), keeping the active serving tables lean and fast.
+* **i18n**: Fully localized the 2FA interface, recovery codes, and security hints across all **9 supported languages**, ensuring a consistent security experience for all members.
+
+### Ad Exchange & Analytics
+* **Feature**: Introduced **Ad Geo-Targeting**, allowing advertisers to restrict their banner and text/link ads to specific countries via a new multi-select country picker in the ad creation and edit forms.
+* **Feature**: Implemented **Hourly Click Heatmaps** for ads. Advertisers can now visualize click distribution across a 24-hour cycle via an interactive, theme-aware mini-heatmap on their ad management dashboard.
+* **Feature**: Added **A/B Testing** for Banners and Links using a smart **Epsilon-Greedy (80/20)** optimization algorithm. Advertisers can provide an alternative "Version B" (image/text), and the system automatically serves the better-performing version more frequently based on real-time CTR.
+* **Fix**: Resolved critical `500 Internal Server Error` in `AdsServingController` (bn.php / link.php) caused by incorrect collection handling and empty result sets during ad selection.
+* **Architecture**: Introduced `AdStatsService` to aggregate hourly click data and `AdGeoService` (placeholder) for future geo-resolution expansions.
+* **UI**: Enhanced ad list tables with a new **Performance** column and Tooltip-enabled heatmaps that adapt to both Light and Dark modes.
+
+### Billing & Payment Gateways
+* **Feature**: Integrated **Paddle** as a fully supported payment gateway for the subscription and paid plans system, using Paddle's Transactions API for hosted checkout sessions.
+* **Feature**: Added dynamic gateway configuration for Paddle in the admin panel (`/admin/billing/gateways`), supporting API Key, Price ID, Webhook Secret, and Sandbox/Live mode switching.
+* **Feature**: Implemented Paddle webhook signature verification (`Paddle-Signature` header with `ts=...;h1=...` format) using HMAC SHA256, with a 5-minute replay-attack tolerance window.
+* **Feature**: Supports `transaction.completed`, `transaction.payment_failed`, and `transaction.updated` webhook event types for asynchronous order lifecycle updates.
+* **Architecture**: Added `PaddleGateway` class extending `AbstractBillingGateway` and registered it in `BillingGatewayRegistry` alongside Stripe, PayPal, Bank Transfer, and Lemon Squeezy.
+* **Architecture**: Paddle API Key and Webhook Secret are stored encrypted using `SubscriptionGatewaySettings` with `SECRET_FIELDS` configuration, consistent with existing gateway security patterns.
+* **i18n**: Added Paddle-specific translation keys (`billing_gateway_paddle`, `billing_paddle_price_id_label`, `billing_paddle_price_id_help`, `billing_paddle_webhook_hint`) across English and Arabic.
+
+### Legal Pages
+* **Feature**: Added a new **Refund Policy** page (`/refund`) as a dedicated legal page, following the same architectural pattern as Privacy and Terms pages.
+* **Add**: Created `refund()` method in `PageController` with full SEO support (meta tags, descriptions, breadcrumbs).
+* **Add**: Created `refund.blade.php` view with a distinct amber/orange accent theme, dark mode support, and responsive layout.
+* **Add**: Integrated a **Refund Policy** link in the site footer with a dedicated icon (`fa-solid fa-rotate-left`).
+* **i18n**: Added 22 refund policy translation keys (`refund_policy`, `refund_intro`, `refund_eligibility`, `refund_process`, `refund_timeframe`, `refund_partial`, `refund_disputes`, `refund_changes`, `refund_contact`, and their descriptions) across all **9 supported languages**.
+
+### Media Management
+* **Feature**: Introduced a comprehensive **Media Manager** for administrators at `/admin/media`, allowing full oversight of files within the `upload/` and `public/upload/` directories.
+* **Feature**: Implemented recursive file scanning with advanced filtering by type (Images, Videos, Archives, Audio, etc.) and real-time name/path search.
+* **Feature**: Added an **Image Preview** system using a Bootstrap 5 modal, providing a quick look at image assets with integrated download and rename actions.
+* **Feature**: Secure file system operations including renaming with path sanitization and permanent deletion of obsolete media assets.
+* **Architecture**: Created `AdminMediaController` to centralize media logic, ensuring file operations are restricted to permitted upload paths.
+* **UI/UX**: Integrated custom file type icons and responsive action menus using the `admin-duralux` theme design system.
+* **i18n**: Added comprehensive translation keys for the Media Manager interface across English and Arabic language files.
+
+### Plugin System & Documentation Hub
+* **Feature**: Enhanced the **Plugin Documentation Hub** with automatic image support. The system now securely serves plugin-internal assets (images, webp, etc.) and automatically rewrites relative Markdown image paths to valid platform URLs, resolving documentation display issues.
+* **Architecture**: Added `admin.plugins.asset` route and `pluginAsset()` method to `AdminController` to safely serve assets from outside the web root with extension validation and directory traversal protection.
+* **Architecture**: Implemented `preg_replace_callback` logic in `pluginDetails()` to dynamically process and link internal extension screenshots within `README.md` and `screenshots.md`.
+
+### SEO & Ad Authorization
+* **Feature**: Added **Ads.txt and App-Ads.txt Management** to the admin panel. Administrators can now create and edit these authorization files directly via a new interface under the SEO section.
+* **Architecture**: Implemented dual-directory saving (root and `public/`) for `ads.txt` and `app-ads.txt` to ensure maximum compatibility across various hosting and web server configurations.
+* **Architecture**: Updated the project's root `.htaccess` to explicitly whitelist `.txt` and `.xml` files, ensuring they are correctly served from the `public/` directory in root-based installations.
+* **i18n**: Added comprehensive translation keys for the Ads files management interface and help hints across English and Arabic.
+
+### Store & Marketplace
+* **Fix**: Resolved an issue in the **Store Creation** page (`/store/create`) where the dynamic sub-category selector (AJAX) failed to load or incorrectly nested within existing input wrappers, preventing the selection of script types or parent scripts for plugins.
+* **Fix**: Resolved a critical **500 Internal Server Error** on the **Admin Product Edit** page (`/admin/products/{id}/edit`) caused by nested parentheses and syntax inconsistencies in the Blade template's `@php` blocks and variable extraction.
+* **UI**: Standardized the product edit form layout to ensure consistent label positioning and responsive behavior for all product types (Scripts, Plugins, Templates).
+
+### Maintenance
+* **Chore**: Updated **postcss** from `8.5.6` to `8.5.14` to resolve transitive dependency vulnerabilities in the build pipeline.
+* **Chore**: Updated **axios** from `1.15.0` to `1.15.2` for improved request handling stability in the community feed.
+* **Chore**: Updated **phpseclib/phpseclib** from `3.0.51` to `3.0.52` to ensure the latest security patches and cryptographic stability.
+
 # v4.3.1
 > **Maintenance Release** — OAuth stability, CSRF refinements, and admin mail configuration.
 
