@@ -1,3 +1,89 @@
+# v4.3.3
+> **Maintenance & Feature Release** — Apple Pay, Tabby, and Flouci payment gateway integrations, beta flags & geographical restrictions, admin webhook configuration hints, multimedia posts, comment replies, enhanced activity stickers, SEO structured data fixes, admin moderation tools, knowledgebase publisher fixes, portal search integration, and system stability.
+
+### Paid Subscriptions & Billing
+* **Feature**: Integrated **Apple Pay** as a fully supported payment gateway for the subscription and paid plans system, processing checkout sessions via standard Laravel billing structures.
+* **Feature**: Integrated **Tabby** as a fully supported payment gateway for the subscription and paid plans system, processing checkout sessions via their Checkout API.
+* **Feature**: Integrated **Flouci** as a fully supported Tunisian payment gateway for the subscription and paid plans system, processing checkout sessions via their Generate Payment API.
+* **Feature**: Added dynamic gateway configuration for Apple Pay in the admin panel (`/admin/billing/gateways`), supporting Sandbox/Live mode, Merchant ID setup, and multi-select dynamic currency selection (USD, EUR, AED, SAR).
+* **Feature**: Added dynamic gateway configuration for Tabby in the admin panel (`/admin/billing/gateways`), supporting Region selection (UAE vs. KSA), Public Key, Secret Key, Merchant Code, and Webhook Secret setup.
+* **Feature**: Added dynamic gateway configuration for Flouci in the admin panel (`/admin/billing/gateways`), supporting Public Key and Secret Key setup.
+* **Feature**: Implemented automatic validation on the plan selection screen requiring members to provide their phone number when checking out using Tabby.
+* **Feature**: Implemented Timing-Safe Webhook signature verification for Tabby payments to securely capture authorized funds and activate paid member subscriptions asynchronously.
+* **Feature**: Implemented automatic conversion for Tunisian Dinar (TND) using three decimal places (millimes) when interacting with the Flouci API.
+* **Feature**: Implemented server-side callback and webhook verification for Flouci transactions.
+* **UX**: Developed a premium, glassmorphic **Apple Pay Simulation Screen** (`/billing/apple-pay/simulate/{order}`) that features a simulated mobile FaceID overlay and double-click processing interaction, providing a high-fidelity checkout simulation before redirecting to the return handler.
+* **UX**: Added `Beta` badges next to Tabby and Flouci titles in the admin gateways dashboard, alongside geographic and currency restriction alerts (Tabby for KSA/UAE in local currencies, Flouci for Tunisia in TND only).
+* **UX**: Added Webhook URL display helper and instruction blocks for **Stripe**, **PayPal**, and **Flouci** in the admin gateways configuration page, matching existing patterns for Lemon Squeezy, Paddle, and Tabby.
+* **i18n & Tests**: Fully localized Apple Pay, Tabby, and Flouci payment options, configuration inputs, validation messages, and simulation notice strings in English and Arabic. Added unit and feature test coverage for checkout redirects, validation rules, return redirects, and checkout simulations.
+
+### Multimedia Community Posts
+* **Feature**: Introduced **Multimedia Post Types** to the community feed, allowing members to publish **Video**, **Audio**, **Files**, **Music**, and **Reels** directly.
+* **Architecture**: Implemented a dedicated media storage and validation engine in `StatusController`, supporting secure uploads to `upload/` with mime-type protection.
+* **UI**: Added premium **Activity Feed Partials** for media content, featuring HTML5 players for video/audio and a structured list view for downloadable file attachments.
+* **UI**: Enhanced all community activity cards with a dynamic **Tag-Sticker UI** system, providing clear content-type indicators with curated icons and theme-aware styling.
+* **Customization**:
+    * **Video/Reels**: Specialized icons (`icon-videos` and `icon-streams`) for clear content differentiation.
+    * **Audio/Music**: New `icon-play` sticker for media-rich posts.
+    * **Files**: Integrated a FontAwesome-based `fa-download` sticker for file attachments.
+* **Theme Support**: Implemented **Theme-Aware Coloring** for media stickers; the file download icon automatically switches between Black (Light Mode) and White (Dark Mode) for optimal contrast.
+* **Fix**: Resolved a critical 500 error in `StatusController` where media posts were incorrectly saved as standard text posts due to uninitialized type variables.
+* **Fix**: Resolved a 404 error during media post submission by standardizing the redirect logic to the newly created forum topics.
+
+### Custom Member Ads
+* **Feature**: Introduced **Custom Ads**, a new member-to-member advertising module under `/ads/custom`, separate from Banner, Link, and Smart Ads while reusing safe embed and tracking patterns.
+* **Feature**: Members can create custom ad placements, choose supported formats (Banner, Text Ad, or Native Card), configure size, colors, marketplace visibility, and generate a placement embed code for their own websites.
+* **Feature**: Added a discoverable **Custom Ads Marketplace** where advertisers can request deals for public placements, plus private invitation flows where publishers can invite specific members to advertise.
+* **Payments**: Added two agreement types: `pts_daily`, which reserves advertiser PTS and releases daily publisher payouts only when impressions exist, and `external`, which records external deal terms without storing payment credentials or processing funds.
+* **Analytics**: Added independent custom ad event tracking for impressions and clicks, including visitor key, referrer, device, country, hourly heatmap data, daily summaries, CTR, and payout status.
+* **Embed**: Added public serving routes for custom placements: `/embed/custom.js`, `/ads/custom/serve`, and `/ads/custom/click/{token}`, with graceful fallback behavior while migrations are missing during upgrades.
+* **Admin**: Added `/admin/ads/custom` management for placements, deals, creative review, pause/resume/cancel/complete actions, and global custom ads settings such as service toggle, marketplace toggle, review requirement, PTS limits, and max deal duration.
+* **Automation**: Added the scheduled `myads:custom-ads-settle` Artisan command to release daily PTS payouts and refund remaining reserved balances when deals are cancelled or completed.
+* **i18n & Tests**: Added custom ads translation keys across all supported languages and feature coverage for placement ownership, deal requests, PTS reservation, external agreements, serving, clicks, payouts, refunds, and permission checks.
+
+### SEO & Structured Data
+* **Feature**: Implemented **JSON-LD Structured Data Fixes** across the platform to resolve Google Search Console warnings.
+* **Fix**: Added missing `url` fields to `WebSite`, `Article`, and `DiscussionForumPosting` schema blocks, ensuring better visibility and valid rich results in search engines.
+* **Fix**: Resolved "Alternative page with proper canonical tag" issues in Google Search Console by synchronizing the allowed query parameters (`category`, `script`, etc.) between indexing logic and canonical URL generation.
+* **Feature**: Introduced the **ProfilePage** schema type for member profiles, enhancing the representation of user identities in search results.
+* **Improvement**: Enhanced `author` objects in schema blocks with `url` properties, correctly linking content to member profiles or the site's main organization.
+* **Architecture**: Updated `SeoManager` to support dynamic `author_url` and `author_name` context variables for more precise schema generation.
+
+### Marketplace & Services
+* **Fix**: Resolved a critical **500 Internal Server Error** on the order request detail page (`/orders/{id}`) that occurred when a logged-in member who had not yet submitted an offer viewed another user's open order. Fixed by utilizing the PHP 8.0+ nullsafe operator (`?->`) inside the Blade view to handle uninitialized `$viewerOffer` variables.
+* **Feature**: Introduced a **Secure Delivery Notes** visualization card on the order contract details screen, letting clients and providers easily view the submission notes for completed or delivered work.
+* **Security**: Hardened the delivery notes visualization with a strict privacy check, ensuring notes (which may contain sensitive links or credentials) are only visible to the Client (order creator), the Provider (awarded user), or system Administrators.
+
+### Maintenance & Stability
+* **Improvement**: Updated the routing behavior so that logged-in users visiting the root path (`/`) or guest-only routes (such as `/login` or `/register`) are redirected directly to the Community Feed (`/portal`) instead of the default Home Dashboard (`/home`).
+* **Fix**: Resolved a scope issue in `bootstrap/app.php` where the `$isTestingContext` variable was accessed inside exception-handling closures without being imported via `use ($isTestingContext)`.
+* **Fix**: Resolved a critical PHP **Array-to-String Conversion Error** in the Billing Dashboard and Member Active Sessions views by replacing manual array rendering of `$upgradeNotice` with the structured `upgrade_notice` partial.
+* **Fix**: Hardened the admin notification aggregator (`AdminNotificationService`) to check database schema compatibility using `V420SchemaService` before querying `billing_orders` or `groups`, preventing system-wide 500 errors on incomplete upgrades or database maintenance.
+* **Fix**: Resolved a critical **503 Service Unavailable** error that occurred during the login process, preventing unintended maintenance mode loops.
+* **Fix**: Hardened the system version check middleware to prevent false-positive maintenance triggers during session transitions.
+* **Architecture**: Improved maintenance mode bypass logic to ensure emergency access is always available for authorized administrators.
+* **Test**: Upgraded `BillingFeatureTest` suite reliability by correctly aligning simulated activation timelines for queued subscriptions and correcting scoped admin user ID allocation, ensuring a 100% green test pass rate.
+* **Test**: Added feature test coverage in `MainRouteRedirectTest` to verify that guests see the welcome page and logged-in users are correctly redirected to `/portal` on root/guest paths.
+
+### Core Performance
+* **Optimization**: Refined the `SeoManager` token resolution logic to reduce redundant metadata fetching on high-traffic pages.
+* **Chore**: Verified system-wide translation key coverage for the newly introduced media types, SEO, and maintenance states.
+
+### Administration & Moderation
+* **Feature**: Introduced the **Admin Comment Management** dashboard, allowing administrators to monitor, manage, and delete forum comments from a centralized hub.
+* **Feature**: Implemented the **Admin Reaction Log** to track member interactions (likes, follows, etc.) across all content types with direct links to target content.
+* **UI**: Enhanced the Reaction Log with specialized icons to distinguish between social "Follow" actions and emoji-based content engagement.
+
+### Community Engagement
+* **Feature**: Introduced a **Comment Reply** system across all content types (Community Feed, Forum, Store, Directory, Orders, etc.) using a shared partial architecture.
+* **UX**: Added a dedicated **Reply** button to every comment, facilitating faster community interaction.
+* **Automation**: Clicking "Reply" automatically pre-fills the comment composer with the author's `@username` and triggers the browser's focus on the input area.
+* **UX**: Implemented **Smooth-Scroll** logic to ensure the comment box is centered and visible immediately after clicking a reply action.
+
+### Knowledgebase & Community Search
+* **Fix**: Resolved an issue where Knowledgebase community feed posts showed the publisher's name as "Guest" (زائر) instead of the correct author. Enforced relations preservation in `StatusActivityService` and dynamic hydration of author and product models in the `Status` model's `related_content` accessor.
+* **Feature**: Added full-text search support for Knowledgebase articles within the community portal search (`/portal?search={text}`). Matching articles and their associated feed cards are now returned and correctly rendered in the search results layout.
+
 # v4.3.2
 > **Feature Release** — Plugin Documentation Hub, Two-Factor Authentication, Ads.txt Management, Search Performance, Smart Archiving, Paddle Billing, and Legal Pages.
 
