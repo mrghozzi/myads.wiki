@@ -1,3 +1,197 @@
+# v4.3.4
+> **Feature Release** — Paid Plugin Licensing & Verification Protocol, Store Product License Key Integration, Plugin Auto-Update APIs, Store Discount Codes, Seller Temporary Sales, Developer Architecture Guides, and Full Clips System (Web & Mobile).
+> **Mobile App Release** — The official open-source MYADS mobile app is now available at [https://github.com/mrghozzi/myads_app](https://github.com/mrghozzi/myads_app). See the [Mobile App Guide](MOBILE_APP_GUIDE.md) for setup instructions.
+
+### Custom Ads Dashboard Integration
+* **Feature**: Added a new modern "Custom Ads" block to the main dashboard (`/home`) to promote the monetization feature.
+* **UI/UX**: Designed with a sleek purple/indigo glassmorphism gradient, matching the premium aesthetic of the YouTube Exchange and Smart Ads blocks.
+* **Feature**: Included quick access buttons for the Custom Ads Dashboard (`/ads/custom`), Create Placement (`/ads/custom/placements/create`), and Marketplace (`/ads/custom/marketplace`).
+* **i18n**: Fully localized the Custom Ads dashboard block across all 9 supported languages.
+
+### YouTube Views Exchange (Web & Admin)
+* **Feature**: Introduced the **YouTube Views Exchange** system (`/youtube/exchange` and `/youtube/advertiser`), allowing members to promote YouTube videos and earn points by watching others' videos.
+* **Feature**: Advertisers can create campaigns, specifying Video ID, required view duration (in seconds), budget (PTS), and cost per second.
+* **UI/UX**: Designed both the Advertiser and Exchange dashboards using the premium `superdesign` layout (Duralux), consistent with the core platform aesthetic.
+* **Admin**: Created an **Admin YouTube Campaigns** dashboard (`/admin/youtube`) to monitor, manage, and delete active YouTube campaigns.
+* **Admin**: Added an **Admin YouTube Settings** page (`/admin/youtube/settings`) allowing site administrators to define global parameters: minimum view duration and minimum cost per second.
+* **i18n**: Fully localized the entire YouTube Views Exchange system (user-facing and admin interfaces) in both English and Arabic.
+
+### Embedded Media (YouTube)
+* **Feature**: Added automatic conversion of YouTube links into responsive embedded `<iframe>` video players within text posts in the community feed and single post view.
+* **Architecture**: Enhanced `ContentFormatter` with `embedYouTubeLinks` to intercept YouTube URLs (including standard, `youtu.be`, and `shorts` links) and replace them with Bootstrap 5 16:9 ratio containers.
+
+### Standalone Pages Redesign
+* **Feature**: Completely redesigned the Welcome (`/`), Login (`/login`), Register (`/register`), and Password Reset (`/password/reset`) pages to use a modern, standalone layout.
+* **Feature**: Applied the layout to the legal pages: Privacy Policy (`/privacy`), Terms & Conditions (`/terms`), and Refund Policy (`/refund`).
+* **UI/UX**: The new design features a sleek glassmorphism aesthetic, animated scroll-reveal elements, a dark/light mode toggle, and custom animated background blobs.
+* **UI/UX**: Removed standard sidebars and top navigation menus from these pages for a cleaner, focused, and immersive user experience.
+* **Feature**: Added dynamic site statistics (Members, Posts, Active Ads, Daily Visits) to the Welcome page.
+* **UI/UX**: Standardized the footer across all standalone pages, adding appropriate icons and links to Privacy Policy, Terms & Conditions, and Refund Policy.
+* **Feature**: Authenticated users now see their exact hexagonal avatar (with verified badge and dynamic color ring) directly in the navigation bar of standalone pages instead of "Login/Register" buttons, implemented cleanly via SVG/CSS without requiring heavy JS dependencies.
+* **Fix**: Corrected footer URL paths for legal pages (`/privacy`, `/terms`, `/refund`) and resolved missing translation keys.
+### User Block System (Web & Mobile)
+* **Feature**: Added a comprehensive User Block system allowing members to block others for a specific duration or indefinitely.
+* **Feature**: Added granular block types: `messages_only` (blocks private messages) and `full_platform` (blocks messages, following, profile viewing, and community feed interactions).
+* **UI/UX**: Replaced the Block Modal with a sleek standalone `block_create` page using the "superdesign" aesthetic (hexagon avatars, glassmorphism, responsive grid).
+* **UI/UX**: Reduced the width of "Block" and "Report" buttons on the member profile page to show clean icons only.
+* **Feature**: Added a dedicated **Blocked Users** dashboard (`/settings/blocks`) for members to manage their active blocks, view expiration dates, and unblock users.
+* **Backend**: Created `UserBlockService` to handle block validation, enforcement, and integration with `UserPrivacyService` and `MessageConversationService`.
+* **Backend**: Added automated notifications for when a user is blocked (indefinitely or temporarily) and when a temporary block expires, powered by a new `blocks:process-expired` console command scheduled to run hourly.
+* **API**: Added Mobile App support with new endpoints (`GET /api/settings/blocks`, `POST /api/profile/{id}/block`, `DELETE /api/profile/{id}/unblock`).
+
+
+### Media Upload & Content Sharing Settings
+* **Feature**: Enforced `file_upload_settings` across the platform to dynamically control media sharing (Video, Audio, Files, Clips, Music).
+* **Backend**: Updated `StatusPostService` to enforce size limits (`max_upload_size`) and allowed extensions/MIME types during post creation and updates.
+* **Backend**: Fixed a bug in `AdminController@updateFileUploadSettings` where unchecked HTML toggles were not being saved, ensuring disabled settings accurately update the database.
+* **Frontend**: Updated the post composer UI (`add_post.blade.php`) to dynamically hide the upload buttons for disabled media types.
+* **Cleanup**: Removed the legacy "CSS Upload" setting from the admin panel (`file_upload.blade.php`).
+
+### Store Publisher Features
+* **Feature**: Updated the Store index page (`/store`) to dynamically order products by their last update date (newest first), ensuring actively maintained products appear at the top.
+* **Feature**: Added **Downloads History** page (`/store/{name}/downloads`) allowing product publishers to track which members downloaded their digital products and when.
+* **Feature**: Added **Updates Management** page (`/store/{name}/updates-management`) empowering publishers to review and delete legacy product versions and updates.
+* **UI/UX**: Both new publisher pages were built using the premium "superdesign" (Duralux) aesthetic, utilizing responsive grid layouts, hexagon member avatars (`user-preview` cards), gradient icons, and styled timeline widgets instead of standard tables.
+* **i18n**: Added new translation keys (`manage_updates`, `member`, `downloaded`) across English and Arabic language files.
+
+### Mobile App Private Messages (Bug Fix)
+* **Critical Fix**: Resolved a **red screen crash** on the Mobile App Private Messages page caused by API response format mismatches and null safety violations.
+* **API**: Updated `Api\MessageController::index` to return `last_message` (object) and `unread_count` (integer) fields matching the Flutter model expectations, replacing the previous `message` and `unread` (boolean) keys.
+* **API**: Added `route_key` to conversation list responses, enabling the mobile app to navigate using encrypted conversation identifiers instead of plain usernames, preventing 404 errors on the backend.
+* **API**: Added missing `GET /api/messages/updates` endpoint for real-time message polling from the mobile app.
+
+### SEO & Sitemap (Bug Fix)
+* **Bug Fix**: Fixed a critical issue where `/sitemap.xml` and `/robots.txt` were returning **404 Not Found** errors instead of displaying their dynamically generated content.
+* **Core**: Updated the root `.htaccess` file to explicitly exclude `sitemap.xml` and `robots.txt` from being rewritten as static assets, ensuring the requests are properly routed through Laravel's front controller.
+* **API**: Added `POST /api/messages/{identifier}/read` endpoint for marking conversations as read.
+* **Backend**: Enhanced `MessageConversationService::resolvePartner` to support username-based fallback lookup when the identifier is not a valid encrypted route key, enabling direct profile-to-message navigation from the mobile app.
+* **Backend**: Added null safety guards (`abort_unless($partner, 404)`) to all `MessageController` (web) methods that call `resolvePartner`, preventing 500 errors when the nullable return type is propagated.
+* **Mobile**: Fixed null safety crash in `MessagesListScreen` and `ChatScreen` where `partner['img']` could be `null` but `HexagonAvatar.avatarUrl` required a non-nullable `String`.
+* **Mobile**: Updated `ChatScreen` sender detection logic to handle both nested `sender` objects and flat `us_env` fields from the API response.
+
+### Administration & Analytics
+* **Feature**: Updated the `/admin` engagement activity statistics to include granular breakdowns for new post types: Videos, Clips, Audio, Voice Records, Files, and Knowledgebase articles.
+* **Fix**: Resolved a 500 Internal Server Error in the admin dashboard caused by counting columns that belong to separated relationship tables (`StatusLinkPreview` and `StatusRepost`) directly on the base `Status` model.
+* **Architecture**: Enhanced the `$stats` generator in `AdminController` to safely fallback to a zeroed array if database queries fail, preventing fatal rendering crashes on the dashboard.
+* **i18n**: Added missing translation keys for `post_clips`, `knowledgebase_comments`, `clips_reactions`, and `knowledgebase_reactions` across English and Arabic language files.
+* **UI**: Added a "Posts Breakdown" badge row in the admin Activity & Engagement card for detailed analytical oversight of community content.
+
+### Dependencies
+* **chore(deps-dev)**: Bumped `symfony/yaml` from 7.4.1 to 7.4.13.
+* **chore(deps-dev)**: Bumped `axios` from 1.15.2 to 1.16.0.
+* **chore(deps)**: Bumped `symfony/routing` from 7.4.4 to 7.4.13.
+* **chore(deps)**: Bumped `symfony/http-kernel` from 7.4.5 to 7.4.13.
+* **chore(deps)**: Bumped `symfony/mailer` from 7.4.4 to 7.4.12.
+* **chore(deps)**: Bumped `symfony/mime` from 7.4.5 to 7.4.13.
+
+### Repost & Share System (Web & Mobile)
+* **Bug Fix**: Fixed a bug where reposted/shared posts appeared on both the Web Platform and the Mobile App as plain text posts showing only the quote text.
+* **Web**: Enhanced the repost embed layout (`repost_embed.blade.php`) to dynamically support all original media types (Videos, Clips, Audio, Music, File Attachments) inside the shared post container.
+* **Web**: Integrated recursive hydration in `ForumController@topic` via `StatusActivityService::decorate` to ensure nested repost contents are fully eager-loaded and visible on the single post page.
+* **API**: Upgraded `StatusResource` to format `repost_record` with the nested `original_status` resource, enabling mobile clients to fetch fully formatted nested original posts.
+* **Mobile App**: Updated the mobile model parser and `PostCard` widget to render a beautifully nested, styled inline container for the original post, including creator avatar, name, verification badge, creation time, text content, and all original media players/attachments.
+
+### Mobile Community Publishing & Editing
+* **Feature**: Extracted web post creation/editing logic into a shared `StatusPostService` to guarantee strict backend feature parity across Web and Mobile.
+* **Feature**: Added full post creation capabilities from the Flutter mobile app (text, gallery, link, quote repost, video, audio, file, music, Clips).
+* **Feature**: Added full Edit and Delete capabilities for posts on Mobile and Web via new unified API endpoints and web routes.
+* **Feature**: Added Android External Share capabilities (via `receive_sharing_intent`), allowing users to share text, links, and media from other apps directly into the MYADS Flutter composer as drafts.
+* **Feature**: Added `/api/composer/options` to serve available post kinds, directory categories, and user groups for the mobile composer.
+* **Feature**: Upgraded `StatusResource` to return `can_edit`, `can_delete`, `is_owner`, and structured `gallery_items` for the mobile UI.
+* **Feature**: Redesigned the mobile post composer using `.superdesign` standards to closely match the web platform's premium appearance.
+* **Fix**: Resolved multipart payload mapping issues (`videos[]`, `audios[]`, `files[]`) in the mobile composer, ensuring reliable multimedia uploads to the backend.
+* **Fix**: Added global `SafeArea` padding across all primary mobile screens (`home_screen.dart`, `explore_screen.dart`, `profile_screen.dart`) preventing bottom UI content from being obscured by system navigation bars.
+
+### Promoted Posts (Web & Mobile)
+* **Feature**: Expanded Promoted Posts campaigns (`StatusPromotion`) to be fully supported and rendered within the Mobile App community feed.
+* **API**: Upgraded `StatusResource` to output the boolean flag `is_promoted_ad`, dynamically injected by `StatusPromotionService`.
+* **Mobile**: Updated `StatusModel` and `PostCard` widget to parse `isPromotedAd` and display a prominent "Promoted" (مُموّل) badge alongside the post timestamp.
+
+### Clips System (Web & Mobile)
+* **Feature**: Introduced a full **Clips** experience across both the Web Platform and Mobile App, allowing users to scroll vertically through short-form video content.
+* **Web**: Implemented a vertical scroll-snap UI for the Web Clips feed (`/clips`) with auto-playing videos, floating interaction sidebars (Like, Comment, Save, Share), and a dedicated Saved Clips grid.
+* **Mobile**: Built the `ClipsScreen` and `SavedClipsScreen` in Flutter with native `PageView.builder` for seamless vertical swiping and integrated `video_player`.
+* **API**: Added dedicated API endpoints for saving clips (`/api/clips/save`) and retrieving saved clips (`/api/clips/saved`).
+* **Architecture**: Upgraded `StatusResource` to include `has_saved` state and `reaction_type` for personalized Clips interactions.
+
+### Member Profile & Click-to-Profile Navigation (Mobile & API)
+* **Feature**: Designed and implemented a premium **Member Profile Screen** (`ProfileScreen`) in Flutter, matching the exact aesthetics and components of the Web platform (`themes/default`). It features cover photos, a profile avatar, name, verification status, live online indicators, premium subscription badge card, a glassmorphic social links scroll bar, profile stats, and a TabBar (Timeline, Photos, and About).
+* **Feature**: Implemented **Click-to-Profile** navigation throughout the mobile app. Users can tap on a member's avatar or username in community feed posts (`PostCard`), post comments (`PostDetailsScreen`), and clips creator rows (`ClipsScreen`) to navigate directly to their profile.
+* **Feature**: Introduced a reusable **HexagonAvatar** widget in Flutter that clips and borders profile pictures as vertical hexagons matching the web theme's styling. This was integrated across all app views (Feed, Comments, Clips, and Profile).
+* **Feature**: Added **Dynamic Colored Borders** to hexagonal avatars. The border color dynamically updates in community posts, comments, and clips based on the user's active paid subscription plan or roles (e.g. Premium Gold for Super Admin), mimicking the web theme's styling.
+* **Feature**: Created a dynamic **UrlHelper** class in Flutter to handle image/asset URL normalization. It rewrites local hostnames (e.g. `http://localhost/myads`) using the active `BASE_URL` of the running API server, making avatar and media images load seamlessly on real device emulators and physical phones.
+* **API**: Upgraded the API `/api/profile/{identifier}` endpoint to handle `'me'` to retrieve the logged-in user profile, and fall back to searching by username if public ID resolution fails.
+* **API**: Enhanced `UserProfileResource` to return cover image URLs, `is_following` status, `posts_count`, `subscription_badge` details (label/color), `social_links`, and unlocked `badges` showcases.
+* **API**: Enhanced `UserResource` (used inside posts, comments, clips, etc.) to return the member's `profile_badge_color` dynamically based on their active subscription or super-admin role.
+* **API**: Fixed a duplicate folder bug in `UserResource` by calling `$this->avatarUrl()` directly, correcting the path resolution for mobile client avatars.
+* **Privacy**: Hidden the user's PTS points balance in the profile's "About" tab to protect member points privacy.
+
+### Mobile App API (Phases 1-5)
+* **Feature**: Introduced a foundational JSON REST API for Android/mobile applications using Laravel Sanctum for secure token-based authentication.
+* **Feature**: Added robust Data Resources (`StatusResource`, `UserResource`, `UserProfileResource`, `CommentResource`, `MessageResource`, `ConversationResource`, `NotificationResource`, `ForumCategoryResource`, `ForumTopicResource`, `ProductResource`) to format and sanitize data safely for external mobile clients, including automatic message decryption for secure end-to-end messaging payloads.
+* **Feature**: Created dedicated API controllers (`Api\PortalController`, `Api\StatusController`, `Api\CommentController`, `Api\ReactionController`, `Api\ProfileController`, `Api\MessageController`, `Api\NotificationController`, `Api\WalletController`, `Api\ForumApiController`, `Api\StoreApiController`) to decouple mobile logic from web views.
+* **Feature**: Implemented **Phase 1** protected endpoints in `routes/api.php` for community feed retrieval (`/api/portal/feed`), status creation/deletion, comments, and reaction toggles.
+* **Feature**: Implemented **Phase 2** protected endpoints focusing on user socialization: fetching profile stats, loading a user's statuses, unified follow/unfollow toggle, querying active conversations, retrieving message history, sending private messages, and marking conversations as read.
+* **Feature**: Implemented **Phase 4** protected endpoints covering Forums and Store: fetching forum categories, topics, and replies, as well as paginated store products and details, expanding the API scope to cover community discussions and digital marketplace assets.
+* **Feature**: Achieved **Community Feed Parity** in the Mobile App by mapping diverse content types (Videos, Files, Products, Site Directories, Service Requests) directly into dynamic HTML formatting using `display_content`, `display_title`, and `display_image` via `StatusResource`.
+* **Feature**: Upgraded Mobile App reactions logic in `ReactionController` to accept explicit reaction names (`Like`, `Love`, `Haha`, `Wow`, `Sad`, `Angry`), mirroring the web platform's multiple reaction system instead of generic binary toggles.
+* **Bugfix**: Fixed reaction notification delivery failures for Clips and Community Feed posts across both Web and Mobile API controllers by correctly resolving the interaction subject to its base entity owner.
+* **Feature**: Implemented full `PostDetailsScreen` routing and state in the Flutter app to fetch comments, post new comments, and render interactive native share sheets using `share_plus`.
+* **Security**: Introduced a two-layer API authentication mechanism requiring a globally managed `API_KEY` (generated securely from the Admin panel by Super Admins) in addition to the user's `Sanctum Bearer Token`. This mitigates unauthorized third-party scraping and prevents 500 errors by forcing strict `application/json` accept headers at the middleware level (`RequireMobileApiKey`).
+* **Feature**: Implemented **API Localization Support** via `SetApiLocale` middleware, which parses the `Accept-Language` header sent by the mobile app to automatically localize validation messages and API payload responses.
+* **Feature**: Introduced **Settings API endpoints** (`/api/settings/*`) serving unified JSON representations of the user's Account, Privacy, Social, Mail Notifications, Badges, Sessions, Authorized Apps, and Points Ledger for native rendering in the mobile settings hub.
+* **Feature**: Modified standard endpoints like `/api/messages` and `/api/notifications` to handle native polling effectively, ensuring parity with the web's alert and conversation history systems.
+
+### Store Discount Codes & Sales System
+* **Feature**: Implemented a comprehensive **Store Discount System** (`store_discount_codes` and `store_discount_redemptions` tables) allowing sellers to generate personalized promotional codes for their products.
+* **Feature**: Added **Temporary Sales** functionality (`store_sales` table) enabling sellers to put products on sale for a limited time, rendering old and new prices dynamically on product pages.
+* **Feature**: Integrated an **Ajax Coupon Validation** flow into the store checkout process, applying real-time PTS deductions for valid codes.
+* **Admin**: Introduced a centralized **Admin Discount Management** dashboard (`/admin/store/discounts`) enabling site administrators to issue global coupons, category-specific discounts, or seller-wide promotional codes.
+
+### Paid Plugin Licensing & Auto-Update Protocol
+* **Feature**: Implemented a robust **Product Licensing Database Scheme** (`product_licenses` table) to bind product purchases to client domain hostnames.
+* **Feature**: Added a public verification endpoint `/api/license/verify` enabling client sites to remotely validate license keys and check domain ownership status.
+* **Feature**: Modified `StoreController` download flows (`download` and `downloadByHash`) to generate a unique license key on the first purchase or download of a digital product, ensuring customers pay only once and obtain their keys instantly.
+* **Feature**: Enhanced the core plugin management engine to support **Paid Plugin Secure Auto-Updates** and file delivery APIs. Clients can now remotely verify updates via `/api/marketplace/extensions/plugins` and securely fetch their packages through `/api/marketplace/extensions/download` with validation checking of keys and domains.
+* **UI**: Added a custom, styled **License Key Display Card** to the sidebar of purchased items in the store detail view (`/store/{name}`), allowing users to easily view and copy their licensing keys.
+* **Documentation**: Updated `Documents/PLUGIN_GUIDE.md` to establish the reusable design conventions and standards for paid plugins.
+
+### Bug Fixes & UI Polish
+* **Theme / UI**: Fixed a major layout bug in Light Mode where community posts containing videos or Clips would stretch beyond the screen boundaries. This was resolved by restoring the missing CSS layout properties in `styles.min.css`.
+* **Theme / UI**: Added robust overflow protections (`min-width: 0 !important`) to community feed post containers (`.activity-post-card`, `.widget-box-status-content`) in `forum-activity-superdesign.css` across both Light and Dark themes to prevent media content from breaking flex bounds.
+* **Theme / UI**: Reorganized the admin panel sidebar to group related modules. Separated Store features (Products, Discount Codes, Knowledgebase) and Forum features (Categories, Settings, Moderators) into their own dedicated independent dropdown menus for better navigation.
+* **API / Security**: Fixed a critical `500 Internal Server Error` during Mobile App API login caused by the missing `HasApiTokens` trait in the `User` model, restoring secure token generation capabilities.
+* **API / Database**: Provided explicit schema definitions and migration guidelines for `personal_access_tokens` to support free hosting environments where terminal execution for Sanctum installation is restricted.
+* **API / Reactions**: Completely rewrote the Mobile API `ReactionController` to perfectly match the Web platform's logic, properly tracking `time_t`, adding options formatting, triggering real-time notifications to post owners (`NotificationService`), and awarding/deducting correct gamification points (`PointLedgerService`).
+* **API / Models**: Fixed the `Status` model's `getReactionType()` accessor to properly recognize and classify Clips posts as reaction type `14`, fixing the sync issue where Clips reactions disappeared upon refresh.
+
+
+### Mobile App Multimedia Support
+* **Feature**: Overhauled `StatusResource` API output to include three new structured fields — `media` (primary media object with `type`, `url`, `mime_type`, `name`, `size`), `gallery` (array of image URLs for multi-image posts), and `attachments` (array of all file attachments with full metadata) — enabling the Flutter app to render all multimedia post types.
+* **Fix**: Corrected broken image path construction in `StatusResource::getDisplayImage()` which was incorrectly prepending `upload/forum/` to `image_url` and attachment paths that already contained full relative paths, causing 404 errors in the mobile app.
+* **Fix**: Added `StatusActivityService::decorateMany()` call to `Api\ProfileController::statuses()` to properly hydrate `related_content` and attachment data for profile feed posts, matching the portal feed behavior.
+* **Feature**: Created `AttachmentModel` in Flutter (`core/models/attachment_model.dart`) with type detection helpers (`isImage`, `isVideo`, `isAudio`) and human-readable file size formatting.
+* **Feature**: Extended `StatusModel` in Flutter with `MediaInfo` class and new fields (`media`, `gallery`, `attachments`) to parse the enriched API response.
+* **Feature**: Implemented full multimedia rendering in `PostCard` widget including: video/clips player cards with play overlay and aspect ratio detection (16:9 for video, 9:16 for clips), audio/music player cards with waveform visualization and accent-colored UI, smart image gallery grid (2-up, 1+row layouts with "+N" overflow indicator), and file attachment cards with download icons and human-readable sizes.
+* **Feature**: Added color-coded media type badges (Video 🔵, Audio 🟢, Clips 🟣, Music 🟠, File 🔘) to post cards for quick content-type identification.
+* **Dependency**: Added `url_launcher` package to Flutter app for opening media files in external applications.
+
+### Security Hardening
+* **Critical Fix**: Added a **file extension whitelist** (`ALLOWED_MEDIA_EXTENSIONS`) and **MIME type blocklist** (`BLOCKED_MIME_PREFIXES`) to `StatusController::storeMediaFile()`, preventing upload of executable files (`.php`, `.phtml`, `.exe`, etc.) and dangerous MIME types.
+* **Critical Fix**: Created a protective `.htaccess` in the `upload/` directory that blocks PHP execution (`php_flag engine off`), denies direct access to all PHP-family files, and disables directory listing — hardening file storage even if extension validation is bypassed.
+* **High Fix**: Added **rate limiting** to all public API authentication endpoints: `/api/login` (5/min), `/api/register` (3/min), and `/api/license/verify` (10/min) to prevent brute-force attacks.
+* **High Fix**: Removed API key acceptance via **query parameter** (`?api_key=...`) in `RequireMobileApiKey` middleware — API keys are now only accepted via the `X-API-KEY` HTTP header, preventing leakage through server logs, browser history, and referrer headers.
+* **Medium Fix**: Fixed insecure **directory permission** from `0777` to `0755` in `StatusController::uploadImage()`.
+* **Medium Fix**: Aligned **password minimum length** to 8 characters in `ProfileController` settings update, matching the registration requirement.
+* **Medium Fix**: Added **LIKE wildcard escaping** (`%`, `_`) in `AdminController` user search to prevent SQL LIKE injection.
+* **Medium Fix**: Replaced `$request->except()` with explicit **`$request->only()`** in `AdminController::updateSettings()` to prevent mass assignment of unintended fields.
+* **Low Fix**: Introduced a new **`SecurityHeaders` middleware** that adds `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `X-XSS-Protection: 1; mode=block`, `Referrer-Policy`, and `Permissions-Policy` headers to all web and API responses.
+* **Low Fix**: Registered `SecurityHeaders` globally in `bootstrap/app.php` for both web and API middleware stacks.
+* **Low Fix**: Added **referral cookie sanitization** in `AuthController` — referral IDs are now cast to integer and validated before database lookup, preventing injection via cookie manipulation.
+
+---
+
+
 # v4.3.3
 > **Maintenance & Feature Release** — Apple Pay, Tabby, and Flouci payment gateway integrations, beta flags & geographical restrictions, admin webhook configuration hints, multimedia posts, comment replies, enhanced activity stickers, SEO structured data fixes, admin moderation tools, knowledgebase publisher fixes, portal search integration, and system stability.
 
@@ -18,12 +212,12 @@
 * **i18n & Tests**: Fully localized Apple Pay, Tabby, and Flouci payment options, configuration inputs, validation messages, and simulation notice strings in English and Arabic. Added unit and feature test coverage for checkout redirects, validation rules, return redirects, and checkout simulations.
 
 ### Multimedia Community Posts
-* **Feature**: Introduced **Multimedia Post Types** to the community feed, allowing members to publish **Video**, **Audio**, **Files**, **Music**, and **Reels** directly.
+* **Feature**: Introduced **Multimedia Post Types** to the community feed, allowing members to publish **Video**, **Audio**, **Files**, **Music**, and **Clips** directly.
 * **Architecture**: Implemented a dedicated media storage and validation engine in `StatusController`, supporting secure uploads to `upload/` with mime-type protection.
 * **UI**: Added premium **Activity Feed Partials** for media content, featuring HTML5 players for video/audio and a structured list view for downloadable file attachments.
 * **UI**: Enhanced all community activity cards with a dynamic **Tag-Sticker UI** system, providing clear content-type indicators with curated icons and theme-aware styling.
 * **Customization**:
-    * **Video/Reels**: Specialized icons (`icon-videos` and `icon-streams`) for clear content differentiation.
+    * **Video/Clips**: Specialized icons (`icon-videos` and `icon-streams`) for clear content differentiation.
     * **Audio/Music**: New `icon-play` sticker for media-rich posts.
     * **Files**: Integrated a FontAwesome-based `fa-download` sticker for file attachments.
 * **Theme Support**: Implemented **Theme-Aware Coloring** for media stickers; the file download icon automatically switches between Black (Light Mode) and White (Dark Mode) for optimal contrast.
@@ -83,6 +277,8 @@
 ### Knowledgebase & Community Search
 * **Fix**: Resolved an issue where Knowledgebase community feed posts showed the publisher's name as "Guest" (زائر) instead of the correct author. Enforced relations preservation in `StatusActivityService` and dynamic hydration of author and product models in the `Status` model's `related_content` accessor.
 * **Feature**: Added full-text search support for Knowledgebase articles within the community portal search (`/portal?search={text}`). Matching articles and their associated feed cards are now returned and correctly rendered in the search results layout.
+
+---
 
 # v4.3.2
 > **Feature Release** — Plugin Documentation Hub, Two-Factor Authentication, Ads.txt Management, Search Performance, Smart Archiving, Paddle Billing, and Legal Pages.
@@ -148,6 +344,8 @@
 * **Chore**: Updated **axios** from `1.15.0` to `1.15.2` for improved request handling stability in the community feed.
 * **Chore**: Updated **phpseclib/phpseclib** from `3.0.51` to `3.0.52` to ensure the latest security patches and cryptographic stability.
 
+---
+
 # v4.3.1
 > **Maintenance Release** — OAuth stability, CSRF refinements, and admin mail configuration.
 
@@ -187,6 +385,7 @@
 ### Staged Admin Updates
 * **Feature**: Reworked `/admin/updates` into a staged AJAX updater with visible progress for download, extraction, package safety checks, maintenance mode, file installation, database migration, and cleanup.
 * **Reliability**: Each update stage now runs as a separate request and stores session state in `options`, reducing pressure on weak/shared hosting while preserving maintenance-mode recovery on failure.
+* **Fix**: Added automatic recovery for interrupted `/admin/updates` sessions so pending, stale download, and safe pre-maintenance stages resume when the administrator returns after a network drop or closed browser.
 * **Safety**: Release packages are extracted into isolated storage, checked for unsafe ZIP paths, and scanned for destructive migrations before any live files are copied.
 
 ### OAuth 2.0 & Integrations
@@ -205,6 +404,8 @@
 * **Security**: System email notifications for new private messages now strictly generate encrypted URL keys (`/messages/{key}`) instead of predictable numeric IDs when private message encryption is enabled in `/admin/security`.
 * **UX**: Added an **Unsubscribe** link to the footer of all system notification emails, leading directly to the member's notification settings page.
 * **i18n**: Fully localized the notification settings interface and event descriptions across all 9 supported languages.
+
+---
 
 # v4.3.0
 > **Strategic Release** — Preparing major platform advancements and core infrastructure updates.
@@ -364,6 +565,10 @@
 * **Improvement**: Hardened the **Reaction Summary Logic** in the dashboard to provide a consistent engagement overview by automatically counting legacy or uncharacterized reactions as standard "likes."
 * **Fix**: Resolved an issue where the **Admin Dropdown Menus** (User profile and Language Switcher) were being cut off on the left side of the screen in RTL mode; implemented high-priority specificity overrides in `rtl.css` to ensure correct left-alignment and rightward expansion in Arabic and Persian locales.
 * **Security**: Updated **phpseclib/phpseclib** from `3.0.50` to `3.0.51` to ensure the latest security patches and cryptographic stability.
+
+
+
+---
 
 # v4.2.4
 > **Feature Release** — Public extension catalogs, ZIP manifest parsing, and remote marketplace browsing.
@@ -818,8 +1023,6 @@
 * **Add**: Enhanced **Broken Link Detection** with automatic 404 status persistence, displaying a specialized alert icon and preventing redundant external fetches for dead links.
 * **Standardization**: Unified directory image fallbacks and placeholders across the Community Feed, Website Directory, and Member Profiles.
 
----
-
 # v4.1.3
 > **Patch Release** - Embed delivery, routing, and Smart Ads reliability fixes.
 
@@ -962,8 +1165,9 @@
 * **Improvement**: Smart feed results are cached for 5 minutes, significantly improving page load performance while maintaining a dynamic discovery experience.
 
 ### Directory UI Polish
-* **Improvement**: Refined the `default` theme directory banners on `/directory`, `/cat/{id}`, and `/directory/{id}` with a more balanced layout, cleaner content width, and a stronger background treatment based on the existing site theme.
-* **Improvement**: Repositioned the `Visit Site` button inside directory listing cards so it now appears under the title and description instead of competing with the card header.
+* **Improvement**: Refined the `default` theme directory banners on `/directory`, `/cat/{id}`, and `/directory/{id}` with a more balanced layout, cleaner content width, and a stronger background treatment.
+* **Add**: Redesigned the "Add Site" page (`/add-site.html`) with a premium Superdesign look and automated metadata fetching (Title, Description, Tags) via AJAX.
+* **Improvement**: Repositioned the `Visit Site` button inside directory listing cards so it now appears under the title and description.
 * **Improvement**: Redesigned `directory-listing-stats-detail` on the directory detail page into clearer responsive stat tiles for visits, reactions, and comments.
 * **Improvement**: Simplified the directory detail hero so the new stat ribbon becomes the primary visual metrics block without changing directory functionality.
 
@@ -998,6 +1202,8 @@
 ### Home Dashboard Smart Ads Polish
 * **Add**: `/home` now includes a dedicated Smart Ads stats card, summary panel, smart credit balance, and direct shortcuts for list, create, code, and stats actions.
 * **Add**: Point conversion on `/home` now supports converting points into `Smart Ads` credits directly from the existing dashboard form.
+* **Add**: Completely redesigned the promotion dashboard (`/ads/promote`) with a vibrant Superdesign gradient hero, card-based layouts, and a dedicated navigation sidebar.
+* **Add**: Introduced the `/promote` URL shortcut as a professional alias for the main promotion hub.
 * **Fix**: The Smart Ads stat card now keeps its background correctly in `RTL` mode by using the same mirrored background variable flow as the other dashboard cards.
 * **Improvement**: Smart Ads action buttons on `/home` now match the existing dashboard button palette and sizing, so they stay visually consistent in both `LTR` and `RTL`.
 
@@ -1053,8 +1259,6 @@
 * **Fix**: `AdminController::index()` — wrapped GitHub API call and stats queries in `try-catch` to prevent dashboard crash on restricted hosting.
 * **Fix**: `Directory` model — added `date` to `$fillable` array (was silently dropped on create).
 * **Fix**: `InstallerController::finish()` — disable `APP_DEBUG` after installation for security.
-
----
 
 # v4.0.0
 > **Major Release** — Complete rewrite from plain PHP to the Laravel framework.
@@ -1160,8 +1364,6 @@
 * **Delete**: Legacy `wasp.php` integration.
 * **Update**: Font Awesome, Bootstrap, and all frontend libraries to latest versions.
 
----
-
 # v3.2.0
 * **Fix**: Multiple security bugs.
 * **Delete**: Share and login from `wasp.gq`
@@ -1178,9 +1380,6 @@
 * **Add**: a copy link button for community posts
 * **Add**: The ability to publish works in the store in exchange for points (PTS).
 * **Improvement**: UI and security in state and template files
-
----
-
 # v3.1.0
 * **Improvement**: Site directory
 * **Update**: privacy policy
@@ -1192,9 +1391,6 @@
 * **Fix**: Bugs and vulnerabilities
 * **Addition**: The ability to arrange forum categories
 * **Added**: Description of forum categories
-
----
-
 # v3.0.6-beta
 * Fix: security bugs.
 * Added: PTS History.
@@ -1252,9 +1448,6 @@
 * ***[Update]*** : Forum and Website Directory
 * ***[Update]*** : User's personal page
 * ***[Update]*** : Sitemap and rebuilding
-
----
-
 # v2.4.6
 * Fix : A problem with responsive ad banners appearing
 * Various fixes and script preparation for the transition to the 3rd generation
