@@ -1,10 +1,47 @@
-## Upgrading from legacy v3.2.x or v4.x.x
+# MYADS Upgrade Guide
 
-Since v4.0 is a complete rewrite to Laravel, the upgrade process preserves your data while moving it to the new architecture.
+This is the supported upgrade path for an existing MYADS installation.
 
-1. **BACKUP!** Backup your old files and the SQL database entirely.
-2. Upload the v4.0 files, overwriting the old system files. **Keep your `upload/` directory intact to preserve user avatars and attachments!**
-3. Navigate to `http://yourdomain.com/install/update`.
-4. Provide the **existing database credentials**.
-5. The system will detect the old tables (`users`, `options`, etc.), inject the missing structural tables (`setting`, `menu`, etc.), and run the compatibility migrations.
-6. Old MD5 user passwords will be supported automatically through Laravel's authentication system (upgraded to Bcrypt upon their next login).
+## Before anything
+
+1. Create a full SQL backup of your database.
+2. Create a backup of your project files, especially custom themes, uploads, and local modifications.
+3. Do **not** continue until both backups are complete and restorable.
+
+## Safe upgrade steps
+
+```bash
+git pull
+composer install --no-dev --optimize-autoloader
+php artisan myads:update:preflight
+php artisan down
+php artisan migrate --force
+php artisan optimize:clear
+php artisan up
+```
+
+## What the preflight command checks
+
+- Active database connection
+- Writable paths needed by the updater
+- Pending migrations
+- Destructive operations inside `up()` for pending migrations
+
+If the preflight check fails, stop and fix the reported issue before migrating.
+
+## Never do this on a live database
+
+- `php artisan migrate:fresh`
+- `php artisan db:wipe`
+- `php artisan test`
+
+Those commands are for isolated development and testing environments only.
+
+## Admin panel updates
+
+The `/admin/updates` screen now requires explicit confirmation that you created:
+
+- a database backup
+- a file backup
+
+It will also block the update if the safety preflight fails.
