@@ -13,9 +13,30 @@ MYADS supports two methods of authentication depending on the use case:
 ### A. Internal API Tokens (Sanctum)
 Best for first-party companion apps (e.g., mobile apps). Users provide credentials directly to the app.
 
-**Endpoint:** `POST /api/login`  
-**Payload:** `{"identity": "username_or_email", "password": "..."}`  
-**Header:** `Authorization: Bearer {token}`
+**Security Requirements:**
+All mobile API requests require a two-layer authentication:
+1. `X-API-KEY` header: A global API key managed by the admin to prevent unauthorized client access. **Must** be sent as an HTTP header; query parameter `?api_key=` is **not** accepted (to prevent leakage via logs, referrer, and browser history).
+2. `Authorization`: The user's Sanctum Bearer Token for identity.
+
+**Login Endpoint:** `POST /api/login`  
+**Payload:** `{"login": "username_or_email", "password": "..."}`  
+**Header (Login):** `X-API-KEY: {YOUR_GLOBAL_API_KEY}`  
+**Header (Subsequent Requests):** `Authorization: Bearer {token}` along with `X-API-KEY: {YOUR_GLOBAL_API_KEY}`
+
+### Rate Limiting
+Public API endpoints are rate-limited per IP to prevent brute-force attacks:
+| Endpoint | Limit |
+|----------|-------|
+| `POST /api/login` | 5 requests / minute |
+| `POST /api/register` | 3 requests / minute |
+| `POST /api/license/verify` | 10 requests / minute |
+
+When rate-limited, the server responds with HTTP `429 Too Many Requests`.
+
+### API Localization (Accept-Language)
+The MYADS Mobile API supports dynamic localization for validation errors and API responses (such as notification text). To receive localized responses, the client must send the `Accept-Language` header.
+**Supported Languages:** `en`, `ar` (more can be configured).
+**Example Header:** `Accept-Language: ar`
 
 ### B. OAuth2 Authorization (Third-Party)
 Best for third-party websites and integrations. Users authorize your app via the MYADS OAuth screen without sharing their password.
@@ -25,7 +46,7 @@ Best for third-party websites and integrations. Users authorize your app via the
 
 ---
 
-## 2. Developer Platform
+## 4. Developer Platform
 
 To build third-party integrations, you must first register your application in the **Developer Platform**.
 
@@ -119,6 +140,112 @@ Allows any website to pre-fill the MYADS post composer.
 
 **Example:**
 `https://myads.com/share?text=Check+this+out!+https://example.com`
+
+---
+
+## 7. Mobile App API
+  
+  These endpoints are designed for the first-party mobile application and require Sanctum Bearer Token authentication.
+  
+  ### Settings & Hub (Phase 5)
+  - `GET /api/settings/account`: Returns the current user's profile and account data (`UserProfileResource`).
+  - `POST /api/settings/account`: Updates the user's name, bio, location, website, etc.
+  - `GET /api/settings/privacy`: Returns the user's privacy settings.
+  - `POST /api/settings/privacy`: Updates privacy settings.
+  - `GET /api/settings/social`: Returns user social links.
+  - `POST /api/settings/social`: Updates social links.
+  - `GET /api/settings/mail`: Returns email notification preferences.
+  - `POST /api/settings/mail`: Updates email preferences.
+  - `GET /api/settings/sessions`: Returns active authenticated sessions for the user.
+  - `DELETE /api/settings/sessions/{id}`: Revokes a specific session.
+  - `GET /api/settings/apps`: Returns third-party apps authorized via OAuth (Socialite).
+  - `DELETE /api/settings/apps/{id}`: Revokes a specific third-party app authorization.
+  - `GET /api/settings/badges`: Returns gamification badges earned by the user.
+  - `GET /api/settings/history`: Returns login history logs.
+  - `GET /api/settings/points-ledger`: Returns the user's point transaction history.
+  
+  ### Community Feed & Statuses
+- `GET /api/portal/feed`: Retrieves the community feed (paginated). Optional query parameter `filter` (`all` or `me`). Returns a collection of `StatusResource` which includes:
+  - `user`: User details (`UserResource`) containing `id`, `username`, `name`, `avatar` URL, `verified` status, and `profile_badge_color` (the hex color corresponding to their active paid plan or Super Admin status).
+  - `display_content`, `display_title`, `display_image`: Pre-rendered HTML/attributes for diverse post types.
+  - `media`: Primary media object for multimedia posts (Video, Audio, File, Music, Clips) containing `type`, `url`, `mime_type`, `name`, and `size`. Returns `null` for text-only posts.
+  - `gallery`: Array of image URLs for multi-image posts. Empty array for non-image posts.
+  - `attachments`: Array of all file attachments, each with `url`, `mime_type`, `name`, and `size`.
+  - `repost_record`: Details of the original status if the post is a share/repost. Returns `null` for regular posts. Includes:
+    - `id`: Unique repost record ID.
+    - `status_id`: ID of the share status.
+    - `original_status_id`: ID of the original post.
+    - `user_id`: ID of the user who reposted.
+    - `original_status`: A nested `StatusResource` representing the original post (containing its own `user`, `display_content`, `media`, `gallery`, `attachments`, etc.).
+  - `grouped_reactions`: Map of reaction types to counts.
+  - `has_liked`, `user_reaction`: Current user's reaction state.
+  - `is_promoted_ad`: Boolean flag indicating if the post is a promoted ad campaign injected into the feed.
+- `POST /api/statuses`: Create a new status.
+  *Payload:* `{"text": "Hello world!"}`
+- `DELETE /api/statuses/{status_id}`: Delete a status (requires ownership or admin rights).
+
+### Comments & Reactions
+- `GET /api/statuses/{status_id}/comments`: Retrieve comments for a specific status.
+- `POST /api/statuses/{status_id}/comments`: Post a new comment.
+  *Payload:* `{"text": "My comment"}`
+- `POST /api/reactions/toggle`: Toggle a reaction on a subject.
+  *Payload:* `{"subject_id": 123, "type": 2, "reaction_name": "Love"}` *(Supported reactions: Like, Love, Haha, Wow, Sad, Angry)*
+  **Note:** Clients must extract `subject_id` and `type` dynamically from the `interaction_subject_id` and `reaction_type` properties provided in the `StatusResource` to ensure reactions are logged against the correct parent topic or media format (e.g., `type 14` for Clips, `type 2` for statuses, `type 3` for groups) and to ensure notifications and gamification points are awarded to the correct owner.
+
+### Profile & Follow (Phase 2)
+- `GET /api/profile/{identifier}`: Retrieve user profile details and stats.
+  - **Note:** `{identifier}` can be `'me'` to fetch the currently authenticated user, or a `username`, or a public user ID.
+  - **Response Fields:** Returns `UserProfileResource` which includes:
+    - `id`, `username`, `name`, `bio`, `online` (boolean), `verified` (boolean), `pts` (private, hidden or zeroed for privacy if viewed by others), `created_at` (formatted date).
+    - `cover`: Resolved cover image URL.
+    - `followers_count`, `following_count`, `posts_count`.
+    - `is_following`: Whether the current viewer is following this user (boolean).
+    - `subscription_badge`: Premium level badge containing `label` and `color` (or `null` if none).
+    - `social_links`: Key-value map of configured social media platform URLs.
+    - `badges`: List of unlocked badges, each containing `name` and `icon` URL.
+    - `profile_badge_color`: Color hex string representing user level/tier styling.
+- `GET /api/profile/{identifier}/statuses`: Retrieve user's feed statuses. Response includes the same enriched `StatusResource` fields (`media`, `gallery`, `attachments`) as the community feed, with full `related_content` hydration.
+- `POST /api/profile/{identifier}/follow`: Toggle follow status for a user.
+- `POST /api/profile/{identifier}/block`: Block a user. Payload: `{"block_type": "messages_only|full_platform", "duration": 30}` (duration is optional).
+- `DELETE /api/profile/{identifier}/unblock`: Unblock a user.
+- `GET /api/settings/blocks`: Retrieve the authenticated user's list of blocked users.
+
+
+### Private Messages (Phase 2)
+- `GET /api/messages`: Retrieve the list of active conversations (latest message per partner).
+  - **Response Fields:** Each conversation contains:
+    - `user`: Partner details (`id`, `username`, `name`, `img`, `online`, `verified`).
+    - `last_message`: Object with `text` (string) and `time` (unix timestamp).
+    - `unread_count`: Integer count of unread messages from this partner.
+    - `route_key`: Encrypted conversation identifier for navigating to the chat (preferred over username).
+  - **Response also includes:** `unread_count` (total across all conversations), `has_more` (pagination flag).
+- `GET /api/messages/updates`: Poll for new messages and unread count updates.
+  - *Query:* `?conversation={route_key_or_username}&after_id={last_message_id}`
+  - *Response:* `unread_count`, `latest_id`, `active_messages` (new messages since `after_id`).
+- `GET /api/messages/{identifier}`: Retrieve message history with a specific user.
+  - **Note:** `{identifier}` can be an encrypted `route_key` (preferred) or a `username` (fallback).
+- `POST /api/messages/{identifier}`: Send a private message to a user.
+  *Payload:* `{"text": "Hello!"}`
+- `POST /api/messages/{identifier}/read`: Mark all unread messages from a user as read.
+
+
+### Notifications & Wallet (Phase 3)
+- `GET /api/notifications`: Retrieve user notifications (paginated).
+- `GET /api/notifications/unread-count`: Get the number of unread notifications.
+- `POST /api/notifications/{id}/read`: Mark a specific notification as read.
+- `POST /api/notifications/read-all`: Mark all notifications as read.
+- `GET /api/wallet/balance`: Retrieve the user's current points (PTS) and ad credits balance.
+
+### Forums & Store (Phase 4)
+- `GET /api/forums/categories`: Retrieve forum categories.
+- `GET /api/forums/categories/{categoryId}/topics`: Retrieve topics in a specific category.
+- `GET /api/forums/topics/{topicId}`: Retrieve a specific topic and its replies.
+- `GET /api/store/products`: Retrieve store products (paginated).
+- `GET /api/store/products/{id}`: Retrieve a specific product's details.
+
+### Clips
+- `GET /api/clips/saved`: Retrieve a list of saved clips for the authenticated user.
+- `POST /api/clips/save`: Toggle the saved state of a specific reel. Payload: `{"status_id": 123}`
 
 ---
 
