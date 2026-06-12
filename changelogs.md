@@ -1,3 +1,101 @@
+# v4.3.6
+> **Release** — _Stable_
+
+### Points (PTS) Economy
+* **Feature**: Added **PTS Transfer** system, allowing members to transfer points to other members directly from the `/home` dashboard.
+* **Feature**: Added **PTS Vouchers** system, allowing members to generate single-use voucher codes loaded with PTS. Other members can claim these codes to add the PTS to their balance.
+* **Backend**: Created `PtsVoucher` Eloquent model and `pts_vouchers` migration to track voucher generation, codes, amounts, and usage status.
+* **Backend**: Implemented robust concurrency protection (`lockForUpdate()`) and validation (cannot transfer to self, minimum amounts) in `HomeController` for both transfers and vouchers.
+* **Feature**: Integrated with `PointLedgerService` to ensure all transfers and voucher claims are properly logged in the points transaction ledger.
+* **Feature**: Integrated with `NotificationService` to automatically alert recipients when they receive a PTS transfer or when their generated voucher is claimed.
+* **Admin**: Added a dedicated **PTS Activities** dashboard (`/admin/pts-activities`) using the Duralux "Superdesign" template to monitor all global point transfers and voucher generation/usage.
+* **Localization**: Fully localized the new systems with over 20 new terminology keys in both Arabic (`lang/ar/messages.php`) and English (`lang/en/messages.php`), and resolved a syntax issue causing 500 errors when passing fallback strings to `__()`.
+
+### SEO — Member Profiles
+* **Feature**: Enhanced SEO for public member profile pages (`/u/{username}`) with rich `ProfilePage` and `Person` Schema.org structured data, automatically exposing the user's description and linked social accounts (`sameAs`).
+* **Privacy**: Profile SEO now fully respects the member's privacy settings (`/settings/privacy`). Profiles set to "Followers Only" or "Private" automatically emit `noindex, nofollow` robots meta tags to prevent search engine indexing.
+
+### SEO — Standalone Pages Integration
+* **Fix**: 7 standalone pages (`/`, `/login`, `/register`, `/password/reset`, `/privacy`, `/terms`, `/refund`) now fully integrate with the centralized SEO engine and `/admin/seo` settings (meta tags, OG, canonical, GA4, Schema.org).
+* Added 4 new admin-configurable SEO scopes: `login_page`, `register_page`, `password_reset_page`, `refund_page`.
+* Created reusable `partials/_seo_head.blade.php` partial for standalone views.
+
+### UI — Unified Standalone Footer
+* Created shared `partials/_standalone_footer.blade.php` with scoped CSS, replacing ~200 lines of duplicated footer code across 7 views.
+* Footer link labels are now translatable instead of hardcoded English.
+
+### Visit Exchange — Bug Fix & Anti-Cheat Hardening
+* **Critical Fix**: Visit exchange (`/visits/surf`) was **never awarding points** — the `surf.blade.php` view used `window.location.reload()` after the countdown instead of calling the server-side `verify()` endpoint. Rewrote the view to send an AJAX `POST` to `/visits/verify` upon countdown completion.
+* **Fix**: Points are now awarded through `PointLedgerService::award()` instead of raw `$user->increment('pts')`, ensuring all visit-earned points appear in the points transaction ledger.
+* **Feature**: Added **7-layer anti-cheat protection** to the visit exchange system:
+    1. **Daily visit cap** — 50 visits per user per day, enforced via Cache.
+    2. **Site repeat cooldown** — same site cannot be revisited within 1 hour.
+    3. **JavaScript math challenge** — browser must solve `challenge * 7 + 3` and return the answer, blocking headless automation.
+    4. **Token expiry** — encrypted tokens expire after 300 seconds.
+    5. **Replay prevention** — each token can only be used once (Cache-based tracking).
+    6. **Owner balance check** — site owner's PTS balance is verified before deduction.
+    7. **IP consistency monitoring** — IP is logged at token creation and compared at verification.
+* **Feature**: Added **browser focus detection** — the countdown timer pauses when the user leaves the tab/window, preventing background tab farming.
+* **UX**: Added a visual **progress bar** and **status indicator** (Viewing → Verifying → Success/Error) to the surf page.
+* **UX**: Added a dedicated "Daily Limit Reached" page when the user has exhausted their daily visit quota.
+
+### Clips — Bug Fixes
+* **Fix**: Fixed video playback not working on the `/clips` page — videos now autoplay correctly when visible using IntersectionObserver.
+* **Fix**: Fixed the mute/unmute toggle button on clips not responding to clicks.
+* **Fix**: Fixed the comments button on clips redirecting to a 404 page — now opens an inline comments sidebar panel alongside the video, with full comment loading, posting, and deletion matching the community feed comment UI.
+* **Fix**: Fixed navigation issues in the `/clips/saved` and community feed pages, where clicking a clip now correctly opens the immersive Clips viewer at `/clips#{id}` instead of the standard Plyr video player.
+* **Fix**: Fixed the report button on the Clips page which was failing to load the report modal. Added a centralized modal container to correctly inject and render the standard report form.
+* **UI/UX**: Re-styled the profile picture on Clips to use the uniform hexagonal avatar design with active status and verified badges.
+* **UI/UX**: Long captions on clips are now properly truncated with a "Show more/Show less" toggle.
+* **Feature**: Added dynamic URL hash updating (`/clips#{id}`) while scrolling through the Clips feed.
+* **SEO**: Implemented `VideoObject` Schema.org structured data (JSON-LD) for individual clips to help search engines understand and index them as short-form video content, including interactions and direct anchor links (`/clips#{id}`).
+
+### Knowledgebase — Categories & Pagination
+* **Feature**: Introduced a **Knowledgebase Categories** system (`kb_categories` table) with `name`, `slug` (auto-generated, unique), `description`, and `sort_order` fields.
+* **Feature**: Added a dedicated **Admin KB Categories** management page (`/admin/kb/categories`) with full CRUD via modals (create, edit, delete), article count per category, and empty state UI.
+* **Feature**: Added a sidebar link to KB Categories under the Store section in the admin navigation menu.
+* **Feature**: Updated the **Admin Knowledgebase** page (`/admin/knowledgebase`) with an optional KB Category select dropdown in both the Add Article and Edit Article modals, and category badges displayed on article cards and view modals.
+* **Feature**: Added an optional **category selector** dropdown in the public KB article create and edit forms (`/kb/{name}?st={article}` and `/kb/{name}/{article}/edit`).
+* **Feature**: Added a **category filter bar** (pill-style links) on the public KB index page (`/kb/{name}`), allowing visitors to filter articles by category, including an "Uncategorized" filter option.
+* **Feature**: Added a **category badge** (colored pill) on each KB topic card showing the assigned category name.
+* **Feature**: Implemented **pagination** (15 articles per page) on the public KB index page with `withQueryString()` to preserve category filter state across pages. Styled pagination controls match the KB theme accent color.
+* **Feature**: KB article listing is now **ordered by last modification date** (`updated_at DESC`) to surface recently updated content first.
+* **Backend**: Created `KbCategory` Eloquent model with auto-slug generation via `Str::slug()`, `articles()` hasMany relationship, and `articles_count` eager loading for admin.
+* **Backend**: Updated `Option` and `Knowledgebase` models with `kb_category_id` foreign key and `kbCategory()` belongsTo relationship.
+* **Backend**: Updated `StoreController` (`knowledgebaseIndex`, `knowledgebaseStore`, `knowledgebaseEdit`) with category filtering, eager loading (`with('kbCategory')`), and `kb_category_id` validation/persistence.
+* **Backend**: Updated `AdminController` (`knowledgebase`, `storeKnowledgebase`, `updateKnowledgebase`) with `kbCategories` data and `kb_category_id` support.
+* **Migration**: `2026_06_08_100000_create_kb_categories_table` — creates `kb_categories` table and adds nullable `kb_category_id` FK column to `options` table with `SET NULL` on delete.
+
+### Security & Dependencies
+* **Security Fix**: Resolved a Moderate Dependabot alert regarding `guzzlehttp/psr7` CRLF Injection via URI Host Component by updating it from `2.8.0` to `2.11.0` via Composer.
+* **Security Fix**: Resolved a Critical Dependabot alert (GHSA-w7jw-789q-3m8p) regarding `shell-quote` by adding an `overrides` section in `package.json` to force `shell-quote` to `^1.8.4`. This patches an issue where `quote()` did not escape newlines in object `.op` values, mitigating potential shell command injection vulnerabilities inherited via the `concurrently` dev dependency.
+
+---
+
+# v4.3.5
+> **Security Hardening Release** — 10 security vulnerability patches across Points Economy, Ad Exchange, Reaction System, Installer, Error Disclosure, Developer API, and HTTP Headers.
+
+### YouTube Views Exchange
+* **UI/UX**: Redesigned the `/youtube/exchange/watch/{id}` page using the premium `superdesign` layout to fully integrate with the default theme (top menu, sidebar, footer) and improved the player and timer interface.
+
+### Security Hardening
+* **Critical Fix**: **Visit Exchange Points Fraud** — Rewrote the surf system from immediate point-on-load to a **token-based verification model** (matching the YouTube Exchange pattern). Points are now only awarded after the user calls a new `POST /visits/verify` endpoint with an encrypted token that encodes session ID, user, and timestamp. The verify endpoint enforces: minimum viewing duration, one-time token replay prevention via cache, and per-user rate limiting (1 surf per 8 seconds).
+* **Critical Fix**: **Ad Impression Fraud** — Added **IP-based rate limiting** (10s cooldown per IP+publisher) to `bannerScript()` and `linkScript()` public serving endpoints. When rate-limited, ads are still served (no broken embeds) but no PTS/credits are awarded, preventing automated bot farming.
+* **Critical Fix**: **Ad Click Open Redirect** — The `redirect()` method now validates that stored ad URLs use `http://` or `https://` schemes only via a new `safeRedirect()` helper, preventing phishing and `javascript:` protocol injection attacks. Additionally, publisher IDs are verified against the database and IP-based click rate limiting (5s cooldown) blocks reward farming.
+* **Critical Fix**: **Point Conversion Race Condition** — Wrapped `convertPoints()` in `DB::transaction()` with `lockForUpdate()` to prevent double-spend attacks via concurrent requests. Added strict `$type` whitelist validation (link, banners, exchv, smartads) — previously an unknown type would deduct PTS without granting any credits. Applied integer casting to prevent negative-number manipulation.
+* **Critical Fix**: **Reaction XSS** — The `$reaction` parameter in `ReactionController` was injected directly into HTML `<img>` tag attributes (src and alt) without sanitization. Added a strict whitelist of allowed reaction names (`like, love, haha, wow, sad, angry, care`) — any unrecognized value is now rejected with HTTP 400.
+* **Critical Fix**: **Installer Update Route Bypass** — The `/install/update` route was accessible to anonymous users without any authentication after installation. Now requires **Super Admin authentication** when the installation marker file exists, preventing unauthorized database migrations and seeders.
+* **Medium Fix**: **Comment Error Disclosure** — Replaced raw `$e->getMessage()` in `CommentController` catch block with a generic error response. Internal exception details (table names, SQL errors) are now only written to server logs, never exposed to the client.
+* **Medium Fix**: **Developer API Rate Limiting** — Added `throttle:30,1` middleware (30 requests per minute) to all Developer Platform API v1 routes (`/api/developer/v1/*`) to prevent spam follows, message flooding, and data scraping.
+* **Low Fix**: **HSTS Header** — Added `Strict-Transport-Security: max-age=31536000; includeSubDomains` to `SecurityHeaders` middleware when the connection is HTTPS, preventing SSL stripping attacks.
+* **Low Fix**: **Cross-Origin Opener Policy** — Added `Cross-Origin-Opener-Policy: same-origin` header to mitigate Spectre-class side-channel attacks via cross-origin window references.
+
+### Routes
+* **New**: Added `POST /visits/verify` route for the new token-based visit verification system.
+
+### Updater & Migrations
+* **Fix**: **YouTube Migrations Blocking Update** — The `create_yt_videos_table` and `create_yt_views_log_table` migrations used `Schema::dropIfExists()` inside `up()` to drop-then-recreate tables, which the `UpdateSafetyService` preflight correctly flagged as destructive, blocking upgrades from v4.3.3 → v4.3.4+. Replaced with safe `Schema::hasTable()` guards that skip creation when the table already exists — safe for both fresh installs and upgrades.
+
 # v4.3.4
 > **Feature Release** — Paid Plugin Licensing & Verification Protocol, Store Product License Key Integration, Plugin Auto-Update APIs, Store Discount Codes, Seller Temporary Sales, Developer Architecture Guides, and Full Clips System (Web & Mobile).
 > **Mobile App Release** — The official open-source MYADS mobile app is now available at [https://github.com/mrghozzi/myads_app](https://github.com/mrghozzi/myads_app). See the [Mobile App Guide](MOBILE_APP_GUIDE.md) for setup instructions.
