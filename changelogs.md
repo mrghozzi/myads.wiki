@@ -1,5 +1,5 @@
 # v4.3.6
-> **Release** — _Stable_
+> **Stable Release** — Introduced PTS Transfers & Vouchers, Knowledgebase Categories, Visit Exchange Anti-Cheat Hardening, Member Profile SEO enhancements, and bug fixes for Clips and Security.
 
 ### Points (PTS) Economy
 * **Feature**: Added **PTS Transfer** system, allowing members to transfer points to other members directly from the `/home` dashboard.
