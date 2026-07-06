@@ -1,3 +1,76 @@
+# v4.4.0
+> **Stable Release** — Dynamic system updater, two-pronged installation and upgrade system, secure offline database update bypass, comprehensive security audit, and system optimizations.
+
+### Installer & Upgrade System
+* **Feature**: Re-engineered the installation and upgrade wizard in `installer` to support incremental updates from `v4.x` to `v4.4.0` dynamically, alongside the legacy `v3.x` to `v4.0` full database conversion.
+* **Feature**: Added secure offline/maintenance update authentication using a temporary validation file (`storage/allow_update`) to allow running updates without requiring a logged-in admin session (e.g. if a database mismatch breaks login).
+* **Feature**: Made the version display in the installer layout dynamic using `SystemVersion::CURRENT` to avoid hardcoded version strings.
+
+### System & Core
+* **Feature**: Added **Free SEO Checker** (`/directory/seo-checker`) tool for webmasters to analyze website performance, HTML errors (Title, Meta, H1, Alt tags), and backlinks.
+* **Feature**: Added **SEO Checker Admin Settings** (`/admin/directory/seo-checker/settings`) with a premium "Superdesign" interface to configure permission-based gating (Guest, Member, Premium) for different analysis modules.
+* **Feature**: Added **System Monitor** dashboard (`/admin/system-monitor`) for real-time overview of server resource consumption (CPU, RAM) and application health (storage, cache sizes).
+* **Feature**: Added **Performance Settings** (`/admin/settings/performance`) to fine-tune community feed algorithms, candidate query limits, and cache TTL to significantly reduce server CPU usage and database queries.
+* **Feature**: Added full Markdown rendering support to Forum topics (`/forum/topic/{id}`) using the centralized `ContentFormatter` for secure parsing of Markdown, mentions, hashtags, and YouTube embeds.
+* **Feature**: Added dynamic **Forum Statistics** (`superdesign` block) to the forum index page (`/forum`), displaying total topics, contributions, total members, and the latest registered member.
+* **Feature**: Added a "Contributions" (Replies) column to the forum index category listing.
+* **Feature**: Fixed and activated the **Topic View Counter** (`vu`). Views now increment accurately upon topic visit and are correctly displayed on community feed posts and inside the topic view header.
+* **Feature**: Added a "Personal Activity" page (`/my-activity`) for members to view a combined, chronological timeline of their recent posts, comments, and reactions, with multilingual support.
+* **Optimization**: Eliminated severe N+1 database queries on the community feed (`StatusActivityService`) by implementing bulk eager-loading for related statuses, directories, forum topics, and products, drastically reducing feed generation time.
+* **Optimization**: Eliminated N+1 database queries when rendering comments (`CommentController`) across all sections (Forums, Directory, Store, Knowledgebase) by adding dynamic `user` relationships to the options table and eager-loading author profiles.
+* **Optimization**: Resolved a severe memory exhaustion bottleneck in the private messaging system (`MessageConversationService`) by replacing a full message history query with an optimized `GROUP BY` and `MAX(id_msg)` approach to fetch only the latest message per conversation partner.
+* **Feature**: Prepared `requests/update.php` as a standard update execution entry point for database migrations, option updates, and cache clearing.
+* **Feature**: Aligned the Premium Themes upgrade system (`ThemeManager`) with the Plugin system to securely authenticate and pass the `license_key` during ADStn marketplace updates.
+
+### Ad System & Visit Exchange
+* **Feature**: Added **Ad Concurrency Prevention** to the banner serving system. A 5-second concurrency lock ensures that multiple ad widgets on the exact same page view will never fetch duplicate ads.
+* **Feature**: Added **Seen Ads Fallback** logic for banner ads. If all available banner ads are excluded by the visitor's repeat window, the system will fall back to displaying previously seen ads instead of rendering a blank default image.
+* **Feature**: Added **Link Ads Repeat Window** configuration. Text link ads can now be limited by a time window (minutes) before showing the same ad to the same visitor again.
+* **Feature**: Added dynamic Admin panel configuration for the **Visit Exchange (Surf)** system. Administrators can now adjust the Daily Visit Limit, Points (PTS) Reward, and Visit Credits (VU) Reward directly from `/admin/ads/settings` instead of relying on hardcoded variables.
+* **Improvement**: Reorganized the `/admin/ads/settings` page to group settings logically across Banner Ads, Text Ads, Smart Ads, Visit Exchange, and Privacy. Fully integrated all new settings with the multilingual translation system.
+
+### Store & Digital Marketplace
+* **Feature**: Expanded Store Categories significantly to diversify digital product offerings. Added 6 new primary categories: **Graphics, Audio, Video, eBooks, Software, and Courses**.
+* **Feature**: Introduced dynamic Subcategory Selection. When creating or editing products, selecting a non-script category now dynamically loads its specific subcategories (e.g., Logos for Graphics, Sound Effects for Audio) via AJAX.
+* **Feature**: Updated `/admin/products` and `/store/create` interfaces to support the new unified category-subcategory selector logic.
+* **API**: Updated the Developer API (`/api/store/products`) to officially document and support retrieval of products across all the newly added categories.
+* **i18n**: Fully localized the 25 new category and subcategory string keys across English and Arabic dictionaries.
+
+### UI & Design
+* **Feature**: Added **Toast Notifications System** replacing legacy `alert()` prompts with sliding, theme-aware notifications (`showToast`).
+* **Feature**: Implemented **Skeleton Loaders (Shimmer Effect)** in the community feed to provide a premium placeholder loading state during infinite scroll.
+* **Feature**: Added **Micro-animations & Smarter Dark Mode**. Buttons and cards now have smooth hover transitions (scale and shadow depth). Dark Mode now automatically detects and applies the user's OS preference (`prefers-color-scheme`) on their first visit if no preference was previously saved.
+* **Feature**: Added **PWA (Progressive Web App)** support, allowing users to install MYADS as a native app on mobile and desktop, complete with offline fallback support.
+* **Feature**: Added **Live Global Search (Ajax)** to the top navigation bar, enabling instant debounced search across Users, Products, Forum Topics, and Posts with a rich dropdown preview.
+* **Feature**: Added **Hover Popovers (User Profiles)**, displaying interactive cards with user details (Hexagon avatar, stats, bio, and online status) when hovering over names or avatars in the community feed or comments.
+* **Improvement**: Redesigned the entire **Billing Administration Suite** (`/admin/billing/*`) including Overview, Orders, Order Details, Plans, Currencies, Transactions, and Settings with the premium "Superdesign" aesthetic, featuring modern cards, glassmorphic headers, and enhanced responsive layouts.
+* **Improvement**: Redesigned the **Billing Gateways** admin interface (`/admin/billing/gateways`) using the premium "Superdesign" template to ensure a consistent, modern administrative experience.
+* **Improvement**: Redesigned the **Knowledgebase Categories** admin interface (`/admin/kb/categories`) with the premium "Superdesign" aesthetic, featuring glassmorphic headers, dynamic gradient hero blocks, and enhanced modal designs for a consistent administrative experience.
+* **Improvement**: Upgraded the **Admin Widgets Manager** (`/admin/widgets`) with a unified "Superdesign" layout, and added two new widgets: **Online Members** and **Recent Comments**.
+* **Feature**: Added **What's New / About MYADS** page (`/admin/about`) that automatically displays post-update with a beautiful "Superdesign" aesthetic. Features include an interactive timeline changelog, animated platform statistics counters, backend environment detection widget, and a JS confetti animation to celebrate successful upgrades.
+* **Fix**: Fixed a bug where admin dashboard charts would fail to render due to unescaped single quotes in localized Arabic language strings breaking the Javascript execution.
+### Security Audit & Hardening
+* **Critical Fix**: Patched **path traversal vulnerability** in Admin Media Manager (`AdminMediaController`). The `rename()` and `destroy()` actions accepted arbitrary file paths without validation, allowing attackers with admin access to rename or delete sensitive system files (`.env`, `config/database.php`, etc.). Added `isWithinAllowedDirectory()` validation to restrict all file operations to the `upload/` directories only, plus regex-based filename sanitization blocking `../` and special characters.
+* **Critical Fix**: Added **image validation** (`mimes:jpg,jpeg,png,gif,webp|max:5120`) to `AdminController::storeNews()` to prevent arbitrary file uploads, blocking a severe vulnerability where PHP scripts could be uploaded and executed via the admin news interface.
+* **High Fix**: Added **extension whitelist and MIME validation** in `StatusPostService::storeMediaFile()` to prevent dangerous file uploads (`.php`, `application/x-httpd-php`) from the community feed posting system.
+* **High Fix**: Implemented **HTTP-level Rate Limiting** (`throttle` middleware) across all sensitive web routes (authentication, registration, password resets, status creation, uploads, and live search) to prevent DoS, disk-filling, and brute-force attacks.
+* **High Fix**: Added a robust **Content-Security-Policy (CSP)** header in `SecurityHeaders` middleware to protect against XSS injection attacks while retaining support for ad platforms. Removed the deprecated `X-XSS-Protection` header.
+* **High Fix**: Removed **SVG files** from the allowed media upload whitelist in `StatusController`. SVG files can contain embedded `<script>` tags and JavaScript event handlers, making them a persistent XSS attack vector when served inline by the browser.
+* **High Fix**: Added **image extension whitelist** to forum topic image uploads in `ForumController`. Previously, `$file->getClientOriginalName()` was used directly in the stored filename, which could include dangerous extensions (e.g., `.php`, `.phtml`). Now enforces `['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp']` and generates safe randomized filenames.
+* **Medium Fix**: Eliminated **internal error information disclosure** across 23+ catch blocks in 10 controllers (`StatusController`, `ForumController`, `CommentController`, `ReactionController`, `SocialAuthController`, `DirectoryController`, `OrderRequestController`, `GroupController`, `Api\StatusController`, `PortalController`). Previously, raw `$e->getMessage()` was returned to clients, leaking internal SQL errors, table names, file paths, and stack traces. All instances now return generic localized error messages while logging full details server-side via `report($e)`.
+* **Medium Fix**: Changed insecure directory creation permissions from `0777` (world-writable) to `0755` in `StoreController::uploadZip()`.
+* **Medium Fix**: Added **authentication requirement** to `ReportController::store()`. Previously allowed unauthenticated users to submit reports as `uid=0`, creating a spam and abuse vector. Now returns `401 Unauthorized` for guests.
+* **Low Fix**: Strengthened **CAPTCHA validation** in `AuthController` registration and login flows by replacing loose PHP comparison (`!=`) with strict type-safe comparison (`(string) !== (string)`), preventing potential type-juggling bypass attacks.
+
+### Bug Fixes
+* **Fix**: Resolved a critical 500 Internal Server Error affecting all Knowledgebase pages caused by an orphaned InnoDB tablespace (`Error 1813/1932`) for the `kb_categories` table. Recovered by manually discarding the tablespace and forcing a migration refresh.
+* **Fix**: Fixed Knowledgebase article text not displaying (only the title was visible). This was caused by the new strict Content-Security-Policy (CSP) blocking `cdn.jsdelivr.net` and `unpkg.com`, which prevented the client-side execution of `marked.js`, `DOMPurify`, and `StackEdit` required for Markdown rendering. Allowed these CDNs in `SecurityHeaders`.
+### Gamification & Engagement
+* **Feature**: Added 5 new engagement badges (Top Client, Helpful Seller, Trendsetter, Prolific Writer, Top Commenter).
+* **Feature**: Added 5 new premium quests (Daily Login, Daily Reactions, Weekly Posts, Weekly Comments, Weekly Reactions Received) to reward regular platform activity.
+
+---
+
 # v4.3.8
 > **Stable Release** — Dynamic security controls (Force HTTPS, CAPTCHA, Disable Registrations), KB migration fixes for legacy database engines, and package security overrides.
 
