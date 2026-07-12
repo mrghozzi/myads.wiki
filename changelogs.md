@@ -1,3 +1,25 @@
+# v4.4.2
+> **Stable Release** — Database Cleanup Tool, Admin UI Enhancements, and Bug Fixes.
+
+### Features
+* **Admin / Database:** Added a new **Database Cleanup** tool (`/admin/database-cleanup`) to manually prune large analytics and tracking tables (`state`, `banner_impressions`, `seo_daily_metrics`) to free up disk space and improve query performance.
+* **Admin / UI:** Reorganized the admin sidebar navigation by introducing a unified **System** menu, which now groups System Monitor, Database Cleanup, Performance Settings, Updates, About, and Maintenance pages.
+
+
+
+# v4.4.1
+> **Stable Release** — Pin Post to Profile, BBCode URL formatting security, and critical bug fixes for Knowledgebase, ad serving performance, and Content-Security-Policy.
+
+### Features
+* **Community:** Added **Pin Post to Profile** feature. Members can now pin a single post to the top of their personal profile page via an AJAX-powered dropdown menu. Pinning a new post automatically unpins any previously pinned post. Fully localized and supported across all 11 multimedia post types.
+* **Security & Formatting:** Added support for BBCode URL formatting (`[url=https://...]Text[/url]`) in community posts and forum topics. All generated links are dynamically verified against the `/admin/security` blocked domains and URL patterns list. If a domain is blocked, the system strips the link and securely renders only the anchor text to prevent linking to malicious external sites.
+
+### Bug Fixes
+* **Community:** Fixed a 500 Internal Server Error on the community feed and member profiles caused by malformed Blade template directives (`@endif`) in the activity dropdown menus.
+* **Performance:** Resolved a severe CPU consumption issue affecting ad serving endpoints (`bn.php`, `link.php`) by adding missing database indexes to the `state` table for the Ad Repeat Window feature introduced in v4.4.0.
+* **Knowledgebase:** Resolved a critical 500 error on Knowledgebase pages caused by an orphaned `kb_categories` tablespace.
+* **Security:** Allowed `stackedit.io` iframe in the Content-Security-Policy (CSP) to fix the StackEdit Markdown editor not loading.
+
 # v4.4.0
 > **Stable Release** — Dynamic system updater, two-pronged installation and upgrade system, secure offline database update bypass, comprehensive security audit, and system optimizations.
 
