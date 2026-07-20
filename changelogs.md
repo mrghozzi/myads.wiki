@@ -1,3 +1,28 @@
+# v4.4.5
+> **Stable Release** — Mobile API Community Feed Enhancements & Authorization Fixes.
+
+### UI / UX Improvements
+* **Admin Dashboard:** Added a dynamic "Marketplace Recommendations" slider displaying premium scripts, themes, and plugins directly on the admin home page.
+* **Member Dashboard (`/home`):** Redesigned the main member dashboard using a responsive CSS Grid layout and the `.superdesign` aesthetic. Extracted hardcoded theme colors into dynamic CSS variables for flawless Dark Mode support.
+* **Marketplace (`/store`):** Completely redesigned the product catalog layout utilizing a modern 16:9 `.modern-product-grid`. Upgraded the header banner and corrected empty-state translation keys.
+* **Community Feed (`/portal`):** Overhauled the global search results layout. Replaced legacy list views with `.modern-user-card` and `.modern-product-grid` components. Upgraded the portal banner and implemented scoped CSS variables for seamless light/dark theme switching without duplicate rules.
+
+### Features
+* **Mobile API**: Enhanced the `PortalController` and `StatusActivityService` to properly handle and serialize `LengthAwarePaginator` objects, allowing eager-loaded relationships to be delivered in paginated API endpoints.
+* **Admin / Performance:** Added a new **Shared Hosting Guide** page (`/admin/shared-hosting-guide`) with practical recommendations for reducing CPU load, file usage, cache pressure, and database growth on small shared or free hosting plans.
+* **Admin / System Monitor:** Added a lightweight **Server Pressure Sources** section to `/admin/system-monitor`, showing likely CPU, cache, session, feed, and tracking features that may increase load, with direct links to the relevant optimization pages.
+* **i18n:** Localized all new `/admin/system-monitor` pressure-diagnostics labels, descriptions, severity badges, and action text through the language files, with Arabic and English strings plus fallback entries for the remaining supported locales.
+
+### Bug Fixes
+* **Fix (Mobile API):** Added `X-Authorization` header support in `index.php` as a fallback mechanism to prevent `401 Unauthenticated` errors on shared hosts (LiteSpeed/FastCGI/cPanel) that aggressively strip the standard `Authorization: Bearer` header.
+* **Fix (Mobile API):** Fixed a serialization issue where the community feed API (`/api/portal/feed`) failed to eagerly load the `user` relationship, resulting in posts appearing without their author data (unknown users) in the mobile app.
+* **Fix (Mobile API):** Resolved an SQL exception in `StoreApiController` and `ProductResource` caused by mapping to legacy properties. The API now correctly fetches and serializes Store Products.
+* **Fix (Mobile API):** Fixed Forum API (`ForumApiController`) `topics` endpoint crashing due to incorrect model column mapping. Also corrected category `visibility` logic to correctly handle database integer values (`0`, `1`, `2`) instead of string text, preventing `403 Unauthorized` errors on public categories.
+* **Fix (Mobile API):** Fixed a 500 Internal Server Error in `StoreApiController` product detail endpoint caused by an attempt to increment a non-existent `vu` (view count) column on the `options` table.
+
+### Dependencies
+* **chore(deps-dev)**: bump axios from 1.16.0 to 1.18.0 in the npm_and_yarn group across 1 directory.
+
 # v4.4.4
 > **Stable Release** — Critical Performance & Resource Optimization, Automated Database Maintenance, Smart Ads Memory Fix.
 
