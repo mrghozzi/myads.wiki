@@ -1,4 +1,4 @@
-# Plugin Guide — MYADS v4.5.5
+# Plugin Guide
 
 MYADS features a robust, extensible Plugin Architecture built natively on **Laravel 12 (PHP 8.2+)**. This system enables developers to create independent, modular extensions that hook into core lifecycle events, register routes, inject Blade widgets, provide custom rich text editors, and modify behaviors without modifying core source code.
 
