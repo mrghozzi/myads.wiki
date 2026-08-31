@@ -1,6 +1,6 @@
 # System Requirements
 
-To run **MYADS v4.5.5** efficiently, your server environment must meet the following hardware, database, PHP, and web server specifications.
+To run **MYADS** efficiently, your server environment must meet the following hardware, database, PHP, and web server specifications.
 
 ---
 
