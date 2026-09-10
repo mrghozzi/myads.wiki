@@ -1,12 +1,149 @@
-# MYADS — Manual & Platform Overview
+# MYADS — Official Documentation & Knowledge Base
 
-Welcome to the official documentation for **MYADS**!
+Welcome to the official documentation and comprehensive knowledge base for **MYADS**!
 
-MYADS is an enterprise-grade social networking and advertising exchange platform designed for website owners, creators, and digital communities. Built from the ground up on **Laravel 12 (PHP 8.2+)**, MYADS combines high-throughput ad serving, real-time community engagement, a digital marketplace, developer APIs, and a native Flutter mobile app into a single unified ecosystem.
+MYADS is an enterprise-grade social networking and advertising exchange platform built on **Laravel 12 (PHP 8.2+)**. It combines high-throughput ad serving, real-time community engagement, a digital marketplace, developer APIs, and a native Flutter mobile app into a single unified ecosystem.
 
 ---
 
-## 1. Core Platform Architecture & Features
+## 🧭 Quick Navigation Portal
+
+Explore all 10 core documentation categories containing 73+ comprehensive guides translated directly from the official MyAds Knowledge Base:
+
+### 🚀 1. Getting Started & Installation
+
+| Guide | Page Link |
+| :--- | :--- |
+| Installation and Initial Setup | [Installation-and-Initial-Setup](Installation-and-Initial-Setup) |
+| Installation Guide (Web & CLI) | [INSTALLATION](INSTALLATION) |
+| System Requirements & Environment | [SYSTEM_REQUIREMENTS](SYSTEM_REQUIREMENTS) |
+| SMTP Mail Server Configuration | [SMTP-Mail-Server-Configuration](SMTP-Mail-Server-Configuration) |
+| Maintenance Mode Management | [Maintenance-Mode-Management](Maintenance-Mode-Management) |
+| Dynamic Robots.txt Management | [Dynamic-Robots-txt-Management](Dynamic-Robots-txt-Management) |
+| Cloud Storage Integration | [Cloud-Storage-Integration](Cloud-Storage-Integration) |
+| Upgrade & Migration Guide | [Upgrade](Upgrade) |
+
+### 📢 2. Ads, Exchange & Monetization
+
+| Guide | Page Link |
+| :--- | :--- |
+| Ads Exchange & Points Monetization | [Ads-Exchange-and-Points-Monetization](Ads-Exchange-and-Points-Monetization) |
+| Banner and Text Ads Management | [Banner-and-Text-Ads-Management](Banner-and-Text-Ads-Management) |
+| Smart Ads Setup and Optimization | [Smart-Ads-Setup-and-Optimization](Smart-Ads-Setup-and-Optimization) |
+| Custom Member Ads Guide | [Custom-Member-Ads-Guide](Custom-Member-Ads-Guide) |
+| Promoted Posts Guide | [Promoted-Posts-Guide](Promoted-Posts-Guide) |
+| Visit Exchange Guide | [Visit-Exchange-Guide](Visit-Exchange-Guide) |
+| YouTube Views Exchange | [YouTube-Views-Exchange](YouTube-Views-Exchange) |
+
+### 🛒 3. Store, Products & Services
+
+| Guide | Page Link |
+| :--- | :--- |
+| Publishers Store and Points Guide | [Publishers-Store-and-Points-Guide](Publishers-Store-and-Points-Guide) |
+| Store Product Updates Guide | [Store-Product-Updates-Guide](Store-Product-Updates-Guide) |
+| Marketplace Exploration Guide | [Marketplace-Exploration-Guide](Marketplace-Exploration-Guide) |
+| Services Marketplace Guide | [Services-Marketplace-Guide](Services-Marketplace-Guide) |
+| Service Providers Guide | [Service-Providers-Guide](Service-Providers-Guide) |
+| Active Service Contracts Guide | [Active-Service-Contracts-Guide](Active-Service-Contracts-Guide) |
+| Discount Coupons and Promotions | [Discount-Coupons-and-Promotions](Discount-Coupons-and-Promotions) |
+| Product KB Categories Management | [Product-KB-Categories-Management](Product-KB-Categories-Management) |
+| Product Knowledgebase Management | [Product-Knowledgebase-Management](Product-Knowledgebase-Management) |
+| Browsing and Filtering Product KB | [Browsing-and-Filtering-Product-KB](Browsing-and-Filtering-Product-KB) |
+| Paid Subscriptions & Gateways Guide | [PAID_SUBSCRIPTIONS_GUIDE](PAID_SUBSCRIPTIONS_GUIDE) |
+
+### 💬 4. Community, Social & Forums
+
+| Guide | Page Link |
+| :--- | :--- |
+| Followers and Feed Optimization | [Followers-and-Feed-Optimization](Followers-and-Feed-Optimization) |
+| Admin Community Feed Guide | [Admin-Community-Feed-Guide](Admin-Community-Feed-Guide) |
+| Rich Media Posting Guide | [Rich-Media-Posting-Guide](Rich-Media-Posting-Guide) |
+| Community Forums Guide | [Community-Forums-Guide](Community-Forums-Guide) |
+| Forums Content Administration | [Forums-Content-Administration](Forums-Content-Administration) |
+| Markdown Formatting in Forums | [Markdown-Formatting-in-Forums](Markdown-Formatting-in-Forums) |
+| Chronological Feed Mode Performance | [Chronological-Feed-Mode-Performance](Chronological-Feed-Mode-Performance) |
+| Private Messaging System | [Private-Messaging-System](Private-Messaging-System) |
+| Short Clips Video System | [Short-Clips-Video-System](Short-Clips-Video-System) |
+| News Articles Interaction | [News-Articles-Interaction](News-Articles-Interaction) |
+| Pinned Posts Guide | [Pinned-Posts-Guide](Pinned-Posts-Guide) |
+| Reactions System Guide | [Reactions-System-Guide](Reactions-System-Guide) |
+| Content Reporting and Safety | [Content-Reporting-and-Safety](Content-Reporting-and-Safety) |
+| Web Directory Management | [Web-Directory-Management](Web-Directory-Management) |
+
+### 🔒 5. Security, Privacy & Account
+
+| Guide | Page Link |
+| :--- | :--- |
+| Security and Protection Management | [Security-and-Protection-Management](Security-and-Protection-Management) |
+| Two-Factor Authentication (2FA) | [Two-Factor-Authentication-2FA](Two-Factor-Authentication-2FA) |
+| Member ID Privacy & Anti-Enumeration | [Member-ID-Privacy-Anti-Enumeration](Member-ID-Privacy-Anti-Enumeration) |
+| User Blocking System | [User-Blocking-System](User-Blocking-System) |
+| Active Login Sessions Management | [Active-Login-Sessions-Management](Active-Login-Sessions-Management) |
+| Social Links Profile Management | [Social-Links-Profile-Management](Social-Links-Profile-Management) |
+| Personal Activity Page | [Personal-Activity-Page](Personal-Activity-Page) |
+| Profile Engagement Strategies | [Profile-Engagement-Strategies](Profile-Engagement-Strategies) |
+
+### 🏆 6. Points, Quests & Gamification
+
+| Guide | Page Link |
+| :--- | :--- |
+| Gamification Points and Quests | [Gamification-Points-and-Quests](Gamification-Points-and-Quests) |
+| Points Transfer and Vouchers | [Points-Transfer-and-Vouchers](Points-Transfer-and-Vouchers) |
+| Admin Points Activity Dashboard | [Admin-Points-Activity-Dashboard](Admin-Points-Activity-Dashboard) |
+| Referral System Guide | [Referral-System-Guide](Referral-System-Guide) |
+
+### ⚡ 7. Admin Tools, Performance & Maintenance
+
+| Guide | Page Link |
+| :--- | :--- |
+| Performance Optimization Guide | [Performance-Optimization-Guide](Performance-Optimization-Guide) |
+| System Monitor Dashboard | [System-Monitor-Dashboard](System-Monitor-Dashboard) |
+| Database Maintenance & Artisan Cleanup | [Database-Maintenance-Artisan-Cleanup](Database-Maintenance-Artisan-Cleanup) |
+| System Logs and Auto-Cleanup | [System-Logs-and-Auto-Cleanup](System-Logs-and-Auto-Cleanup) |
+| Access Control List (ACL) Guide | [Access-Control-List-ACL-Guide](Access-Control-List-ACL-Guide) |
+| Admin Notifications System | [Admin-Notifications-System](Admin-Notifications-System) |
+| Recommended Admin Plugins | [Recommended-Admin-Plugins](Recommended-Admin-Plugins) |
+| Custom Menus Management | [Custom-Menus-Management](Custom-Menus-Management) |
+| Static Pages Management | [Static-Pages-Management](Static-Pages-Management) |
+| Widgets Management & Customization | [Widgets-Management-and-Customization](Widgets-Management-and-Customization) |
+
+### 🔍 8. SEO & Search Capabilities
+
+| Guide | Page Link |
+| :--- | :--- |
+| Search Engine Optimization (SEO) | [Search-Engine-Optimization-SEO](Search-Engine-Optimization-SEO) |
+| Profile SEO Optimization | [Profile-SEO-Optimization](Profile-SEO-Optimization) |
+| Free SEO Checker Tool | [Free-SEO-Checker-Tool](Free-SEO-Checker-Tool) |
+| Live Global Search Guide | [Live-Global-Search-Guide](Live-Global-Search-Guide) |
+
+### 💻 9. Developers & APIs
+
+| Guide | Page Link |
+| :--- | :--- |
+| Developer Platform & OAuth 2.0 | [Developer-Platform-OAuth-2.0](Developer-Platform-OAuth-2.0) |
+| REST API Documentation | [API_DOCS](API_DOCS) |
+| External Web Share API | [External-Share-API](External-Share-API) |
+| Real-Time Events System | [Real-Time-Events-System](Real-Time-Events-System) |
+| Progressive Web App (PWA) Guide | [Progressive-Web-App-PWA-Guide](Progressive-Web-App-PWA-Guide) |
+| Mobile App User Guide | [Mobile-App-User-Guide](Mobile-App-User-Guide) |
+| MYADS Mobile App Developer Guide | [MYADS-Mobile-App-Guide](MYADS-Mobile-App-Guide) |
+| Plugin Architecture & Development | [PLUGIN_GUIDE](PLUGIN_GUIDE) |
+
+### 🎨 10. Media, Themes & User Experience
+
+| Guide | Page Link |
+| :--- | :--- |
+| Live Theme Customizer Guide | [Live-Theme-Customizer-Guide](Live-Theme-Customizer-Guide) |
+| Theme Guide & Blade Templating | [THEME_GUIDE](THEME_GUIDE) |
+| Media Manager Guide | [Media-Manager-Guide](Media-Manager-Guide) |
+| Quill Rich Text Editor Guide | [Quill-Rich-Text-Editor-Guide](Quill-Rich-Text-Editor-Guide) |
+| Floating Audio Player Guide | [Floating-Audio-Player-Guide](Floating-Audio-Player-Guide) |
+| Picture-in-Picture Video Player | [Picture-in-Picture-Video-Player](Picture-in-Picture-Video-Player) |
+| Dark & Light Mode Customization | [Dark-Light-Mode-Customization](Dark-Light-Mode-Customization) |
+
+---
+
+## 🏗️ Core Architecture Overview
 
 ```mermaid
 graph TD
@@ -25,73 +162,17 @@ graph TD
     Core --> Extensibility[Dynamic Plugins & Live Theme Customizer]
 ```
 
-### 1.1 Advertising Exchange & Anti-Fraud Shield v2
-- **Banner Ads:** Multi-dimension image banners (728x90, 300x250, 160x600, 468x60) with embed code generators.
-- **Text & Link Ads:** Contextual text links and referral ads.
-- **Visit Exchange:** Surf-to-earn traffic exchange with countdown validation.
-- **YouTube Views Exchange:** Watch-to-earn promotion for YouTube videos.
-- **Smart Ads:** Contextual native widgets embeddable on external blogs and websites.
-- **Custom Member Ads:** Direct peer-to-peer advertising deals between publishers and advertisers with daily automated PTS settlements.
-- **Anti-Fraud Shield v2 (`ADS-05`):** Adheres to the **IAB Viewability Standard** (>= 50% visibility for >= 1 continuous second), client-side **Human Behavior Fingerprinting** (`mousemove` velocity, touch tap duration, visibility state, headless bot detection), asynchronous viewability beacons, and reason-tagged impression protection.
-
-### 1.2 Social Networking & Real-Time Engine
-- **Community Feed:** Timeline supporting text, multi-image galleries, link preview metadata scraping, quote reposts, @mentions, and hashtags.
-- **Real-Time Live Events Engine (`RT-04`):** Server-Sent Events (SSE) streaming (`/live/stream`) delivering instant unread notification and message badge count updates without server polling.
-- **Video Hub (`/video`) & Shorts (`/clips`):** YouTube-style video catalog, Spotlight Hero video, category filter pills, 9:16 vertical Clips with native swipe gestures, floating Mini Picture-in-Picture (PIP) player, and Continuous Audio Player bar.
-- **Forum & Topics:** Moderated discussion categories with sticky topics, locking, and attachments.
-- **Gamification:** Points (PTS), achievement badges, daily quests, and point transaction ledgers.
-
-### 1.3 Digital Marketplace & Services
-- **Product Store:** Downloadable scripts, themes, and plugins priced in PTS or real currency.
-- **Wiki Knowledgebase:** Structured product documentation with Markdown formatting and categorization.
-- **Services Marketplace:** Service request bidding, milestone tracking, escrow delivery workflow, and reviews.
-
-### 1.4 Paid Subscriptions & Multi-Currency Billing
-- **Flexible Subscription Plans:** Tiered membership levels with automatic entitlements (glowing profile badges, bonus points, free advertising credits, and post promotion discounts).
-- **8 Integrated Payment Gateways:** Stripe, PayPal, Bank Transfer (with receipt image verification), Lemon Squeezy, Paddle, Tabby (BNPL), Flouci, and Apple Pay simulation.
-- **Multi-Currency Engine:** Configurable exchange rates, decimal precision, and base currency options.
-
-### 1.5 Developer Platform & OAuth 2.0 Ecosystem
-- **Developer Hub (`/developer`):** Register 3rd-party apps, manage client credentials, and review scopes.
-- **OAuth 2.0 & Developer API v1:** 27 granular scopes across 7 categories (`Identity`, `Content`, `Messages`, `Wallet`, `Community`, `Store`, `Owner Integrations`).
-- **External Web Share API (`/share`):** Seamless one-click post sharing from external websites.
-
-### 1.6 Dynamic Extensibility & Customization
-- **Dynamic Plugin Architecture:** Zero-hardcoding dynamic plugin discovery (`/plugins`) with hook and filter engine (`add_filter`, `add_action`).
-- **Rich Text Editor Engine:** Extensible WYSIWYG editor framework supporting Quill and TinyMCE 7 (`myads-tinymce-editor`).
-- **Live Theme Customizer (`THEME-07`):** Visual color, typography, surface, and glassmorphism customizer at `/admin/themes/customizer` with live responsive split-screen preview.
-
-### 1.7 Administration & High-Performance Security
-- **Duralux Admin Dashboard (`/admin`):** Modern dark-mode interface, real-time System Health diagnostics, and dynamic Admin Advice Engine.
-- **Database Optimization & Micro-Caching:** Compound database indexes for high-traffic paths and in-memory candidate micro-caching reducing query load by >80%.
-- **Safe Maintenance Center:** 503 maintenance mode with IP Whitelist and emergency secret bypass token.
-- **Media Manager & Database Cleanup:** Storage monitoring, log pruning, and media file optimization.
-
 ---
 
-## 2. Documentation Directory
-
-For complete setup, configuration, and developer guides, consult the dedicated manuals below:
-
-| Guide | Description |
-| :--- | :--- |
-| 📖 [**Installation Guide**](INSTALLATION.md) | Step-by-step setup using the visual web wizard or CLI. |
-| ⚙️ [**System Requirements**](SYSTEM_REQUIREMENTS.md) | Server, PHP, database, SSE, and reverse proxy specifications. |
-| 🎨 [**Theme Guide**](THEME_GUIDE.md) | Creating themes, Blade templating, and Live Theme Customizer. |
-| 🔌 [**Plugin Guide**](PLUGIN_GUIDE.md) | Building plugins, registering hooks, widgets, and custom editors. |
-| 📱 [**Mobile App Guide**](MOBILE_APP_GUIDE.md) | Connecting and compiling the Flutter mobile client (`myads_app`). |
-| 💳 [**Paid Subscriptions Guide**](PAID_SUBSCRIPTIONS_GUIDE.md) | Configuring billing, subscription tiers, and payment gateways. |
-| 🗂️ [**Types & Constants Definition**](types_definition.md) | Database reference for `s_type` post types and `like.type` targets. |
-| 🚀 [**Upgrade Guide**](UPGRADE.md) | Zero-downtime upgrade instructions and safety preflight checks. |
-| 📡 [**REST API Documentation**](API_DOCS.md) | Comprehensive specification for Developer API v1 and Mobile API. |
-| 📜 [**Changelogs & Release History**](changelogs.md) | Full version history and patch notes. |
-
----
-
-## 3. Technology Stack Summary
+## 🛠️ Technology Stack Summary
 
 - **Backend Framework:** Laravel 12 (PHP 8.2+)
 - **Database:** MySQL 5.7+ / 8.0+ or MariaDB 10.3+ (InnoDB Engine)
 - **Frontend Stack:** Bootstrap 5, Vanilla JS (AJAX / SSE), Blade Views, FontAwesome 6
 - **Mobile Client:** Flutter 3.27+ (Dart, Riverpod, Dio)
 - **Authentication:** Laravel Auth, Sanctum (Mobile API), OAuth 2.0 (Developer Platform)
+- **Real-time Engine:** Server-Sent Events (SSE) `/live/stream`
+
+---
+
+*Documentation maintained and synchronized with [MyAds Knowledge Base](https://www.adstn.ovh/kb/myads).*
