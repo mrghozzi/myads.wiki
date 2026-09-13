@@ -59,7 +59,30 @@ Once you have successfully obtained the **Access Token**, you can start using th
 * **Error Handling:** Implement robust error handling mechanisms in your application, especially those related to authentication and **API requests**.
 * **Monitoring system logs:** Monitor the system logs of your application to identify any security issues or integration errors.
 
-The MyAds developer platform is designed to enable you to innovate and deliver unique, integrated experiences for our users.We invite you to start exploring its limitless possibilities today and contribute to enriching our growing ecosystem!
+### 6. Universal Bearer Authorization & Server Compatibility (v4.5.6)
+
+In **MyAds v4.5.6**, the Developer Platform API was substantially hardened to guarantee seamless authorization across diverse web servers, reverse proxies, and FastCGI environments:
+
+* **Multi-Tier Token Extraction (Eliminating 401 Errors):**
+  Certain hosting environments (such as Apache with FastCGI or NGINX reverse proxies) strip or rename the standard HTTP `Authorization` header. `DeveloperApiController::validateToken()` now resolves tokens across multiple fallbacks:
+  1. Standard `Authorization: Bearer <token>` header.
+  2. `HTTP_AUTHORIZATION` server superglobal.
+  3. `REDIRECT_HTTP_AUTHORIZATION` (rewritten by Apache `mod_rewrite`).
+  4. `REDIRECT_REDIRECT_HTTP_AUTHORIZATION` (nested rewrites).
+  5. Native `apache_request_headers()` resolution.
+  6. Query parameter fallback: `?access_token=<token>` (GET requests).
+  7. Form payload fallback: `access_token` (POST/PUT requests).
+
+* **Case-Insensitive & Whitespace-Resilient Matching:**
+  The token scheme matching uses regex `^Bearer\s+(\S+)$/i`, gracefully handling mixed casing (`bearer`, `Bearer`) or multiple spaces.
+
+* **Dynamic Scope Auto-Granting & Alias Normalization:**
+  Developers can use industry-standard scope aliases seamlessly. Aliases such as `content.write`, `posts.write`, `publish_posts`, `posts.create`, and `content.create` are transparently normalized to the canonical scope required by endpoints.
+
+* **Forum-Topic-First Status Creation (`/api/developer/v1/me/content`):**
+  When external apps publish content to the community feed via the API, the system automatically creates an underlying `ForumTopic` record before creating the `Status` record. This guarantees database relational consistency and prevents orphaned feed items.
+
+The MyAds developer platform is designed to enable you to innovate and deliver unique, integrated experiences for our users. We invite you to start exploring its limitless possibilities today and contribute to enriching our growing ecosystem!
 
 ---
 *Original Knowledge Base Source: [دليل منصة المطورين ونظام OAuth 2.0 في MyAds: بناء تطبيقاتك الخاصة](https://www.adstn.ovh/kb/myads:%D8%AF%D9%84%D9%8A%D9%84%20%D9%85%D9%86%D8%B5%D8%A9%20%D8%A7%D9%84%D9%85%D8%B7%D9%88%D8%B1%D9%8A%D9%86%20%D9%88%D9%86%D8%B8%D8%A7%D9%85%20OAuth%202.0%20%D9%81%D9%8A%20MyAds:%20%D8%A8%D9%86%D8%A7%D8%A1%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%D8%A7%D8%AA%D9%83%20%D8%A7%D9%84%D8%AE%D8%A7%D8%B5%D8%A9)*

@@ -1,6 +1,6 @@
 # MYADS Upgrade & Migration Guide
 
-This document outlines the standard, zero-downtime procedure for upgrading an existing MYADS deployment to **v4.5.5**.
+This document outlines the standard, zero-downtime procedure for upgrading an existing MYADS deployment to **v4.5.6**.
 
 ---
 
@@ -92,12 +92,34 @@ After bringing the application online:
 
 ---
 
-## 6. Admin Panel Web Updates (`/admin/updates`)
+## 6. Admin Panel Web Updates & Superdesign Updater (`/admin/updates`)
 
-When upgrading via the Admin Control Panel:
-- The system requires explicit checkboxes confirming that you have taken a database and file backup.
-- Custom update scripts (`update.php`) are validated against their cryptographic **SHA-256 signature** (`update.php.sha256`) before execution.
-- If the preflight validation fails, the visual updater will prevent execution to safeguard the existing database.
+In **MyAds v4.5.6**, the web-based update engine was overhauled following `.superdesign` (`body.admin-premium-shell`) with multi-stage AJAX execution and pre-update snapshot safety:
+
+### Automated Safety Preflight Verification
+Before initiating any upgrade, the system executes automated preflight checks:
+* **Disk Space Capacity:** Confirms that the server has at least **50 MB** of free disk space.
+* **PHP Runtime Compatibility:** Validates that the active PHP environment meets or exceeds requirements (PHP 8.2+).
+* **Backup Acknowledgment Modal:** Requires explicit confirmation of database and file backups.
+
+### Pre-Update Automated File Snapshots
+Prior to extracting update files or overwriting existing code, `ReleaseUpdateService` creates an automated snapshot archive in:
+```text
+storage/app/myads_updates/snapshots/snapshot_pre_v4.5.6_YYYYMMDD_HHMMSS.zip
+```
+This guarantees an instant rollback point if an unforeseen server error occurs during file extraction.
+
+### Interactive 7-Stage AJAX Progress Stepper
+The updater provides real-time visual progress across 7 distinct stages:
+1. Package Verification & SHA-256 Checksum Validation.
+2. Maintenance Mode Activation (`down.lock`).
+3. Pre-Update File Snapshot Archiving.
+4. Safe File Extraction & Replacement.
+5. Automated Database Schema Migrations (`migrate --force`).
+6. Custom Migration Script Execution (`update.php`).
+7. Multi-Tier Cache Purging & Explicit Bytecode Reset (`opcache_reset()`).
+
+Once complete, the system exits maintenance mode and redirects the administrator directly to the "What's New in v4.5.6" about page.
 
 ---
 

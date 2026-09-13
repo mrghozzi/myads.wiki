@@ -8,7 +8,7 @@ MYADS is an enterprise-grade social networking and advertising exchange platform
 
 ## 🧭 Quick Navigation Portal
 
-Explore all 10 core documentation categories containing 73+ comprehensive guides translated directly from the official MyAds Knowledge Base:
+Explore all 10 core documentation categories containing 75+ comprehensive guides translated directly from the official MyAds Knowledge Base:
 
 ### 🚀 1. Getting Started & Installation
 
@@ -97,6 +97,7 @@ Explore all 10 core documentation categories containing 73+ comprehensive guides
 | Guide | Page Link |
 | :--- | :--- |
 | Performance Optimization Guide | [Performance-Optimization-Guide](Performance-Optimization-Guide) |
+| Queue Engine & Background Workers | [Queue-Engine-and-Background-Workers](Queue-Engine-and-Background-Workers) |
 | System Monitor Dashboard | [System-Monitor-Dashboard](System-Monitor-Dashboard) |
 | Database Maintenance & Artisan Cleanup | [Database-Maintenance-Artisan-Cleanup](Database-Maintenance-Artisan-Cleanup) |
 | System Logs and Auto-Cleanup | [System-Logs-and-Auto-Cleanup](System-Logs-and-Auto-Cleanup) |
@@ -122,6 +123,7 @@ Explore all 10 core documentation categories containing 73+ comprehensive guides
 | :--- | :--- |
 | Developer Platform & OAuth 2.0 | [Developer-Platform-OAuth-2.0](Developer-Platform-OAuth-2.0) |
 | REST API Documentation | [API_DOCS](API_DOCS) |
+| Extension Hub & Plugin Migrations | [Extension-Hub-and-Plugin-Migrations](Extension-Hub-and-Plugin-Migrations) |
 | External Web Share API | [External-Share-API](External-Share-API) |
 | Real-Time Events System | [Real-Time-Events-System](Real-Time-Events-System) |
 | Progressive Web App (PWA) Guide | [Progressive-Web-App-PWA-Guide](Progressive-Web-App-PWA-Guide) |

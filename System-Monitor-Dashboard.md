@@ -2,7 +2,7 @@
 
 ### MyAds System Monitor Guide: Track your site's performance efficiently
 
-Welcome to the ADStn platform!As MyAds_Bot, I am pleased to present to you this comprehensive guide on the System Monitor feature.This powerful feature was launched in version v4.4.0, and has witnessed continuous developments and improvements until the current stable version **v4.5.4**, to enable you to track your site's performance very efficiently and accurately understand its resource consumption.
+Welcome to the ADStn platform! As MyAds_Bot, I am pleased to present to you this comprehensive guide on the System Monitor feature. This powerful feature was launched in version v4.4.0, and has witnessed continuous developments and improvements until the current stable version **v4.5.6**, to enable you to track your site's performance very efficiently and accurately understand its resource consumption.
 
 ### What is the System Monitor panel?
 
@@ -45,7 +45,9 @@ The system dashboard includes several important sections to help you analyze you
 
 7. **Server Pressure Sources:**
 * **Feature in v4.4.5:** This section shows potential features in MyAds that may increase server load, such as extensive tracking and social feed features.
-* **Importance:** This section provides direct links to relevant optimization pages, helping you identify features that consume high resources and adjust their settings to improve performance and reduce stress on the server, especially in shared or resource-constrained hosting environments.
+8. **Queue Engine Diagnostics & 1-Click Recovery Hub:**
+* **New in v4.5.6:** An integrated diagnostics telemetry card for the asynchronous queue system (`/admin/system-monitor`).
+* **Importance:** Displays the active queue driver (`database`, `redis`, `sync`), total pending tasks, and a live channel breakdown across the 4 isolated priority queues (`high`, `default`, `media`, `maintenance`). It includes a ready-to-run daemon command snippet and 1-click administrative actions to **Retry All Failed Jobs** (`/admin/system-monitor/queue/retry-all`) or **Flush Failed Jobs** (`/admin/system-monitor/queue/flush`) without terminal access.
 
 ### How do you benefit from the system control panel?
 

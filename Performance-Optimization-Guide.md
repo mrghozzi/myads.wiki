@@ -1,6 +1,6 @@
 # Performance Optimization Guide
 
-Welcome to the Advanced Performance Settings Guide for ADStn, the official destination for MyAds!As a platform administrator running **MyAds v4.5.2** stable release, optimizing performance is crucial to ensuring a smooth user experience and reducing server resource consumption.In recent versions of MyAds (introduced from `v4.4.0` to the current version `v4.5.2`), a wide range of settings and improvements have been introduced that give you greater control over this aspect.
+Welcome to the Advanced Performance Settings Guide for MyAds! As a platform administrator running **MyAds v4.5.6** stable release, optimizing performance is crucial to ensuring a smooth user experience and reducing server resource consumption. In recent versions of MyAds (especially the groundbreaking **v4.5.6 Performance Overhaul**), major architectural enhancements have been introduced that drastically reduce Server Response Time (TTFB) and eliminate database query bottlenecks.
 
 This guide aims to help you understand how to adjust these settings to achieve the optimal balance between loading speed, content freshness, and resource efficiency on your server.
 
@@ -66,7 +66,44 @@ MyAds relies on Laravel's advanced programming techniques to enhance the perform
 * **Rate Limiting for SEO Metrics:** (Introduced in `v4.4.4`)
 * SEO metrics via `SeoMetricsService::record()` are now only recorded once per IP + domain per minute, preventing two or more database queries from being executed on each page visited.
 * **Schema Query Caching:** (Introduced in `v4.4.4`)
-* Added cross-request caching for `V420SchemaService::hasTable()` with a duration of 5 minutes.This query (which executes `SHOW TABLES LIKE '...'` to check the existence of tables) was called more than 35 times per request across various services, middleware, and controllers, and is now cached to reduce overhead.The performance settings you adjust in Control Panel (particularly `candidate_query_limit` and `Cache TTL`) work **in conjunction** with these core software improvements to deliver a fast and efficient experience.
+* Added cross-request caching for `V420SchemaService::hasTable()` with a duration of 5 minutes.This query (which executes `SHOW TABLES LIKE '...'` to check the existence of tables) was called more than 35 times per request across various services, middleware, and controllers, and is now cached to reduce overhead.
+
+#### 2.5. Platform-Wide TTFB Overhaul & N+1 Query Elimination (New in v4.5.6)
+
+In **MyAds v4.5.6**, a complete performance overhaul was implemented across the entire application stack to resolve server response latency (TTFB) and heavy MySQL CPU pressure:
+
+* **In-Memory Static Asset Memoization (`app/helpers.php` & `ThemeServiceProvider`):**
+  Previously, every call to `theme_asset()` in Blade templates initiated two database queries (`information_schema.tables` and `SELECT * FROM setting LIMIT 1`). Across a typical page with 80+ asset calls (icons, styles, scripts, fonts), this triggered over 320 redundant database roundtrips. In v4.5.6, resolved theme slugs, admin assets, and site settings are memoized in static PHP memory per request, completely eliminating 100% of these redundant queries.
+
+* **Bulk Batch Feed Preloading & N+1 Elimination (`StatusActivityService::decorateMany`):**
+  Completely redesigned feed decoration to eliminate individual per-post queries. Grouped queries (`GROUP BY`) now fetch all reaction counts, grouped reaction emoji maps, comment counts, repost counts, authenticated visitor reactions, and site admin relations in bulk batches. This slashed database queries on `/portal` from **566 down to 68 (-88%)**.
+
+* **Bootstrap Lifecycle & Service Provider Caching:**
+  - **Available Languages:** File system directory scans are cached for 1 hour (`Cache::remember('myads_available_languages', 3600)`).
+  - **Active Plugins Directory Cache:** Active plugin paths are cached in memory with automatic cache-busting on activation/deactivation.
+  - **Mail Settings & IP Ban Checks:** Cached mail configuration rows and implemented a 5-minute cache on `BlockBannedIp` checks to eliminate repetitive table queries.
+  - **Bypassed Redundant .env Reads:** Skipped disk `.env` regex parsing when the application is installed.
+
+* **Frontend Render-Blocking & Bandwidth Optimization:**
+  - **FOUC Delay Removed:** Eliminated legacy CSS rules that froze the page white for 1500ms, enabling instantaneous first paint.
+  - **Lean Web Typography:** Replaced bloated 7-font family Google Fonts with a streamlined `Inter` + `Outfit` request, saving megabytes of download overhead.
+  - **Deferred Scripts:** Added `defer` to non-critical media scripts (`plyr.js`).
+
+* **Server-Level GZIP Compression & Browser Caching (`.htaccess` & `public/.htaccess`):**
+  - Enabled Apache `mod_deflate` GZIP compression for HTML, CSS, JavaScript, JSON, SVG, and WOFF fonts.
+  - Enabled Apache `mod_expires` with 1-year browser caching for static assets and 1-month caching for documents.
+
+### Real-World Quantitative Benchmarks (v4.5.6)
+
+| Route / Page | Previous Response Time (v4.5.5) | v4.5.6 Response Time | Query Count Reduction | DB Time |
+| :--- | :--- | :--- | :--- | :--- |
+| **Home (`/`)** | 2,182.70 ms | **18 - 41 ms** (50x faster) | Reduced to 18 queries | 6.64 ms |
+| **Community Feed (`/portal`)** | 9,234.49 ms | **240 - 368 ms** (25x faster) | **566 → 68 (-88%)** | 24.83 ms |
+| **Community Forum (`/forum`)** | 1,425.52 ms | **33 - 41 ms** (34x faster) | Reduced to 40 queries | 13.79 ms |
+| **Video Hub (`/video`)** | 500 Error | **80 - 101 ms** (200 OK) | Eager loaded relations | 33.14 ms |
+| **Directory (`/directory`)** | 1,016.55 ms | **156 - 175 ms** (6x faster) | Reduced to 35 queries | 16.41 ms |
+
+The performance settings you adjust in Control Panel (particularly `candidate_query_limit` and `Cache TTL`) work **in conjunction** with these core software improvements to deliver a fast and efficient experience.
 
 ### 3. Best practices and recommendations
 

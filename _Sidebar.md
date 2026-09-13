@@ -68,6 +68,7 @@
 
 #### ⚡ 7. Admin Tools, Performance & Maintenance
 * [Performance Optimization Guide](Performance-Optimization-Guide)
+* [Queue Engine & Background Workers](Queue-Engine-and-Background-Workers)
 * [System Monitor Dashboard](System-Monitor-Dashboard)
 * [Database Maintenance & Artisan Cleanup](Database-Maintenance-Artisan-Cleanup)
 * [System Logs and Auto-Cleanup](System-Logs-and-Auto-Cleanup)
@@ -87,6 +88,7 @@
 #### 💻 9. Developers & APIs
 * [Developer Platform & OAuth 2.0](Developer-Platform-OAuth-2.0)
 * [REST API Documentation](API_DOCS)
+* [Extension Hub & Plugin Migrations](Extension-Hub-and-Plugin-Migrations)
 * [External Web Share API](External-Share-API)
 * [Real-Time Events System](Real-Time-Events-System)
 * [Progressive Web App (PWA) Guide](Progressive-Web-App-PWA-Guide)
