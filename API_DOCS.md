@@ -1,259 +1,591 @@
-# API Documentation
-
-> **Note:** The MYADS v4.3 REST API is currently in **Beta**. It now supports both Internal Authentication (Sanctum) and Third-Party Authorization (OAuth2).
-
-The REST API allows external applications and third-party developers to interface with the MYADS core, authenticate users, retrieve content, and perform actions on behalf of users.
+# MYADS v4.6.0 REST & Real-Time API Documentation
+> **Specification Version:** `v4.6.0` (Stable Release)  
+> **Target Framework:** Laravel 12 (PHP 8.2+)  
+> **Authentication Engines:** Laravel Sanctum (Mobile & Web API), OAuth 2.0 (Developer Platform), and Server-Sent Events (SSE Live Stream).  
+> **Last Updated:** September 2026  
 
 ---
 
-## 1. Authentication & Authorization
+## 1. Overview & Architecture
 
-MYADS supports two methods of authentication depending on the use case:
+The MYADS v4.6.0 API ecosystem delivers high-performance, secure, and extensible interfaces connecting web clients, companion mobile applications (Flutter), and third-party developer integrations.
 
-### A. Internal API Tokens (Sanctum)
-Best for first-party companion apps (e.g., mobile apps). Users provide credentials directly to the app.
+### Primary API Subsystems
+1. **Internal Mobile & Web API (`/api/*`):** Powered by Laravel Sanctum for mobile app companion clients and web AJAX workflows.
+2. **Real-Time Events Engine (`/live/stream` & `/api/live/stream` — RT-04):** Zero-overhead Server-Sent Events (SSE) streaming engine delivering instant unread counters (synchronized with `MessageConversationService`), live toasts, and feed updates.
+3. **Developer Platform & OAuth 2.0 (`/oauth/*` & `/api/developer/v1/*`):** 27 granular permissions for external applications registered at `/developer`.
+4. **Ad Serving & Exchange Engine (`/ads/*`):** High-throughput ad delivery, anti-click-farm validation, and conversion tracking.
+5. **Universal Media & Comments Ingestion Engine (`/comment/*`, `/api/statuses/*`):** Drag-and-drop & clipboard (`Ctrl+V`) media ingestion, binary MIME verification (`FileUploadSecurityService`), and automatic WebP image optimization.
+6. **Smart Partitioned Sitemaps & Discovery (`/sitemap.xml`, `/sitemap/*.xml`):** Partitioned XML sitemaps with ETag conditional HTTP 304 caching for enterprise SEO discovery.
 
-**Security Requirements:**
-All mobile API requests require a two-layer authentication:
-1. `X-API-KEY` header: A global API key managed by the admin to prevent unauthorized client access. **Must** be sent as an HTTP header; query parameter `?api_key=` is **not** accepted (to prevent leakage via logs, referrer, and browser history).
-2. `Authorization`: The user's Sanctum Bearer Token for identity.
+---
+
+## 2. Authentication & Security Policy
+
+### A. Internal API Tokens (Laravel Sanctum)
+Designed for the first-party Flutter mobile application and official platform companions.
+
+**Two-Layer Security Protocol:**
+1. `X-API-KEY` (Header): Global API key managed in the Admin Control Panel (`mobile_api.api_key`). **Must** be sent as an HTTP header to prevent leakage in server access logs and browser referrer headers.
+2. `Authorization: Bearer {token}` (Header): The user's Sanctum token issued upon authentication.  
+   *(Note: `X-Authorization: Bearer {token}` is supported as a fallback on hosting environments where standard authorization headers are stripped by Apache/Nginx).*
 
 **Login Endpoint:** `POST /api/login`  
-**Payload:** `{"login": "username_or_email", "password": "..."}`  
-**Header (Login):** `X-API-KEY: {YOUR_GLOBAL_API_KEY}`  
-**Header (Subsequent Requests):** `Authorization: Bearer {token}` along with `X-API-KEY: {YOUR_GLOBAL_API_KEY}`
+- **Headers:** `X-API-KEY: {YOUR_GLOBAL_KEY}`, `Content-Type: application/json`  
+- **Payload:** `{"login": "username_or_email", "password": "..."}`  
+- **Response:**
+  ```json
+  {
+      "success": true,
+      "message": "Login successful",
+      "token": "1|sanctum_token_string...",
+      "user": { ... }
+  }
+  ```
 
-### Rate Limiting
-Public API endpoints are rate-limited per IP to prevent brute-force attacks:
-| Endpoint | Limit |
-|----------|-------|
-| `POST /api/login` | 5 requests / minute |
-| `POST /api/register` | 3 requests / minute |
-| `POST /api/license/verify` | 10 requests / minute |
+### B. Rate Limiting Rules
+Public and authenticated API endpoints are protected with sliding-window rate limiters:
 
-When rate-limited, the server responds with HTTP `429 Too Many Requests`.
+| Endpoint Group | Rate Limit | Protection Target |
+|---|---|---|
+| `POST /api/login` | 5 req / min / IP | Brute-force credential stuffing |
+| `POST /api/register` | 3 req / min / IP | Automated spam registration |
+| `POST /api/license/verify` | 10 req / min / IP | License enumeration |
+| `GET /share` | 15 req / min / IP | External link preview scraping & spam protection |
+| `GET/POST /api/developer/v1/*` | 30 req / min / IP | Developer API scraping & abuse |
+| `GET /api/live/stream` | 1 connection / user | Persistent streaming session |
 
-### API Localization (Accept-Language)
-The MYADS Mobile API supports dynamic localization for validation errors and API responses (such as notification text). To receive localized responses, the client must send the `Accept-Language` header.
-**Supported Languages:** `en`, `ar` (more can be configured).
-**Example Header:** `Accept-Language: ar`
+*When rate limits are exceeded, the server returns HTTP `429 Too Many Requests`.*
 
-### B. OAuth2 Authorization (Third-Party)
-Best for third-party websites and integrations. Users authorize your app via the MYADS OAuth screen without sharing their password.
+### C. Dynamic Localization (`Accept-Language`)
+All API responses, notification payloads, and validation error messages support dynamic localization:
+- **Header:** `Accept-Language: ar` (or `en`, `fr`, `es`, `de`, `tr`, etc.)
+- **Default:** Site default locale (`ar` or `en`).
 
-**Authorization URL:** `/oauth/authorize`  
-**Token URL:** `/oauth/token`
-
----
-
-## 4. Developer Platform
-
-To build third-party integrations, you must first register your application in the **Developer Platform**.
-
-1. Go to `/developer`.
-2. Click **Create New App**.
-3. Provide your App Name, Website, and **Redirect URIs**.
-4. Obtain your `Client ID` and `Client Secret`.
+### D. Privacy & Member ID Obfuscation
+When `public_member_ids_enabled` is active in Admin Security Settings, all API resources (`UserResource`, `UserProfileResource`, `StatusResource`) automatically serve randomized public identifiers (`public_uid`) or usernames in place of numeric database IDs (`users.id`), neutralizing member enumeration attacks.
 
 ---
 
-## 3. OAuth2 Flow
+## 3. Real-Time Events Engine (SSE Stream — RT-04)
 
-### Step 1: Request Authorization
-Redirect the user to the following URL:
-```text
-GET /oauth/authorize?
-    client_id={CLIENT_ID}&
-    redirect_uri={REDIRECT_URI}&
-    response_type=code&
-    scope=user.identity.read%20user.profile.read&
-    state={RANDOM_STATE}
+The **Real-Time Events Engine** provides persistent, low-overhead event streaming via standard Server-Sent Events (SSE), eliminating the need for periodic client polling.
+
+### Endpoints
+- **Web Client Stream:** `GET /live/stream` (Authenticated via Web Session)
+- **Mobile / API Client Stream:** `GET /api/live/stream` (Authenticated via Sanctum Bearer Token)
+
+### Protocol Headers
+```http
+HTTP/1.1 200 OK
+Content-Type: text/event-stream; charset=UTF-8
+Cache-Control: no-cache, no-store, must-revalidate
+X-Accel-Buffering: no
+Connection: keep-alive
 ```
 
-### Step 2: Exchange Code for Token
-After the user approves, they will be redirected to your `redirect_uri` with a `code`. Exchange it via a server-to-server request:
+### Event Channels Catalog
+
+#### 1. `handshake` (Connection Initialization)
+Sent immediately upon connection establishment:
+```text
+event: handshake
+data: {
+    "status": "connected",
+    "user_id": 42,
+    "username": "developer",
+    "unread_notifications": 3,
+    "unread_messages": 1,
+    "timestamp": 1787534000,
+    "server_time": "2026-08-24T01:13:20+00:00"
+}
+```
+
+#### 2. `notifications` (Unread Alerts & New Notifications)
+Dispatched whenever the user's unread notification count changes:
+```text
+event: notifications
+data: {
+    "unread_count": 4,
+    "has_new": true,
+    "latest": {
+        "id": 105,
+        "name": "قام أحمد بالتعليق على منشورك",
+        "url": "/post/123#comment-45",
+        "logo": "comment",
+        "time": 1787534015
+    }
+}
+```
+
+#### 3. `messages` (Direct Messages & Unread Counters)
+Dispatched when an incoming private message arrives or unread state changes:
+```text
+event: messages
+data: {
+    "unread_count": 2,
+    "has_new": true,
+    "latest": {
+        "id": 204,
+        "sender_id": 15,
+        "sender_name": "Sarah",
+        "sender_avatar": "https://example.com/upload/avatar.jpg",
+        "text_preview": "مرحباً، هل يمكنك مراجعة العرض؟",
+        "time": 1787534020
+    }
+}
+```
+*Note: `unread_count` reflects active unread conversation threads (`state != 0`) matching `MessageConversationService::unreadConversationCount()`, ensuring full parity across Blade views, polling, and SSE live streams.*
+
+#### 4. `feed` (Community Feed Updates Counter)
+Dispatched when other users publish new public posts:
+```text
+event: feed
+data: {
+    "new_posts_count": 3,
+    "timestamp": 1787534030
+}
+```
+
+#### 5. `admin` (System Monitoring Alerts — Super Admin `id=1` Only)
+Dispatched to administrative sessions:
+```text
+event: admin
+data: {
+    "pending_reports": 2,
+    "timestamp": 1787534030
+}
+```
+
+#### 6. `ping` & `reconnect`
+- `ping`: Periodic heartbeat sent every few seconds to keep proxies and NAT gateways alive.
+- `reconnect`: Clean connection close notice sent after the micro-loop duration (e.g. 20s), prompting the browser's native `EventSource` to automatically and transparently reconnect.
+
+### JavaScript Client Integration
+```javascript
+const eventSource = new EventSource('/live/stream');
+
+eventSource.addEventListener('notifications', (e) => {
+    const data = JSON.parse(e.data);
+    window.updateNotificationIndicators(data.unread_count);
+});
+
+eventSource.addEventListener('messages', (e) => {
+    const data = JSON.parse(e.data);
+    document.querySelectorAll('[data-message-unread-count]').forEach(el => {
+        el.textContent = data.unread_count > 0 ? data.unread_count : '';
+        el.hidden = data.unread_count === 0;
+    });
+});
+```
+
+---
+
+## 4. Developer Platform & OAuth 2.0 Ecosystem
+
+Developers can register external applications at `/developer` to build third-party integrations using OAuth 2.0 Authorization Code Flow.
+
+### Authorization URLs
+- **Authorization Screen:** `GET /oauth/authorize`
+- **Token Exchange:** `POST /oauth/token`
+
+### OAuth 2.0 Permissions Catalog (27 Scopes across 7 Categories)
+
+| Category | Scope Identifier | Description | Sensitive |
+|---|---|---|:---:|
+| **Identity & Profile** | `user.identity.read` | Read member account identifier and basic public identity fields. | No |
+| | `user.profile.read` | Read public profile details, cover, points, and core member metadata. | No |
+| | `user.email.read` | Access the verified primary email address of the member. | **Yes** |
+| | `user.social_links.read` | Read public social links attached to a member profile. | No |
+| | `user.follows.read` | Read follower and following relationships for visible members. | No |
+| | `user.follows.write` | Follow or unfollow other members on behalf of the user. | **Yes** |
+| **Content & Interactions** | `user.content.read` | Read public posts and status updates authored by the user. | No |
+| | `user.content.write` | Create, update, and publish posts on behalf of the user. | **Yes** |
+| | `user.reactions.write` | Add or toggle likes and reactions to content on behalf of the user. | No |
+| | `user.comments.write` | Publish comments and replies on posts on behalf of the user. | **Yes** |
+| **Messages & Notifications** | `user.messages.read` | Read private direct message conversations belonging to the user. | **Yes** |
+| | `user.messages.write` | Send private direct messages on behalf of the user. | **Yes** |
+| | `user.notifications.read` | Read account notifications, alerts, and unread counters. | No |
+| **Wallet & Rewards** | `user.wallet.read` | Read user points (PTS) balance, transactions, and wallet details. | **Yes** |
+| | `user.badges.read` | Read member badges, unlocked achievements, and quest status. | No |
+| **Community & Media** | `user.clips.read` | Browse short video clips feed and saved clips in user account. | No |
+| | `user.clips.write` | Save and unsave short video clips on behalf of the user. | No |
+| | `user.forums.read` | Read forum categories, topics, discussions, and replies. | No |
+| | `user.forums.write` | Create new topics and post replies in forums on behalf of the user. | **Yes** |
+| **Store & Advertising** | `user.store.read` | Browse marketplace products, offerings, and store knowledgebase. | No |
+| | `user.orders.read` | Read user purchase orders history and submitted offers. | **Yes** |
+| | `user.ads.read` | Read ad impression counts, clicks, and campaign performance statistics. | No |
+| **App Owner Integrations** | `owner.profile.read` | Read authorized application owner profile. | No |
+| | `owner.content.read` | Read authorized application owner content feed and updates. | No |
+| | `owner.follow.write` | Follow or unfollow members on behalf of authorized owner. | **Yes** |
+| | `owner.messages.read` | Read private message conversations belonging to authorized owner. | **Yes** |
+| | `owner.messages.write` | Send private messages on behalf of authorized owner. | **Yes** |
+
+### Application Management & Form Architecture (v4.5.5)
+- **Application Registration:** `POST /developer/apps`
+  - **Headers:** `Content-Type: application/json`, `X-CSRF-TOKEN: {token}`, `Accept: application/json`
+  - **Payload:**
+    ```json
+    {
+      "name": "My WordPress Sync App",
+      "domain": "https://example.com",
+      "description": "Auto-publish articles and sync updates.",
+      "redirect_uris": "https://example.com/oauth/callback",
+      "requested_scopes": ["user.identity.read", "user.content.write"]
+    }
+    ```
+  - **Response:**
+    ```json
+    {
+      "success": true,
+      "message": "App created successfully",
+      "redirect": "/developer/apps/42"
+    }
+    ```
+- **Application Update:** `PUT /developer/apps/{id}`
+  - **Headers:** `Content-Type: application/json`, `X-CSRF-TOKEN: {token}`, `Accept: application/json`
+  - **Payload:** Includes `_method: "PUT"`, updated scopes array, redirect URIs, and metadata.
+- **Client Secret Rotation:** `POST /developer/apps/{id}/rotate-secret`
+- **Application Submission:** `POST /developer/apps/{id}/submit`
+- **Application Self-Service Deletion:** `DELETE /developer/apps/{id}` (Cascades across tokens and authorizations)
+
+### OAuth 2.0 Authorization Flow & RFC 6749 Compliance
+
+#### 1. Authorization Request
+```http
+GET /oauth/authorize?client_id={client_id}&redirect_uri={redirect_uri}&response_type=code&scope={scope}&state={state}
+```
+- **`client_id`** *(required)*: The 32-character hexadecimal Client ID of the registered application.
+- **`redirect_uri`** *(required)*: Must match one of the registered URIs. Supports URIs with pre-existing query parameters (e.g. `https://example.com/wp-admin/admin.php?page=plugin&action=callback`).
+- **`response_type`** *(required)*: Must be `code`.
+- **`scope`** *(optional)*: Space-delimited or comma-delimited list of requested permissions (e.g. `user.identity.read user.content.write`).
+- **`state`** *(recommended)*: CSRF protection token returned back to the client.
+
+> **RFC 6749 Section 4.1.2 URL Concatenation:** If the `redirect_uri` contains existing query parameters, the authorization response automatically appends parameters using `&` (e.g. `https://example.com/callback?page=plugin&code={code}&state={state}`).
+
+> **WAF / ModSecurity Rule 930120 Bypass & Extended Scope Aliases:** In addition to normalizing sensitive dotfile patterns (`profile.read`, `user_profile.read`, `user_profile_read`, `user-profile-read` &rarr; `user.profile.read`) to prevent web application firewalls from treating `.profile` as a Linux dotfile access attempt, the platform normalizes common WordPress and developer aliases:
+>   - **Content Publishing:** `content.write`, `posts.write`, `publish_posts`, `posts.create`, `content.create`, `user.content.create`, `content` &rarr; `user.content.write`
+>   - **Content Reading:** `content.read`, `posts.read` &rarr; `user.content.read`
+>   - **Profile & Identity:** `profile`, `user.profile` &rarr; `user.profile.read`; `identity`, `user.identity` &rarr; `user.identity.read`
+>   - **Interactions & Messaging:** `reactions.write`, `like.write` &rarr; `user.reactions.write`; `messages.write`, `dm.send` &rarr; `user.messages.write`; `messages.read`, `dm.read` &rarr; `user.messages.read`; `follows.write`, `follow.write` &rarr; `user.follows.write`
+
+> **Dynamic Catalog Scope Granting & Auto-Syncing (v4.5.6):** Third-party integrations (such as the ADStn Auto Poster WordPress plugin) can request any legitimate permissions cataloged in `DeveloperScopeCatalog` at authorization time. The authorization server evaluates requested scopes against the global system scope catalog and the user's explicit consent rather than strictly dropping scopes unselected during initial app registration. Newly approved valid scopes are automatically merged and synchronized into the application's `requested_scopes` record in `developer_apps`.
+
+> **Draft Application Development Mode:** Application owners can test their own applications while in `draft` mode without requiring administrative approval.
+
+#### 2. Token Exchange (RFC 6749 Section 4.1.3 & Section 2.3.1)
 ```http
 POST /oauth/token
-Content-Type: application/json
-
-{
-    "grant_type": "authorization_code",
-    "client_id": "{CLIENT_ID}",
-    "client_secret": "{CLIENT_SECRET}",
-    "redirect_uri": "{REDIRECT_URI}",
-    "code": "{CODE}"
-}
+Content-Type: application/x-www-form-urlencoded (or application/json)
+Authorization: Basic {base64(client_id:client_secret)}
 ```
-
-**Response:**
+Or with credentials in the request body:
 ```json
 {
-    "access_token": "...",
-    "refresh_token": "...",
-    "expires_in": 3600,
-    "token_type": "Bearer"
+  "grant_type": "authorization_code",
+  "client_id": "{client_id}",
+  "client_secret": "{client_secret}",
+  "redirect_uri": "{redirect_uri}",
+  "code": "{authorization_code}"
 }
 ```
 
----
+**Successful Response (HTTP 200 OK):**
+```json
+{
+  "access_token": "DbMYZk4zAq5iZ4KNRBCceUyhnwZw5SbYp4fRIMRAXz40JzMjalN6XjsuuCAU",
+  "token_type": "Bearer",
+  "expires_in": 2592000,
+  "refresh_token": "KONxbh1KItXybhrMTiikoy0YBAUzkrb3rk3iywZT4fvEx7zRTcpRgtHuaxfD",
+  "scope": "user.identity.read user.content.write"
+}
+```
 
-## 4. Developer API v1
+#### 3. Refreshing Tokens (RFC 6749 Section 6)
+```json
+{
+  "grant_type": "refresh_token",
+  "client_id": "{client_id}",
+  "client_secret": "{client_secret}",
+  "refresh_token": "{refresh_token}"
+}
+```
 
-All Developer API requests require an `Authorization: Bearer {access_token}` header.
-
-### User Endpoints (Scope: `user.*`)
-- `GET /api/developer/v1/me`: Returns basic identity (ID, Username, Email).  
-  *Scope: `user.identity.read`*
-- `GET /api/developer/v1/me/profile`: Returns profile details (Avatar, Points).  
-  *Scope: `user.profile.read`*
-
-### App Owner Endpoints (Scope: `owner.*`)
-These endpoints allow interaction with the developer who owns the app.
-- `GET /api/developer/v1/owner/profile`: Get app owner's public profile.  
-  *Scope: `owner.profile.read`*
-- `GET /api/developer/v1/owner/content`: Get app owner's latest public posts.  
-  *Scope: `owner.content.read`*
-- `POST /api/developer/v1/owner/follow`: Follow the app owner.  
-  *Scope: `owner.follow.write`*
-- `POST /api/developer/v1/owner/messages`: Send a private message to the app owner.  
-  *Scope: `owner.messages.write`*
-
----
-
-## 5. Embed Widgets
-
-MYADS provides ready-to-use JS widgets for your website. You can find your specific widget codes in your App Dashboard at `/developer/apps/{id}`.
-
-- **Follow Button:** `/embed/developer/{app_id}/follow.js`
-- **Profile Card:** `/embed/developer/{app_id}/profile.js`
-- **Latest Content:** `/embed/developer/{app_id}/content.js`
+#### 4. Token Validity Lifecycles
+- **Authorization Code:** 10 minutes (single-use).
+- **Access Token:** 30 days (`2592000` seconds).
+- **Refresh Token:** 90 days.
 
 ---
 
-## 6. External Share API (Public)
+## 5. Developer API v1 Endpoints
 
-Allows any website to pre-fill the MYADS post composer.
+### A. Authorization Protocol & Multi-Environment Token Extraction (v4.5.6)
+All Developer API requests require an active OAuth 2.0 access token issued via `/oauth/token`. In **v4.5.6**, token extraction is hardened across diverse web server daemons, reverse proxies, and constrained hosting environments (`DeveloperApiController::validateToken`):
+
+1. **Standard HTTP Header (Recommended):**
+   ```http
+   Authorization: Bearer {access_token}
+   ```
+   *Case-insensitive matching (`Bearer` or `bearer`) with whitespace tolerance.*
+
+2. **Web Server & Reverse Proxy Environment Variables:**
+   If the hosting server daemon (Apache, Nginx, LiteSpeed, cPanel, FastCGI, FPM) strips or renames the standard `Authorization` header, the authentication pipeline automatically cascades through:
+   - `HTTP_AUTHORIZATION`
+   - `REDIRECT_HTTP_AUTHORIZATION`
+   - `REDIRECT_REDIRECT_HTTP_AUTHORIZATION`
+   - `apache_request_headers()['Authorization']`
+
+3. **Query Parameter or Request Body Fallback:**
+   For constrained clients, webhooks, or direct browser integrations unable to set custom HTTP headers:
+   - **Query String:** `GET /api/developer/v1/me?access_token={access_token}`
+   - **Request Payload:** `POST /api/developer/v1/me/content` with JSON `{"access_token": "{access_token}", ...}`
+
+### B. Multi-Delimiter Scope Flexibility & Runtime Alias Resolution (v4.5.6)
+Scopes are validated using resilient accessor and mutator normalization (`DeveloperAccessToken`) and canonical alias resolution (`DeveloperApiController::validateToken` & `DeveloperScopeCatalog::normalizeScopeId`):
+1. **Multi-Format Storage & Deserialization:** Scopes stored in database records formatted as JSON arrays (`["user.identity.read", "user.content.write"]`), comma-delimited strings (`user.identity.read,user.content.write`), or space-delimited strings (`user.identity.read user.content.write`) are transparently unpacked into uniform string arrays.
+2. **Runtime Alias Resolution:** When an API endpoint validates required permissions (such as `user.content.write` for publishing posts), `validateToken` normalizes both canonical scope IDs and accepted aliases. Tokens possessing aliases such as `content.write`, `posts.write`, or `publish_posts` seamlessly satisfy the required scope check without returning false-positive `403 Forbidden` ("Insufficient scope") errors.
+
+### C. Rate Limiting & Error Handling
+- **Rate Limit:** 30 requests per minute per client IP (`throttle:30,1`). Exceeding this limit returns HTTP `429 Too Many Requests`.
+- **Fault-Tolerant Exception Isolation:** All endpoints are wrapped in `try/catch (\Throwable $e)` handlers. Errors are recorded to `storage/logs/laravel.log` with complete debug traces, while returning structured JSON error envelopes (`401`, `403`, `422`, `500`) without exposing internal database structures or credentials.
+
+### D. User Identity & Profile Endpoints
+- `GET /api/developer/v1/me`: Returns basic member identity (numeric ID or public ID, username, creation date).  
+  *Required Scope:* `user.identity.read`
+- `GET /api/developer/v1/me/profile`: Returns full profile details, display name, bio, points balance, and avatar URL.  
+  *Required Scope:* `user.profile.read`
+- `GET /api/developer/v1/me/email`: Returns verified member email address.  
+  *Required Scope:* `user.email.read`
+- `GET /api/developer/v1/me/social-links`: Returns list of configured external social profile links.  
+  *Required Scope:* `user.social_links.read`
+- `GET /api/developer/v1/me/follows`: Returns counts and collections of followers and following members.  
+  *Required Scope:* `user.follows.read`
+- `POST /api/developer/v1/me/follows`: Follow or unfollow a target member.  
+  *Required Scope:* `user.follows.write`  
+  *Payload:* `{"target_user_id": 123, "action": "follow"}` (or `"unfollow"`)
+
+### E. Content, Community & Interaction Endpoints
+- `GET /api/developer/v1/me/content`: Returns recent community posts and updates authored by the authenticated member.  
+  *Required Scope:* `user.content.read`
+- `POST /api/developer/v1/me/content`: Publishes a new status update to the community feed.  
+  *Required Scope:* `user.content.write`  
+  *Payload:*
+  ```json
+  {
+      "text": "Hello world from the Developer Platform API!",
+      "title": "Optional Post Title",
+      "privacy": 0
+  }
+  ```
+  *(Note: In v4.5.6, the backend automatically provisions and links a corresponding `ForumTopic` record to guarantee strict database schema and foreign-key integrity).*
+- `POST /api/developer/v1/me/reactions`: Adds or toggles a reaction on a community post.  
+  *Required Scope:* `user.reactions.write`  
+  *Payload:* `{"status_id": 456, "reaction_name": "like"}`
+- `GET /api/developer/v1/me/messages`: Returns active direct message conversations.  
+  *Required Scope:* `user.messages.read`
+- `POST /api/developer/v1/me/messages`: Sends a private direct message to another member.  
+  *Required Scope:* `user.messages.write`  
+  *Payload:* `{"receiver_id": 789, "content": "Hello!"}`
+- `GET /api/developer/v1/me/notifications`: Returns user notification feed and unread count.  
+  *Required Scope:* `user.notifications.read`
+- `GET /api/developer/v1/forums`: Returns forum categories with topic and post counters.  
+  *Required Scope:* `user.forums.read`
+- `GET /api/developer/v1/me/clips`: Returns public vertical video clips feed.  
+  *Required Scope:* `user.clips.read`
+
+### F. Economy, Store & Advertising Endpoints
+- `GET /api/developer/v1/me/wallet`: Returns Points (PTS) wallet balance, credits, and earnings.  
+  *Required Scope:* `user.wallet.read`
+- `GET /api/developer/v1/me/badges`: Returns unlocked gamification badges and progress.  
+  *Required Scope:* `user.badges.read`
+- `GET /api/developer/v1/store/products`: Returns marketplace products with pricing and category metadata.  
+  *Required Scope:* `user.store.read`
+- `GET /api/developer/v1/me/orders`: Returns service orders and marketplace request history.  
+  *Required Scope:* `user.orders.read`
+- `GET /api/developer/v1/me/ads/stats`: Returns banner, link, and custom ad impression and click performance metrics.  
+  *Required Scope:* `user.ads.read`
+
+### G. Application Owner Endpoints
+Allows integrations on behalf of the application owner:
+- `GET /api/developer/v1/owner/profile`: Returns application owner's public profile metadata.  
+  *Required Scope:* `owner.profile.read`
+- `GET /api/developer/v1/owner/content`: Returns published posts and updates authored by the application owner.  
+  *Required Scope:* `owner.content.read`
+- `POST /api/developer/v1/owner/follow`: Follows the application owner on behalf of the member.  
+  *Required Scope:* `owner.follow.write`
+- `POST /api/developer/v1/owner/messages`: Sends a direct message directly to the application owner.  
+  *Required Scope:* `owner.messages.write`
+
+---
+
+## 6. Embed Widgets Catalog
+
+MYADS provides ready-to-use JavaScript embed widgets. Snippets with your specific `app_id` are available in `/developer/apps/{id}`:
+- **Follow Button Widget:** `GET /embed/developer/{app_id}/follow.js`
+- **Profile Card Widget:** `GET /embed/developer/{app_id}/profile.js`
+- **Content Stream Widget:** `GET /embed/developer/{app_id}/content.js`
+
+---
+
+## 7. External Web Share API (Public)
+
+Allows any external website to pre-fill the MYADS post composer with text and links.
 
 **Endpoint:** `GET /share`  
 **Query Parameters:**
 - `text`: URL-encoded string for the post content.
 
 **Example:**
-`https://myads.com/share?text=Check+this+out!+https://example.com`
+```text
+https://myads.com/share?text=Check+out+this+awesome+platform!+https://example.com
+```
 
 ---
 
-## 7. Mobile App API
-  
-  These endpoints are designed for the first-party mobile application and require Sanctum Bearer Token authentication.
-  
-  ### Settings & Hub (Phase 5)
-  - `GET /api/settings/account`: Returns the current user's profile and account data (`UserProfileResource`).
-  - `POST /api/settings/account`: Updates the user's name, bio, location, website, etc.
-  - `GET /api/settings/privacy`: Returns the user's privacy settings.
-  - `POST /api/settings/privacy`: Updates privacy settings.
-  - `GET /api/settings/social`: Returns user social links.
-  - `POST /api/settings/social`: Updates social links.
-  - `GET /api/settings/mail`: Returns email notification preferences.
-  - `POST /api/settings/mail`: Updates email preferences.
-  - `GET /api/settings/sessions`: Returns active authenticated sessions for the user.
-  - `DELETE /api/settings/sessions/{id}`: Revokes a specific session.
-  - `GET /api/settings/apps`: Returns third-party apps authorized via OAuth (Socialite).
-  - `DELETE /api/settings/apps/{id}`: Revokes a specific third-party app authorization.
-  - `GET /api/settings/badges`: Returns gamification badges earned by the user.
-  - `GET /api/settings/history`: Returns login history logs.
-  - `GET /api/settings/points-ledger`: Returns the user's point transaction history.
-  
-  ### Community Feed & Statuses
-- `GET /api/portal/feed`: Retrieves the community feed (paginated). Optional query parameter `filter` (`all` or `me`). Returns a collection of `StatusResource` which includes:
-  - `user`: User details (`UserResource`) containing `id`, `username`, `name`, `avatar` URL, `verified` status, and `profile_badge_color` (the hex color corresponding to their active paid plan or Super Admin status).
-  - `display_content`, `display_title`, `display_image`: Pre-rendered HTML/attributes for diverse post types.
-  - `media`: Primary media object for multimedia posts (Video, Audio, File, Music, Clips) containing `type`, `url`, `mime_type`, `name`, and `size`. Returns `null` for text-only posts.
-  - `gallery`: Array of image URLs for multi-image posts. Empty array for non-image posts.
-  - `attachments`: Array of all file attachments, each with `url`, `mime_type`, `name`, and `size`.
-  - `repost_record`: Details of the original status if the post is a share/repost. Returns `null` for regular posts. Includes:
-    - `id`: Unique repost record ID.
-    - `status_id`: ID of the share status.
-    - `original_status_id`: ID of the original post.
-    - `user_id`: ID of the user who reposted.
-    - `original_status`: A nested `StatusResource` representing the original post (containing its own `user`, `display_content`, `media`, `gallery`, `attachments`, etc.).
-  - `grouped_reactions`: Map of reaction types to counts.
-  - `has_liked`, `user_reaction`: Current user's reaction state.
-  - `is_promoted_ad`: Boolean flag indicating if the post is a promoted ad campaign injected into the feed.
-- `POST /api/statuses`: Create a new status.
-  *Payload:* `{"text": "Hello world!"}`
-- `DELETE /api/statuses/{status_id}`: Delete a status (requires ownership or admin rights).
+## 8. Mobile App API (Sanctum Endpoints)
 
-### Comments & Reactions
-- `GET /api/statuses/{status_id}/comments`: Retrieve comments for a specific status.
-- `POST /api/statuses/{status_id}/comments`: Post a new comment.
-  *Payload:* `{"text": "My comment"}`
-- `POST /api/reactions/toggle`: Toggle a reaction on a subject.
-  *Payload:* `{"subject_id": 123, "type": 2, "reaction_name": "Love"}` *(Supported reactions: Like, Love, Haha, Wow, Sad, Angry)*
-  **Note:** Clients must extract `subject_id` and `type` dynamically from the `interaction_subject_id` and `reaction_type` properties provided in the `StatusResource` to ensure reactions are logged against the correct parent topic or media format (e.g., `type 14` for Clips, `type 2` for statuses, `type 3` for groups) and to ensure notifications and gamification points are awarded to the correct owner.
+### A. Settings & Account Management
+- `GET /api/settings/profile`: Retrieve user's editable profile information.
+- `POST /api/settings/profile`: Update user profile details.
+- `GET /api/settings/privacy`: Retrieve current privacy settings.
+- `PATCH /api/settings/privacy`: Update privacy configuration.
+- `GET /api/settings/social`: Retrieve connected social profile URLs.
+- `PATCH /api/settings/social`: Update social profile URLs.
+- `GET /api/settings/notification-preferences`: Retrieve push/email notification toggles.
+- `PATCH /api/settings/notification-preferences`: Update notification toggles.
+- `GET /api/settings/sessions`: Retrieve active web sessions and active Sanctum device tokens.
+- `POST /api/settings/sessions/{id}/revoke`: Revoke a specific web session by ID.
+- `POST /api/settings/tokens/{id}/revoke`: Revoke a specific Sanctum API device token by ID.
+- `POST /api/settings/device-token`: Register FCM device token for mobile push notifications.
+- `GET /api/settings/badges`: Retrieve user earned badges and progress.
+- `GET /api/settings/history`: Retrieve account activity and login history.
+- `GET /api/settings/blocks`: Retrieve list of blocked users.
 
-### Profile & Follow (Phase 2)
-- `GET /api/profile/{identifier}`: Retrieve user profile details and stats.
-  - **Note:** `{identifier}` can be `'me'` to fetch the currently authenticated user, or a `username`, or a public user ID.
-  - **Response Fields:** Returns `UserProfileResource` which includes:
-    - `id`, `username`, `name`, `bio`, `online` (boolean), `verified` (boolean), `pts` (private, hidden or zeroed for privacy if viewed by others), `created_at` (formatted date).
-    - `cover`: Resolved cover image URL.
-    - `followers_count`, `following_count`, `posts_count`.
-    - `is_following`: Whether the current viewer is following this user (boolean).
-    - `subscription_badge`: Premium level badge containing `label` and `color` (or `null` if none).
-    - `social_links`: Key-value map of configured social media platform URLs.
-    - `badges`: List of unlocked badges, each containing `name` and `icon` URL.
-    - `profile_badge_color`: Color hex string representing user level/tier styling.
-- `GET /api/profile/{identifier}/statuses`: Retrieve user's feed statuses. Response includes the same enriched `StatusResource` fields (`media`, `gallery`, `attachments`) as the community feed, with full `related_content` hydration.
-- `POST /api/profile/{identifier}/follow`: Toggle follow status for a user.
-- `POST /api/profile/{identifier}/block`: Block a user. Payload: `{"block_type": "messages_only|full_platform", "duration": 30}` (duration is optional).
-- `DELETE /api/profile/{identifier}/unblock`: Unblock a user.
-- `GET /api/settings/blocks`: Retrieve the authenticated user's list of blocked users.
+### B. Community Feed & Multimedia Posts
+- `GET /api/portal/feed`: Retrieve the community feed (paginated).
+  - *Attributes:* `user` (with `profile_badge_color`), `display_content`, `display_title`, `video_title`, `video_thumbnail`, `media`, `gallery`, `attachments`, `repost_record`, `grouped_reactions`, `has_liked`, `user_reaction`, `is_promoted_ad`, `s_type`.
+- `GET /api/video/feed`: Retrieve Video Hub content strictly scoped to video items (`whereIn('s_type', [10, 2, 4, 100])` for main videos and `14` for clips). Supports `filter` (`all`, `videos`, `clips`, `trending`, `latest`), search `q`, and pagination.
+- `GET /api/statuses/{id}`: Retrieve detailed post payload. For video posts, includes `suggested_videos` collection, `is_following`, and `is_saved`.
+- `GET /api/composer/options`: Retrieve post composer options (`groups`, `directory_categories`, `supported_kinds`).
+- `POST /api/statuses/link-preview`: Generate live metadata preview for a target URL (`{"link_url": "..."}`).
+- `POST /api/statuses`: Publish a new post (Multipart Form-Data supporting `text`, `post_kind`, `video_title`, `video_thumbnail`, `images[]`, `videos[]`, `audios[]`, `files[]`, `link_url`, `group_id`).
+- `POST /api/statuses/{id}/update`: Update an existing status (requires post ownership).
+- `DELETE /api/statuses/{id}`: Delete a status (requires post ownership or admin permissions).
 
+### C. Comments & Reactions
+- `GET /api/statuses/{id}/comments`: Retrieve paginated comments for a status.
+- `POST /api/statuses/{id}/comments`: Post a new comment (`{"text": "..."}`).
+- `POST /api/reactions/toggle`: Toggle reaction on any supported entity.
+  - *Payload:* `{"subject_id": 123, "type": 2, "reaction_name": "love"}`  
+  - *Allowed Reactions:* `like`, `love`, `funny`, `wow`, `sad`, `angry`, `care`.
 
-### Private Messages (Phase 2)
-- `GET /api/messages`: Retrieve the list of active conversations (latest message per partner).
-  - **Response Fields:** Each conversation contains:
-    - `user`: Partner details (`id`, `username`, `name`, `img`, `online`, `verified`).
-    - `last_message`: Object with `text` (string) and `time` (unix timestamp).
-    - `unread_count`: Integer count of unread messages from this partner.
-    - `route_key`: Encrypted conversation identifier for navigating to the chat (preferred over username).
-  - **Response also includes:** `unread_count` (total across all conversations), `has_more` (pagination flag).
-- `GET /api/messages/updates`: Poll for new messages and unread count updates.
-  - *Query:* `?conversation={route_key_or_username}&after_id={last_message_id}`
-  - *Response:* `unread_count`, `latest_id`, `active_messages` (new messages since `after_id`).
-- `GET /api/messages/{identifier}`: Retrieve message history with a specific user.
-  - **Note:** `{identifier}` can be an encrypted `route_key` (preferred) or a `username` (fallback).
-- `POST /api/messages/{identifier}`: Send a private message to a user.
-  *Payload:* `{"text": "Hello!"}`
-- `POST /api/messages/{identifier}/read`: Mark all unread messages from a user as read.
+### D. Profiles & Social Relationships
+- `GET /api/profile/{identifier}`: Fetch member profile details (`identifier` can be `'me'`, username, or `public_uid`).
+- `GET /api/profile/{identifier}/statuses`: Fetch user's published statuses.
+- `POST /api/profile/{identifier}/follow`: Toggle follow status.
+- `POST /api/profile/{identifier}/block`: Block user (`{"block_type": "full_platform|messages_only", "duration": 30}`).
+- `DELETE /api/profile/{identifier}/unblock`: Unblock user.
 
+### E. Private Messaging
+- `GET /api/messages`: List active direct message conversations with latest preview and unread counters.
+- `GET /api/messages/updates`: Poll message updates (`?conversation={route_key}&after_id={id}`).
+- `GET /api/messages/{identifier}`: Fetch message history with a specific conversation partner.
+- `POST /api/messages/{identifier}`: Send a direct message (`{"text": "..."}`).
+- `POST /api/messages/{identifier}/read`: Mark unread messages in conversation as read.
 
-### Notifications & Wallet (Phase 3)
+### F. Notifications & Gamification
 - `GET /api/notifications`: Retrieve user notifications (paginated).
-- `GET /api/notifications/unread-count`: Get the number of unread notifications.
-- `POST /api/notifications/{id}/read`: Mark a specific notification as read.
+- `GET /api/notifications/unread-count`: Get integer count of unread notifications.
+- `POST /api/notifications/{id}/read`: Mark specific notification as read.
 - `POST /api/notifications/read-all`: Mark all notifications as read.
-- `GET /api/wallet/balance`: Retrieve the user's current points (PTS) and ad credits balance.
+- `GET /api/wallet/balance`: Get current Points (PTS) balance and credit balances.
+- `GET /api/quests`: Retrieve active gamification quests.
+- `POST /api/quests/{id}/claim`: Claim quest completion points.
+- `POST /api/pts/transfer`: Transfer PTS to another member.
+- `POST /api/pts/vouchers/create`: Create a PTS voucher code.
+- `POST /api/pts/vouchers/claim`: Redeem a PTS voucher code.
 
-### Forums & Store (Phase 4)
-- `GET /api/forums/categories`: Retrieve forum categories.
-- `GET /api/forums/categories/{categoryId}/topics`: Retrieve topics in a specific category.
-- `GET /api/forums/topics/{topicId}`: Retrieve a specific topic and its replies.
-- `GET /api/store/products`: Retrieve store products (paginated).
-- `GET /api/store/products/{id}`: Retrieve a specific product's details.
+### G. Forum & Marketplace Store
+- `GET /api/forums/categories`: Get forum categories with topic counts.
+- `GET /api/forums/categories/{id}/topics`: Get topics within a category.
+- `POST /api/forums/categories/{id}/topics`: Create a new forum topic.
+- `GET /api/forums/topics/{id}`: Get topic details and replies.
+- `POST /api/forums/topics/{id}/replies`: Post a reply to a forum topic.
+- `GET /api/store/products`: Browse marketplace products ordered chronologically by status promotion date, modification date, and ID.
+- `GET /api/store/products/{id}`: Get product details with original/sale pricing.
+- `GET /api/store/products/{id}/knowledgebase`: Get product knowledgebase articles.
+- `GET /api/orders`: Browse service requests.
+- `POST /api/orders/{id}/offers`: Submit an offer on a service request.
 
-### Clips
-- `GET /api/clips/saved`: Retrieve a list of saved clips for the authenticated user.
-- `POST /api/clips/save`: Toggle the saved state of a specific reel. Payload: `{"status_id": 123}`
+### H. Clips System
+- `GET /api/clips`: Retrieve vertical short video clips feed.
+- `GET /api/clips/saved`: Retrieve user's saved clips list.
+- `POST /api/clips/{id}/save`: Save a clip.
+- `DELETE /api/clips/{id}/save`: Unsave a clip.
+
+### I. Unified Comments & Media Attachment API
+Unified AJAX/REST endpoints managing contextual discussions across all platform entities (Forum Topics, Directory Listings, Store Products, Knowledgebase Articles, and Service Orders):
+
+- `POST /comment/store`: Post a comment with optional inline image attachment.
+  - **Headers:** `X-CSRF-TOKEN: {token}` (Web) or `Authorization: Bearer {token}` (Mobile), `Accept: application/json`
+  - **Request Type:** `multipart/form-data`
+  - **Payload Parameters:**
+    | Parameter | Type | Required | Description |
+    |---|---|---|---|
+    | `id` | integer | **Yes** | Target entity ID (e.g. topic ID, product ID, order ID). |
+    | `type` | string | **Yes** | Entity domain (`forum`, `directory`, `store`, `knowledgebase`, `order`). |
+    | `comment` | string | Conditional | Comment text. Optional if an `attachment` is provided. |
+    | `attachment` | file | Optional | Image attachment (`.jpg`, `.jpeg`, `.png`, `.gif`, `.webp`, `.bmp`). Max size: **5 MB**. |
+  - **Security & Media Pipeline:**
+    - Real binary signature (Magic Bytes) inspection via `FileUploadSecurityService`.
+    - Auto-conversion to compressed `WebP` (85% quality, alpha channel preserved).
+    - Auto-embedding as Markdown image `![image](upload/comments/comment-...)` directly into the comment text for universal backward compatibility.
+  - **Response (HTTP 200):**
+    ```json
+    {
+        "status": "success",
+        "html": "<div class=\"... comment...\">...</div>",
+        "comment_id": 142,
+        "media_url": "https://domain.com/upload/comments/comment-142.webp"
+    }
+    ```
+  - **Validation Error (HTTP 422 / 400):**
+    ```json
+    {
+        "error": "The uploaded file exceeds the maximum allowed size (5 MB)."
+    }
+    ```
+
+- `POST /comment/delete`: Remove an existing comment.
+  - **Headers:** `X-CSRF-TOKEN: {token}`, `Content-Type: application/json`
+  - **Payload:** `{"trashid": 142, "type": "forum"}`
+  - **Permissions:** Comment author, Forum Moderator (`delete_comments` permission), or System Administrator.
+
+- `POST /reaction/toggle`: Toggle an emoji reaction on a post or comment.
+  - **Headers:** `X-CSRF-TOKEN: {token}`, `Content-Type: application/json`
+  - **Payload:** `{"id": 142, "type": "forum_comment", "reaction": "like"}`
+
+### J. Smart Partitioned XML Sitemaps
+MYADS v4.6.0 provides scalable, partitioned XML Sitemaps compliant with Google Sitemaps Protocol 0.9 and Schema.org standards:
+
+| Endpoint | Content | Cache Strategy |
+|---|---|---|
+| `GET /sitemap.xml` | Master Sitemap Index referencing all partition endpoints | Dynamic Cache (1 hr) + ETag |
+| `GET /sitemap/pages.xml` | Core static & CMS landing pages | Dynamic Cache (24 hrs) + ETag |
+| `GET /sitemap/topics.xml` | Public forum discussion topics | Dynamic Cache (1 hr) + ETag |
+| `GET /sitemap/products.xml` | Marketplace store listings & products | Dynamic Cache (2 hrs) + ETag |
+| `GET /sitemap/directory.xml` | Web directory links and categories | Dynamic Cache (6 hrs) + ETag |
+| `GET /sitemap/knowledgebase.xml` | Help center and documentation articles | Dynamic Cache (12 hrs) + ETag |
+
+- **HTTP 304 Conditional Support:** Endpoints calculate an `ETag` and check incoming `If-None-Match` request headers. If content has not changed, the server returns an immediate `HTTP 304 Not Modified` without transferring payload bytes.
+- **Content-Type:** `application/xml; charset=utf-8` with XML declaration and standard `<urlset>` / `<sitemapindex>` roots.
 
 ---
 
-## 7. Response Format
+## 9. Standard Response Envelopes & Error Codes
 
-All API responses follow a consistent JSON structure:
-
-**Success:**
+### Success Response Envelope (HTTP 200 / 201)
 ```json
 {
     "success": true,
@@ -262,12 +594,27 @@ All API responses follow a consistent JSON structure:
 }
 ```
 
-**Error:**
+### Error Response Envelope (HTTP 4xx / 5xx)
 ```json
 {
     "success": false,
-    "message": "Error description.",
-    "data": null
+    "message": "Validation failed / Unauthorized access.",
+    "errors": {
+        "field_name": [
+            "Detailed error description."
+        ]
+    }
 }
 ```
 
+### Common HTTP Status Codes
+| Code | Meaning | Typical Scenario |
+|:---:|---|---|
+| `200` | OK | Request succeeded |
+| `201` | Created | Resource successfully created |
+| `401` | Unauthorized | Missing or invalid API key / Bearer token |
+| `403` | Forbidden | Insufficient OAuth scope or access permissions |
+| `404` | Not Found | Target resource, post, or member does not exist |
+| `422` | Unprocessable Entity | Form validation error (payload details in `errors`) |
+| `429` | Too Many Requests | Rate limit threshold exceeded |
+| `500` | Server Error | Internal error (masked for security) |
