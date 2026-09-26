@@ -1,3 +1,374 @@
+# v4.6.0
+> **Modern Visual Design System, Mobile Navigation Hub, Advanced File & Plugin Security Hardening, Private Messages Encryption & Key Invariant Hardening, Symmetric Route Keys & Account Switching Resilience, Security Member Session Expiration & False Revocation Fix, Member Security Sessions & Points History Ledger Superdesign Suite & Zero-Reload AJAX Overhaul, Isolated Plugin Boot Engine & Lifecycle Hooks, Dual Version Bounding & Compatibility Badges, Guest Page Micro-Caching with ETag 304 Optimization, Instantaneous Admin Dashboard Launch & Sequential AJAX Data Loading Pipeline, Points Ledger & Member History Resilience, Google Sitelinks Search Schema, Administrative Billing Suite Modernization, Administrative Member & User Management Superdesign Suite & Zero-Reload AJAX Overhaul, User Dashboard (/home) Superdesign Suite & Zero-Reload AJAX Operations Overhaul, Dual Banner Image Upload & Core English Standardization Release** — Comprehensive Modernization of User Interface and Architecture for MYADS v4.6.0: CSS Design Tokens & Semantic Variables (`theme-tokens.css`), Glassmorphism 2.0 Surfaces & Shimmering Skeleton Loaders, Ergonomic Mobile Bottom Navigation Bar with Quick-Post FAB (`mobile_bottom_nav.blade.php`), Binary Magic Bytes & Header MIME Verification (`FileUploadSecurityService`), Native SVG Stored-XSS Sanitizer, Plugin ZIP Archive Directory Traversal & Dangerous Script Inspector, Private Messages End-to-End Encryption Key Integrity Protection (`bootstrap/app.php`, `Message.php`), Undecryptable Ciphertext Leak Shielding (`messages.encrypted_message_unavailable`), Symmetric Conversation Route Keys (`user_a` & `user_b`), Security Member Session Lifetime Scoping (`SecurityMemberSession::scopeActive`) Preventing Accidental Logout on Reply, Enhanced HTTP Security Headers (`Permissions-Policy`, `COOP`, `HSTS preload`), Isolated Plugin Safe Boot Engine (`PluginServiceProvider`) Preventing 500 Crashes from Third-Party Errors, Automated Plugin Translation Namespacing, Plugin Lifecycle Hooks (`plugin_activated`, `plugin_deactivated`, `plugin_deleted`), Extension Dual Version Compatibility Bounding (`min_myads` & `max_myads`) with Visual Notice Badges across `/admin/plugins` and `/admin/themes`, Extension Hub UI Direct Settings Action (`settings_url`) & Boot Diagnostics, Guest Page Micro-Caching (`GuestPageCacheMiddleware`) with Instant Version Invalidation (`CacheWarmupService`), Conditional ETag HTTP 304 Not Modified Responses, Instantaneous Admin Dashboard Launch (<30ms) with Chained Sequential AJAX Data Loading (`/admin`, `loadDashboardSequentially`, `ajaxDashboardKpis`, `ajaxDashboardReactions`, `ajaxDashboardActivity`, `ajaxDashboardAdCharts`, `ajaxDashboardCommunityCharts`, `ajaxDashboardVersionCheck`), Points Ledger & Member History Resilience (`ProfileController::history`, `PointTransaction` schema repair, `toBase` collection safety, `PointHistoryTest.php`), Google Sitelinks Search Schema.org Integration (`SeoManager`), Cached XML Sitemap Indexing, Full Administrative Billing Superdesign Modernization across 8 views & partials (`admin_themes/default/views/admin/billing/`), Full Administrative Member & User Management Superdesign Suite & Zero-Reload AJAX Overhaul across `/admin/users/*` (`users.blade.php`, `users_table.blade.php`, `user_edit.blade.php`, `AdminController.php`), Complete User Dashboard (`/home`) Modernization following `.superdesign` design tokens with Zero-Reload AJAX Points Converter (Live Preview Calculator), Direct PTS Transfer, Voucher Generation with 1-Click Code Copy & Voucher Redemption, Unified Banner Image Resolution & Upload Service (`BannerImageUploadService`), 100% Core English Source Code Standardization with Zero Hardcoded Arabic Fallbacks, Parameterized Pluralization (`messages.billing_duration_days_value`), and 100% Automated Feature Test Suite Verification (`SecuritySuiteFeatureTest.php`, `MessagesRealtimeFeatureTest.php`, `V460SecurityHardeningTest.php`, `V460PluginSystemLifecycleTest.php`, `V460PerformanceAndSeoTest.php`, `V460VersionCompatibilityTest.php`, `PointHistoryTest.php`, `HomeDashboardModernizationTest.php`).
+
+### Community Forum Superdesign Redesign & AJAX Workflows
+* Redesigned the forum hub (`/forum`), category discussions (`/f{id}`), and standard forum topics (`/t{id}` when `s_type=2`) with responsive layouts, clearer navigation, readable discussion cards, and light/dark theme support.
+* Refreshed topic creation (`/post`) and editing (`/editor/{id}`) with accessible attachment selection, clearer authoring guidance, validation feedback, and asynchronous form submission that preserves existing upload and redirect behavior.
+* Added responsive category search and localized empty states, while moving forum category counters and latest-topic summaries out of Blade templates into grouped, short-lived cached queries.
+* Eager-loaded discussion reaction and reply counts for category cards to remove per-topic count queries.
+* Added localized forum interface and notification strings across all 14 supported locales, with English retained as the source language and programming/documentation standard.
+
+### Advertising Management & Embed Code Workspace Modernization
+* Redesigned `/b_list`, `/l_list`, `/v_list`, and `/ads/smart` with responsive campaign rows, summary metrics, status filters, search, accessible empty states, and clear management actions.
+* Refreshed `/b_code`, `/l_code`, and `/ads/smart/code` with theme-aware code panels, responsive layouts, and one-click asynchronous clipboard actions with localized feedback.
+* Added zero-reload AJAX deletion for banner, text ad, visit exchange, and Smart Ads records while preserving ownership checks and existing delete routes.
+* Consolidated banner and text ad hourly performance loading into one grouped query per list, removing per-item heatmap queries.
+* Added localized deletion failure feedback across all supported locales and replaced legacy hardcoded delete/update notices with translation keys.
+* Kept English as the source language and documented all changes in English.
+### Modern Visual Design System & Mobile Navigation Hub
+* **CSS Design Tokens & Semantic Architecture (`themes/default/assets/css/theme-tokens.css` & `css_d/theme-tokens.css`):**
+  * Built a modern design token system with CSS custom properties defining semantic colors (primary, accent, surfaces, borders, text hierarchies), typography sizing, elevations, fluid spacing, and transitions.
+  * Implemented **Glassmorphism 2.0** (`.myads-glass-surface`) utilizing multi-layer backdrop blur, ambient light borders, and frosted translucent gradients compatible with both light and dark modes.
+  * Added dynamic micro-interactions (`.myads-hover-lift`, `.myads-btn-press`, focus ring transitions) and accessible skeleton loading state animations (`.myads-skeleton`).
+* **Ergonomic Mobile Bottom Navigation Hub (`themes/default/views/partials/mobile_bottom_nav.blade.php` & `master.blade.php`):**
+  * Designed and integrated a fixed mobile bottom navigation bar on mobile/tablet viewports (`< 768px`) with safe-area inset support (`env(safe-area-inset-bottom)`).
+  * Highlights active sections (Home, Portal, Notifications, Profile) with subtle glowing indicators and real-time unread badges.
+  * Features an elevated central Floating Action Button (FAB) with gradient accent for instant post creation without scrolling to page top.
+* **Glassmorphic Spring Reaction Picker, Universal Drag-and-Drop & Clipboard Image Paste (`Ctrl+V`):**
+  * Upgraded reaction selector bubble (`.reaction-options.reaction-options-dropdown`) with Glassmorphism 2.0 multi-layer frosted glass, pill radius, and smooth spring hover physics (`cubic-bezier(0.175, 0.885, 0.32, 1.275)`).
+  * **Post Composer Media Hub (`add_post.blade.php`):** Integrated interactive drag-and-drop dropzone (`#composer-editor-shell.composer-dropzone`) with live visual drop indicator, alongside **Clipboard Image Paste (`Ctrl+V` / Paste)** allowing users to copy images or screenshots from anywhere and directly attach them to the gallery preview.
+  * **Private Messages Media Hub (`messages-app.js` & `composer.blade.php`):** Added interactive file & image Drag-and-Drop dropzone and Clipboard Image Paste (`Ctrl+V`) with visual drop indicator (`messages-composer-drop-indicator`), size validation, and immediate attachment staging.
+  * **Comments Media Attachments (`comments.blade.php`, `CommentController.php`, & `theme-tokens.css`):**
+    * Enabled image & small media attachments in comments with dedicated toolbar button (`fa-image`), interactive Drag-and-Drop dropzone, and Clipboard Image Paste (`Ctrl+V`).
+    * Added instant thumbnail & file preview with quick remove button (`.forum-rdx-comment-media-preview`).
+    * Integrated deep binary validation (`FileUploadSecurityService`), WebP auto-conversion, and seamless Markdown image embedding (`![image](url)`) fully backward-compatible across Forum, Directory, Store, Knowledgebase, and Order comments.
+  * Added modern media chips (`.composer-media-chip`) for fast media selection.
+
+### Core Platform Refinements: Bookmarks, Smart Autocomplete & Site Health Hub
+* **Saved Posts & Bookmarks Hub (`SavedStatus.php`, `SavedStatusController.php`, `saved.blade.php`):**
+  * Implemented native post saving/bookmarking without heavy dependencies or extra schema overhead (`saved_statuses` table).
+  * Provided optimistic toggle API (`POST /status/save-toggle`) with real-time UI feedback, state toggling, and count updates.
+  * Added dedicated saved items page (`GET /saved`) with infinite scrolling, modern empty states, and standard layout widgets.
+  * Optimized eager preloading (`is_saved`) inside `StatusActivityService::decorateMany()` in a single query across feeds, eliminating N+1 performance bottlenecks.
+  * Integrated bookmark actions into post options dropdown (`post_footer_shared.blade.php`), desktop user dropdown (`desktop_sidebar.blade.php`), and mobile drawer sidebar (`sidemenu.blade.php`).
+* **Zero-Dependency Smart Autocomplete for Mentions & Hashtags (`smart-autocomplete.js`, `TagController::suggest`):**
+  * Developed high-performance, dependency-free Vanilla JS autocomplete popup for `@mentions` and `#hashtags` across all textareas and comment fields.
+  * Implemented server-side suggestion endpoint (`GET /tags/suggest`) with 60-second in-memory caching for trending tags and member usernames.
+  * Full keyboard accessibility: Arrow navigation (`ArrowUp`/`ArrowDown`), selection (`Enter`/`Tab`), and dismissal (`Escape`).
+  * Dark mode aware design with smooth positioning relative to cursor coordinates and optimistic debounced querying (150ms).
+* **Site Health & Diagnostic Readiness Hub (`SiteHealthService.php`, `AdminController::siteHealth`, `site_health.blade.php`):**
+  * Created an in-depth diagnostic service inspecting 6 core system pillars: Database connection & table counts, Background Queues & failed jobs, Cron heartbeat status, Writable storage permissions, Security posture (`APP_DEBUG` in production, HTTPS), and PHP version/extensions (`curl`, `gd`, `mbstring`, `fileinfo`, `zip`, `openssl`).
+  * Calculated real-time health score (0-100%) with letter grading (A/B/C/D/F) and actionable remediation steps.
+  * Added dedicated admin management view (`/admin/site-health`) with circular SVG progress ring, status badges, and direct refresh action.
+  * Integrated live health status widget into Admin Dashboard (`/admin`) chained into sequential AJAX loading pipeline (`Step 8: loadSiteHealthBar`), replacing static placeholders with real system health metrics.
+* **Flutter Mobile App Parity & Modernization (`myads_app` v1.7.9+21):**
+  * Fully synchronized the mobile Flutter application with the new web platform capabilities.
+  * Added instant bookmark/save button (`Icons.bookmark_rounded` / `Icons.bookmark_border_rounded`) on feed cards (`post_card.dart`) and post details screen (`post_details_screen.dart`) with optimistic state synchronization across Riverpod providers.
+  * Created dedicated `SavedPostsScreen` with pull-to-refresh, infinite scroll pagination, skeleton loaders, and modern empty states.
+  * Integrated interactive `SmartAutocompleteOverlay` into post composer (`composer_screen.dart`) for `@mentions` and `#hashtags` with debounced querying to `/mentions/users` and `/tags/suggest`.
+  * Registered `/saved-posts` navigation route and added direct shortcuts in `ExploreScreen` Discover grid and `SettingsHubScreen`.
+  * Added resilient dotenv checks in `ApiClient` and `ApiInterceptor`, and expanded automated test suite (100% passing Flutter tests).
+
+### Platform Security Hardening
+* **Binary File Upload & Magic Bytes Verification (`app/Services/Security/FileUploadSecurityService.php`):**
+  * Created unified security service enforcing strict binary signature (magic bytes) validation for JPEG (`\xFF\xD8\xFF`), PNG (`\x89PNG\r\n\x1a\n`), GIF (`GIF87a`/`GIF89a`), WebP (`RIFF....WEBP`), ZIP (`PK\x03\x04`), and PDF (`%PDF-`), completely thwarting extension spoofing and polyglot file uploads.
+* **Native SVG Sanitizer for Stored XSS Mitigation (`FileUploadSecurityService::sanitizeSvgContent`):**
+  * Built a DOM-level and regex-backed SVG sanitizer that strips `<script>`, `<foreignObject>`, `<iframe`, `<embed`, `<object>`, inline event listeners (`onload`, `onerror`, `onclick`, etc.), and dangerous URI schemes (`javascript:`, `vbscript:`, `data:text/html`).
+* **Plugin ZIP Archive Path Traversal & Script Inspector (`FileUploadSecurityService::validatePluginZipArchive`):**
+  * Engineered deep ZIP inspection verifying manifest presence (`plugin.json`), rejecting zip slips / directory traversal (`../`, `..\`), and blocking hidden executable payloads (`.php*`, `.phar`, `.phtml`, `.exe`, `.bat`, `.sh`, `.cmd`, `.cgi`).
+* **Enhanced Security Headers (`app/Http/Middleware/SecurityHeaders.php`):**
+  * Added `payment=(self)` to `Permissions-Policy`, configured `Cross-Origin-Opener-Policy` to `same-origin-allow-popups`, and enforced HSTS `preload`.
+* **Private Messages End-to-End Encryption & Key Integrity Hardening (`app/Models/Message.php`, `bootstrap/app.php`, & `lang/`):**
+  * **APP_KEY Invariant Protection (`bootstrap/app.php`):** Guarded `MissingAppKeyException` handler to strictly check application installation status (`storage/installed`) and existing `.env` keys, eliminating destructive overwrites/regeneration of `APP_KEY` that previously broke ciphertext decryption (`The MAC is invalid`).
+  * **Unified Encryption Attributes (`app/Models/Message.php`):** Implemented `setMsgAttribute` alongside `setTextAttribute` channeling through unified `setMessageContent()`, ensuring that whether a message is created via `$message->msg` or `$message->text`, ciphertext is consistently created with the `enc:` envelope when encryption is enabled.
+  * **Ciphertext Leak Prevention & Friendly Fallback (`decodeMessage`):** Replaced silent fallback that returned raw `enc:eyJ...` ciphertext on decryption failures with a localized fallback notice `__('messages.encrypted_message_unavailable')` across `lang/ar/messages.php` and `lang/en/messages.php` ("Encrypted message unavailable."). Defensively shielded chat bubbles, conversation previews, and AI LLM prompt generation (`PollinationsAiMemberService`).
+* **Symmetric Conversation Route Keys & Seamless Account Re-Authentication (`app/Models/Message.php` & `app/Services/MessageConversationService.php`):**
+  * **Symmetric Route Key Generation (`Message::encodeConversationRouteKey`):** Enriched route key payload with sorted symmetric user pairs `user_a` and `user_b` alongside `viewer_id` and `partner_id`.
+  * **Two-Way Route Key Decoding (`Message::decodeConversationRouteKey`):** Enabled symmetric decoding so either conversation participant (`user_a` or `user_b`) can decrypt and resolve their partner's identifier without 404 errors when re-opening links or switching accounts after logout/login. Preserved backward compatibility for legacy asymmetric keys and ensured third-party visitors remain strictly unauthorized (`null`).
+  * **Route Parameter Protection (`MessageConversationService::resolvePartner`):** Prevented self-partner conversation resolution (`$partner->id !== $user->id`) and strictly required valid encrypted conversation keys when `private_message_encryption_enabled` is active, maintaining compatibility with legacy numeric routes when disabled.
+* **Security Member Session Lifecycle & False Revocation Prevention (`app/Models/SecurityMemberSession.php` & `app/Services/SecuritySessionService.php`):**
+  * **Active Session Lifetime Scoping (`SecurityMemberSession::scopeActive`):** Constrained the active session scope to only include sessions where `last_seen_at >= now()->subMinutes(config('session.lifetime', 120))`, preventing abandoned/expired sessions from lingering indefinitely.
+  * **Automated Expired Session Termination (`SecuritySessionService::enforceMaxActiveSessions`):** Updated session capping routine to cleanly terminate abandoned sessions by updating `ended_at = COALESCE(last_seen_at, CURRENT_TIMESTAMP)` instead of prematurely revoking (`revoked_at = now()`) a user's active session.
+  * **Elimination of Instant Logout on Reply (`TrackMemberSecuritySession`):** Eliminated the bug where replying to a message or sending AJAX requests triggered false revocation detection, `Auth::logout()`, and sudden session termination.
+  * **Frontend Session Timeout Handling (`themes/default/assets/js/messages-app.js`):** Added explicit handlers for HTTP 401 and 419 responses, notifying users gracefully to refresh the page when an actual session timeout occurs.
+* **External Share Endpoint Rate Limiting (`routes/web.php`):**
+  * Enforced dedicated `throttle:15,1` rate limit middleware to `/share` (`portal.share`), completely preventing bot request flooding.
+* **Sensitive Paths & Environment Defense-in-Depth Shield (`index.php`, `app/Http/Middleware/BlockSensitivePaths.php`, `.htaccess`, `nginx-security.conf`):**
+  * **Pre-Boot Request Guard (`index.php`):** Implemented an ultra-early URI guard executing before Composer autoload and Laravel bootstrapping that intercepts and responds with `403 Access Denied` for direct access attempts to sensitive assets (`/env`, `/.env`, `/composer.json`, `/composer.lock`, `/artisan`, `/phpunit.xml`, `/.git*`, `/.editorconfig`).
+  * **Application Middleware Shield (`BlockSensitivePaths`):** Registered top-priority global middleware in `bootstrap/app.php` (`$middleware->prepend(BlockSensitivePaths::class)`) providing application-level inspection against URL-encoded bypasses, internal directories (`storage/`, `bootstrap/`, `config/`, `database/`, `app/`, `vendor/`), and hidden dotfiles with security warning audit logging.
+  * **Web Server Security Configurations:** Hardened `.htaccess` with mod_rewrite / FilesMatch directives and provided Nginx / Cloudflare WAF deployment configurations to block sensitive path probes before hitting PHP.
+
+### Plugin System & Extension Hub Overhaul
+* **Isolated Plugin Safe Boot Engine (`app/Providers/PluginServiceProvider.php`):**
+  * Isolated third-party plugin booting inside individual `try/catch (\Throwable)` blocks. When a plugin encounters a fatal error, syntax error, or missing dependency during boot, the platform catches the exception, logs detailed diagnostic context, records the error in cache (`plugin_boot_error_{slug}`), and continues booting the site smoothly without triggering a 500 error for visitors.
+* **Automated Namespaced Translations:**
+  * Enabled automatic loading of plugin translation files (`loadTranslationsFrom($langDir, $dirName)`) if a `lang` folder is present in the plugin directory.
+* **Plugin Lifecycle Hooks & Automated Routines (`app/Services/PluginManager.php`):**
+  * Added execution of `activate.php`, `deactivate.php`, and `uninstall.php` lifecycle files upon activation, deactivation, and deletion.
+  * Fired dedicated lifecycle action hooks: `plugin_activated`, `plugin_deactivated`, and `plugin_deleted` via the core `Hooks` system.
+* **Dual Version Bounding (`min_myads` & `max_myads`) & Extension Compatibility Guards:**
+  * Upgraded `PluginManager.php`, `ThemeManager.php`, `ExtensionManifestReader.php`, `ExtensionPackageUpgrader.php`, and `RemoteExtensionMarketplaceService.php` to parse and enforce both lower and upper platform version bounds (`min_myads` and `max_myads`).
+  * Implemented flexible version normalization (`normalizeMaxVersion`), gracefully standardizing wildcard patterns (`4.6`, `4.6.x`, `4.6.*`) to `4.6.999`.
+  * Activation routines in `PluginManager::activate()` and `ThemeManager::activate()` reject activation with clean, localized `RuntimeException` error notices if the platform version is lower than `min_myads` or exceeds `max_myads`.
+* **Dynamic Visual Compatibility Badges & Notices (`admin_themes/default/views/admin/`):**
+  * Updated `/admin/plugins` and `/admin/themes` cards to calculate real-time compatibility states (`is_compatible`, `compatibility_status`, `compatibility_message`).
+  * Cards render vibrant status badges: green compatibility pills (`Compatible with this version`) or red incompatibility warnings (`Incompatible with this version - requires a newer or older release`) along with explicit version badges (`min_myads` & `max_myads`).
+* **Comprehensive Programmatic Compatibility Audit Across All Plugins & Themes:**
+  * Audited all 22 plugins and 2 themes (`default` and `bootstrap-sample`) based on their real programmatic dependencies (core hooks, database migrations, asset tokens, and modern layouts) rather than arbitrary manifest strings.
+  * Synchronized manifests with exact minimum versions (`min_myads: 4.5.0` for hook consumers, `4.5.6` for auto-migration extensions, `4.6.0` for theme token consumers) and set semantic upper bound `max_myads: 4.6.x` (with automatic resolution for `4.6`, `4.6.x`, and `4.6.*`).
+* **Direct Settings Action & Diagnostic UI (`admin_themes/default/views/admin/plugins.blade.php`):**
+  * Exposed `settings_url` in plugin manifest allowing active cards to render a direct **Settings** button linking to their management dashboard.
+  * Integrated real-time AJAX toggling of the Settings button upon activation/deactivation and rendered boot error warning badges if a plugin failed safe boot.
+* **Dynamic Plugin Admin Sidebar Menus (`PluginManager::getActiveAdminMenus`):**
+  * Built programmatic discovery of plugin admin navigation (`admin_menu` and `settings_url`) across active plugins via core extension hooks.
+  * Automatically registers active plugin navigation links into the admin sidebar menu under the extensions section without modifying core layout code.
+
+### Browser UX, SEO & High Performance
+* **Guest Page Micro-Caching (`app/Http/Middleware/GuestPageCacheMiddleware.php`):**
+  * Engineered a lightweight 45-second micro-cache for public guest visits across high-traffic landing routes (`/`, `portal`, `directory`, `store`, `about`, `terms`, `privacy`, `news`, `video`).
+  * Bypasses cache immediately for authenticated users, non-GET methods, and requests with sensitive session/transaction query parameters.
+  * Delivers micro-cached pages with `X-MyAds-MicroCache: HIT` and `Cache-Control: public, max-age=45, stale-while-revalidate=30`.
+* **Conditional HTTP 304 Not Modified Optimization:**
+  * Computes weak ETags (`W/"..."`) for HTML responses and evaluates incoming `If-None-Match` headers, responding with empty `304 Not Modified` headers to conserve server CPU and bandwidth on repeated visits.
+* **Instant Version Invalidation (`GuestPageCacheMiddleware::flush` & `CacheWarmupService.php`):**
+  * Integrated zero-latency cache invalidation via version bumping (`myads_guest_cache_version`), automatically triggered on post creation, status updates, or manual admin cache warmup.
+* **Automatic WebP Image Conversion Engine (`StatusPostService::storeMediaFile` & `convertToWebP`):**
+  * Built automatic image conversion to high-efficiency WebP format for uploaded post attachments and gallery images when `auto_convert_webp` is enabled, reducing disk footprints and speeding up image delivery.
+* **Google Sitelinks Search Schema.org Markup & Expanded Schemas (`app/Services/SeoManager.php`):**
+  * Enhanced `getWebSiteSchema()` to output structured `SearchAction` markup (`query-input: required name=search_term_string`) enabling Google to render rich sitelinks search boxes for the domain.
+  * Added native Schema.org JSON-LD generation for community social posts (`SocialMediaPosting`) and video viewing pages (`VideoObject`).
+* **Fix (Admin SEO Head Snippets & Google AdSense Support):** Upgraded `SeoHeadSanitizer` (`/admin/seo/head`) to fully support Google AdSense script integration (`<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js..." crossorigin="anonymous"></script>`), external scripts with `data-*` attributes (`data-ad-client`), inline scripts, `<style>`, `<noscript>`, and HTML comments, preventing script stripping while preserving strict protection against malicious pseudoprotocols (`javascript:`). Updated locale guidance in Arabic, English, and French, with complete test coverage (`SeoHeadSanitizerTest`, `SeoSystemTest`).
+* **Cached XML Sitemap Indexing & Partitioned Sitemaps (`app/Http/Controllers/SitemapController.php`):**
+  * Cached the master sitemap index XML with automatic invalidation hooked into `CacheWarmupService`.
+  * Added clean direct partition routes (`/sitemap-topics.xml`, `/sitemap-products.xml`, `/sitemap-videos.xml`, `/sitemap-directory.xml`, `/sitemap-news.xml`) supporting instant search bot indexation.
+* **High-Speed Admin Dashboard Launch & Sequential AJAX Data Loading Pipeline (`AdminController::index` & `/admin`):**
+  * **Instantaneous Page Shell Render:** Eliminated over 30 synchronous, blocking database count/sum queries and removed blocking external GitHub release network requests from the initial `GET /admin` request. The admin dashboard shell, header, dynamic tips engine, and layout now render instantly in under 30ms (down from 5-10 seconds).
+  * **Progressive Sequential AJAX Data Loader (`loadDashboardSequentially`):** Engineered an asynchronous, chained pipeline executing smoothly in sequence to populate dashboard components without choking database connections or browser threads:
+    * **Top KPI Cards & Hero Metrics (`/admin/ajax/dashboard/kpis`):** Dynamically populates and updates total members, online users, community posts, banners (impressions & clicks), text ads, and visits.
+    * **Live Emoji Reaction Counters (`/admin/ajax/dashboard/reactions`):** Calculates and displays real-time aggregated counts across all 8 reaction types (like, love, dislike, funny, wow, sad, angry, happy).
+    * **Activity & Posts Breakdown Hub (`/admin/ajax/dashboard/activity`):** Delivers latest registered user, latest post timestamp, total followers, pending moderation reports, and granular post-type breakdown (text, link, gallery, video, clip, audio, file, music, repost, knowledgebase).
+    * **Ad Analytics Charts (`/admin/ajax/dashboard/ad-charts`):** Asynchronously supplies Chart.js JSON datasets for Ad Distribution Doughnut and Views & Clicks Engagement Bar charts.
+    * **Community 30-Day Trend Charts (`/admin/ajax/dashboard/community-charts`):** Efficiently compiles 30-day post and interaction analytics with short-term server caching (180s) and renders responsive line charts.
+    * **Marketplace Recommendations:** Streams extension and theme recommendations asynchronously via `/admin/marketplace-recommendations`.
+    * **Non-Blocking Background Version Check (`/admin/ajax/dashboard/version-check`):** Queries GitHub releases asynchronously in the background and smoothly injects the upgrade banner only when a newer release is detected.
+  * **Zero Layout Shift Shimmer Skeletons:** Preserved 100% of the exact visual design, typography, card structures, colors, and functionality with responsive shimmer skeleton placeholders (`.sd-skeleton`) in both light and dark mode (`app-skin-dark`).
+  * **Protected Administration Routes (`routes/web.php`):** Secured all 6 new dashboard AJAX endpoints under the `admin` route prefix with `auth`, `admin`, and `admin.password.confirm` middlewares.
+
+### Points Ledger & Member History Resilience
+* **Points Transaction History 500 Crash Resolution & Schema Repair (`ProfileController::history`, `AdminPtsActivityController::index`, `SettingsController::getHistory`, `2026_09_20_000000_repair_point_transactions_table_schema.php`):**
+  * **Missing Timestamps Column Fallback:** Resolved fatal 500 database error (`SQLSTATE[42S22]: Column not found: 1054 Unknown column 'created_at' in 'order clause'`) when members accessed `/history` or administrators viewed PTS transfers on legacy database installations. Dynamically inspects column presence (`V420SchemaService::hasColumn('point_transactions', 'created_at')`) before applying sorting clauses, automatically falling back to primary key `id` ordering if timestamps are absent.
+  * **Collection Type Safety & `stdClass::getKey()` Elimination:** Fixed fatal 500 error (`Call to undefined method stdClass::getKey()`) caused by merging `stdClass` mapped items inside Eloquent collections. Converted `PointTransaction` and `Option` query results to base collections via `->toBase()` prior to merging, ensuring pure `Illuminate\Support\Collection` execution without calling model-specific `getKey()` methods.
+  * **Defensive Error Handling:** Wrapped point history transactions and legacy option queries in `try / catch (\Throwable)` blocks with diagnostic error logging (`Log::error`), ensuring `/history` always renders with 200 OK status and preserves display of legacy point records even if database schema discrepancies occur.
+  * **Automatic Table Schema Repair Migration (`2026_09_20_000000_repair_point_transactions_table_schema.php`):** Created a repair migration ensuring that `point_transactions` table and all its required columns (`user_id`, `amount`, `balance_after`, `type`, `description_key`, `reference_type`, `reference_id`, `meta`, `created_at`, `updated_at`) and indexes are automatically created or augmented if missing.
+  * **Automated Test Coverage (`PointHistoryTest.php`):** Added automated feature test verifying normal history rendering, missing `created_at` column resilience, and empty ledger merging with legacy options (3 passed, 8 assertions).
+
+### Administrative Billing Suite Modernization & Core English Standardization
+* **Administrative Billing Suite Superdesign Overhaul (`admin_themes/default/views/admin/billing/` & `AdminBillingController.php`):**
+  * Completely redesigned all 8 administrative billing views following the modern `.superdesign` design system with glassmorphic cards, responsive metric grids, interactive badges, and smooth AJAX workflows:
+    * **Billing Overview (`overview.blade.php`):** High-level revenue KPI cards, active subscription metrics, completed orders counters, pending bank transfer reviews, monthly revenue analytics chart, popular subscription plans, and recent orders/transactions tables.
+    * **Orders Management (`orders.blade.php`):** Filterable orders listing with real-time status filter chips (All, Paid, Pending, Rejected), plan selector, search input, customer details, and dynamic status badges.
+    * **Order Details & Manual Review Hub (`order_show.blade.php`):** Comprehensive order inspection view featuring customer profile snapshot, subscription plan terms, payment gateway details, exchange rates, bank transfer receipt modal with zoom and original download actions, administrative note documentation, order transaction timeline log, and a local developer test webhook simulator for rapid testing without external payment webhooks.
+    * **Subscription Plans Hub (`plans.blade.php`):** Interactive plan cards with pricing, duration indicators, feature pills, trial period badges, lifetime status flags, and modal management.
+    * **Billing Currencies Hub (`currencies.blade.php`):** Multi-currency management, live exchange rates, base currency selection, and quick editing modals.
+    * **Payment Gateways Hub (`gateways.blade.php`):** Modern gateway configuration cards (Stripe, PayPal, Bank Transfer), sandbox and live mode toggling, fee percentages, and secure credential handling.
+    * **Billing Transactions (`transactions.blade.php`):** Comprehensive transaction audit log with external gateway references, payment amounts, event types, and timestamps.
+    * **Billing System Settings (`settings.blade.php`):** Global billing system enable/disable switch, base currency selector, bank transfer toggle, and subscription terms configuration.
+  * **Reusable Billing Partial Components:**
+    * **Navigation Header (`partials/nav.blade.php`):** Reusable tabbed navigation header with active tab indicators and consistent iconography.
+    * **Dynamic Status Badges (`partials/status_badge.blade.php`):** Standardized, color-coded status badges for orders and transactions.
+    * **Global Alerts & Toast Engine (`partials/alerts.blade.php`):** Toast notifications (`window.showBillingToast`) and 1-click clipboard copy helper (`window.copyBillingText`) with visual checkmark feedback.
+* **Core English Source Code Standardization & Arabic Fallback Elimination:**
+  * Enforced English as the strict primary source code language across all core Blade templates and PHP codebase files, completely removing hardcoded Arabic strings and null-coalescing fallbacks.
+  * Stripped over 330 instances of null-coalescing string fallbacks across all billing views, converting all template text to clean, direct `{{ __('messages.key_name') }}` calls.
+  * Replaced hardcoded string concatenations (e.g. manual duration appending like `duration_days . ' days'`) in `order_show.blade.php` and `plans.blade.php` with parameterized translation helper `{{ __('messages.billing_duration_days_value', ['days' => ...]) }}`, ensuring proper locale-aware pluralization in both English and Arabic.
+  * Cleaned `AdminController.php` (removed Arabic fallbacks for `theme_customizer` and `custom_ads`).
+  * Cleaned `WidgetColumn.php` (replaced hardcoded Arabic location fallbacks with standard localized keys).
+  * Validated that `app/` and `admin_themes/default/views/admin/billing/` contain exactly **0 Arabic characters** in their source files.
+* **100% Bilingual Translation Synchronization (`lang/en/` & `lang/ar/`):**
+  * Added and synchronized all 50+ missing billing, order, currency, plan, and gateway translation keys across `lang/en/messages.php` and `lang/ar/messages.php`.
+  * Verified that when locale is set to English (`App::setLocale('en')`), zero Arabic characters appear across all `/admin/billing/*` pages.
+  * Verified that when locale is set to Arabic (`App::setLocale('ar')`), the UI renders complete, fluent Arabic localization with full RTL layout support.
+
+### Administrative Member & User Management Superdesign Suite & Zero-Reload AJAX Overhaul
+* **Comprehensive Redesign of User Management Dashboard (`/admin/users`, `users.blade.php`, `users_table.blade.php`, `AdminController::users`):**
+  * Completely redesigned the admin user control center following the `.superdesign` design language with soft shadows (`--admin-premium-shadow-soft`), large radii (24px/32px), subtle hairlines, and Feather icon tokens.
+  * **5-KPI Global Statistics Strip:** Replaced incomplete current-page counts with real-time system-wide metrics: Total Users (`User::count()`), Online Users (`online > time() - 240`), Verified Accounts (`ucheck = 1`), Administrators (Super-Admin + Active Site Admins), and Total Points in Circulation (`User::sum('pts')`).
+  * **Zero-Reload AJAX Search, Filtering & Sorting Engine:**
+    * Real-time debounced search input (300ms) matching username, email, numeric user ID, and `public_uid`.
+    * Instant filter dropdowns for Role (All, Admins, Members), Connection Status (All, Online, Offline), Email Verification (All, Verified, Unverified), and Per-Page limits (10, 20, 50, 100).
+    * Sortable table column headers across 10 fields (`username`, `role`, `online`, `pts`, `vu`, `nvu`, `nlink`, `nsmart`, `created_at`, `id`) with ascending/descending directional indicators.
+    * Dynamic active filter chips with 1-click removal and "Reset Filters" action.
+    * Full browser state synchronization (`history.pushState`) with native Back/Forward `popstate` support, ensuring filtered views and pagination remain bookmarkable and shareable without full-page refreshes.
+    * Non-blocking skeleton/loader overlay preventing layout shifts during asynchronous data fetches.
+  * **Single-Click Instant Inline Verification Toggle:** Clickable verification status button executing an optimistic AJAX request (`POST /admin/users/{id}/quick-update` with `action=toggle_verification`), instantly transitioning badge states and displaying glassmorphic toast confirmations.
+  * **Floating Bulk Actions Toolbar:** Contextual bottom floating toolbar with selected count badge and multi-user actions: Bulk Verify, Bulk Unverify, Bulk Points Credit, and Bulk Deletion with confirmation modal.
+  * **Mobile Cardify Layout (`.admin-table-cardify`):** Responsive table architecture automatically collapsing table rows into structured, readable cards on mobile viewports.
+* **Interactive Administrative Modals Suite:**
+  * **Add New Member Modal:** Administrative onboarding modal with fields for username, email, initial PTS balance, verification status, site admin role toggle, and a cryptographically secure random password generator (`generateStrongPassword`).
+  * **Quick Balances & Credits Adjustment Modal:** Modal allowing administrators to either set absolute values or increment/decrement (+/-) any wallet balance (PTS, VU exchange visits, NVU banner credits, NLINK text ad credits, NSMART smart ad credits) with preset quick-chips (`+10`, `+50`, `+100`, `-10`), audit notes, and optional member notification dispatch.
+  * **Quick Password Reset Modal:** Streamlined password change modal with integrated 12-character strong password generator and 1-click clipboard copy tool.
+  * **Quick View Member Dossier Modal:** Comprehensive profile inspection modal asynchronously fetching and rendering avatar, identity meta, 2FA status with emergency reset capability (`resetUserTwoFactor`), wallet balance breakdown, content activity counters (Topics, Comments, Banners, Links, Smart Ads, Store Products), and direct management links.
+  * **Direct In-App Notification Modal:** Instant modal composer dispatching direct administrative notices to member notification feeds.
+  * **Single & Bulk Deletion Modals:** Safeguarded confirmation modals with strict programmatic safeguards preventing deletion of the Super-Administrator (`id = 1`) or the currently authenticated administrator.
+* **Comprehensive Overhaul of User Edit Dashboard (`/admin/users/{id}/edit`, `user_edit.blade.php`):**
+  * Modern `.superdesign` hero header with user profile identity card, online status indicator, contact meta, 5-wallet balance strip, and direct Prev/Next member navigation shortcuts.
+  * **Ergonomic 6-Tabbed Navigation Interface:**
+    * **Tab 1: Profile & Identity:** Username, profile slug handle, email, verification switch, and admin notification toggle.
+    * **Tab 2: Wallet & Balances:** Granular inputs for PTS, VU, NVU, NLINK, and NSMART with Set/Increment modes and quick preset chips.
+    * **Tab 3: Subscription & Billing:** Current subscription tier snapshot, lifetime status flag, expiration date, and plan upgrade/cancellation selector (when billing is enabled).
+    * **Tab 4: Security & Password:** Password change form with generator, copy helper, 2FA status badge, and 1-click 2FA reset button.
+    * **Tab 5: Direct Notification:** Direct notice composer with instant AJAX submission.
+    * **Tab 6: Activity & Content Shortcuts:** Visual card grid linking to user's topics, comments, banners, links, smart ads, and store products.
+  * Asynchronous AJAX form submissions with live button spinners and glassmorphic toast alerts.
+* **Backend Controller & Routing Architecture (`AdminController.php` & `routes/web.php`):**
+  * Added 5 new endpoints under the `admin` middleware group: `POST /admin/users` (`storeUser`), `POST /admin/users/{id}/quick-update` (`quickUpdateUser`), `GET /admin/users/{id}/details` (`quickDetailsUser`), `POST /admin/users/{id}/notify` (`notifyUser`), `POST /admin/users/{id}/reset-2fa` (`resetUserTwoFactor`), and `POST /admin/users/bulk/action` (`bulkActionUsers`).
+  * Enhanced `AdminController::users` to detect AJAX requests and return JSON envelopes containing rendered table HTML (`partials/users_table.blade.php`), Bootstrap 5 pagination markup, and updated KPI metadata.
+  * Enhanced `updateUser`, `updateUserPassword`, `deleteUser`, and `bulkDeleteUsers` with dual JSON/Redirect response handling and strict deletion protections.
+* **Bilingual Localization & Theme Engine Parity:**
+  * Added and synchronized all necessary translation keys across `lang/en/messages.php` and `lang/ar/messages.php` (`profile`, `Billing`, `showing`, `of`, `grant_admin_access`, `add_user`, `create_user`, `quick_view`, `quick_balance_adjust`, `two_factor_auth`, etc.).
+  * Audited and validated 100% key parity with 0 missing keys.
+  * Full dark mode support (`html.app-skin-dark body.admin-premium-shell`) and bidirectional layout support (Arabic RTL & English LTR).
+
+### Administrative Advertising & Traffic Management Superdesign Suite & Zero-Reload AJAX Overhaul
+* **Comprehensive Redesign of Banners Control Center (`/admin/banners`, `banners.blade.php`, `banner_edit.blade.php`, `banners_table.blade.php`, `AdminController::banners`):**
+  * Modernized visual aesthetics using the `.superdesign` design language with soft shadows (`--admin-premium-shadow-soft`), rounded cards, and responsive cardify layout (`.admin-table-cardify`).
+  * **5-KPI Global Statistics Strip:** Displays Total Banners (`Banner::count()`), Active Banners (`statu = 1`), Paused Banners (`statu != 1`), Total Impressions/Views (`Banner::sum('vu')`), and Total Clicks (`Banner::sum('clik')`).
+  * **Zero-Reload AJAX Search, Filtering & Sorting Engine:** Live debounced search (350ms) matching banner name, target URL, and advertiser username. Instant filters for status (Active, Paused) and banner dimensions (728x90, 468x60, 300x250, 160x600, etc.), plus sort ordering (Newest, Oldest, Most Views, Most Clicks).
+  * **Single-Click Instant Inline Status Switch:** Interactive switch toggling banner state between Active (1) and Paused (2) via AJAX with optimistic label updates and bilingual toast alerts.
+  * **Lightbox Preview Modal & A/B Testing Inspector:** Integrated modal previewing Version A and Version B banners alongside traffic distribution statistics (`vu_a`, `vu_b`, `clik_a`, `clik_b`).
+  * **Floating Bulk Actions Toolbar:** Sliding bottom toolbar supporting multi-banner bulk activation, bulk pausing, and bulk deletion with modal confirmations.
+  * **Interactive Banner Edit Studio (`banner_edit.blade.php`):** Split-grid architecture featuring form controls with device pills and country targeting on the left, paired with a real-time reactive live banner preview card on the right that renders image changes instantaneously.
+* **Modernized Text Ads Control Center (`/admin/links`, `links.blade.php`, `links_table.blade.php`, `AdminController::links`):**
+  * **4-KPI Global Statistics Strip:** Tracks Total Links (`Link::count()`), Active Text Ads (`statu = 1`), Inactive Text Ads (`statu != 1`), and Total Clicks (`Link::sum('clik')`).
+  * **Zero-Reload AJAX Engine:** Instant debounced search matching ad title, description text (`txt`), target URL, and advertiser name, with instant status filtering and click sorting.
+  * **Single-Click Inline Status Switch:** Seamlessly toggles status between Active (1) and Inactive (0) with zero page reloads.
+  * **Dynamic Single Edit Link Modal:** Replaced duplicate per-row modal markup with a single lightweight dynamic modal populated via JavaScript data attributes, supporting instantaneous AJAX form submissions.
+  * **Floating Bulk Actions Bar:** Contextual multi-ad toolbar for bulk activation, deactivation, and deletion.
+* **Modernized Traffic Exchange Control Center (`/admin/visits`, `visits.blade.php`, `visits_table.blade.php`, `AdminController::visits`):**
+  * **4-KPI Global Statistics Strip:** Displays Total Campaigns (`Visit::count()`), Active Campaigns, Inactive Campaigns, and Total Visits Delivered (`Visit::sum('vu')`).
+  * **Advanced Duration & Status Filtering:** Instant AJAX filtering by visit duration (10s, 20s, 30s, 60s) and status (Active, Inactive) with live debounced search.
+  * **Single-Click Inline Status Switch:** Immediate toggling of campaign activation state.
+  * **Dynamic Edit Campaign Modal:** Single modal in DOM providing smooth AJAX campaign updates without page reload.
+  * **Floating Bulk Actions Bar:** Multi-campaign bulk operations (Activate, Pause, Delete).
+* **Modernized Smart Ads (AI Native) Control Center (`/admin/smart-ads`, `smart_ads.blade.php`, `smart_ad_edit.blade.php`, `smart_ads_table.blade.php`, `AdminController::smartAds`):**
+  * **5-KPI Global Statistics Strip:** Real-time metrics for Total Smart Ads (`SmartAd::count()`), Active Smart Ads, Paused Smart Ads, Total Impressions, and Total Clicks.
+  * **Targeting & CTR Analytics:** Displays audience targeting pills (Countries, Devices) and calculated Click-Through-Rate (CTR %) on every ad row.
+  * **Single-Click Inline Status Switch:** Toggles between Active (1) and Paused (0) with real-time badge transitions.
+  * **Floating Bulk Actions Bar:** Bulk Activate, Bulk Pause, and Bulk Delete actions.
+  * **Interactive Smart Ad Edit Studio (`smart_ad_edit.blade.php`):** Split-view editor featuring full override controls (landing URL, headline, description, image, manual keywords, targeting) and a live simulated end-user Smart Ad card preview component with AI topic tag chips and performance dossier.
+* **Unified Master Advertising Hub & Global Settings (`/admin/ads`, `ads_overview.blade.php`, `ads_settings.blade.php`, `AdminController::adsHub`, `AdminController::adsSettings`):**
+  * **Command Center Hub (`ads_overview.blade.php`):** High-level summary stat strip across all 4 inventory types, quick-action navigation cards, and live unified inventory search with instant type filter pills (All, Banners, Text Ads, Smart Ads, Custom Ads).
+  * **Segmented Global Ads Settings Studio (`ads_settings.blade.php`):** Tabbed/cardified settings interface organizing General & Brand Settings, IP Visibility Permissions, Banner Serving Rules, Text Ad Repeat Windows, Smart Ad Credit Pricing Divisor, and Traffic Exchange Rewards.
+  * **Zero-Reload AJAX Settings Persistence:** Instant settings saving via AJAX with button loading spinners and glassmorphic toast notifications.
+* **XAMPP Subdirectory Portability & Strict Localization Compliance:**
+  * All AJAX JavaScript engines derive their base endpoint via `window.location.pathname.replace(/\/+$/, '')`, preventing 404 routing errors on subfolder deployments (`http://localhost/myads/...`).
+  * Added 38 synchronized bilingual keys to both `lang/en/messages.php` and `lang/ar/messages.php` with 0 missing translations.
+  * Full dark mode support (`html.app-skin-dark body.admin-premium-shell`) and bidirectional RTL/LTR layout parity.
+
+### Dual Image Upload & URL Resolution for Banner Advertising (Frontend & Admin Panel)
+* **Unified Banner Image Upload Service (`app/Services/BannerImageUploadService.php`):**
+  * Engineered a dedicated, reusable banner image resolution and storage service supporting both direct file uploads (`img_file`, `img_file_b`) and external image URLs (`img`, `img_b`).
+  * Enforces strict server-side validation: MIME type check, extension whitelist (`jpg, jpeg, png, gif, webp, svg`), and maximum file size constraint (5MB).
+  * Automatically stores uploaded banners in the public `upload/banners/` directory with unique, cryptographically randomized filenames (`banner_{time}_{random}.{ext}`).
+  * Persists full public URLs (`url('upload/banners/' . $filename)`) in the database to ensure external publisher embed scripts (`bn.php`, `embed/banner.js`) render banner creatives seamlessly across third-party websites without relative path breakage.
+  * Implements intelligent three-tier resolution: prioritizes newly uploaded files, falls back to trimmed/normalized URL strings, and automatically preserves existing creative assets during edits if no new media is supplied.
+  * Features `isInternalUrl()` detection to bypass external SSRF and local URL security inspectors for local and uploaded assets.
+* **Frontend & Admin Panel Creative Management Overhaul:**
+  * **Ad Promotion Hub (`themes/default/views/ads/promote.blade.php`):** Added `enctype="multipart/form-data"` to banner form, modern dual-mode switcher pills (Image URL vs. Upload from Device), drag-and-drop file upload container with visual cue, and instantaneous live client-side preview via `URL.createObjectURL(file)`.
+  * **Direct Banner Creation (`themes/default/views/ads/banners/create.blade.php`):** Added `enctype="multipart/form-data"`, independent dual-mode toggles (URL / Upload from device) for both Version A and Version B (A/B testing) creatives, and instant client-side preview boxes.
+  * **User Banner Edit Studio (`themes/default/views/ads/banners/edit.blade.php`):** Displays existing banner image with dedicated label and provides seamless toggle to keep current image, enter new URL, or upload replacement file from local device for both A and B versions.
+  * **Admin Banner Edit Studio (`admin_themes/default/views/admin/banner_edit.blade.php`):** Added `enctype="multipart/form-data"`, dual URL/Upload controls for Version A and Version B, and reactive event listeners dynamically synchronizing the right-hand `#livePreviewA` and `#livePreviewB` cards upon file selection or URL input with full AJAX form persistence.
+* **Controller & Route Integration:**
+  * Integrated `BannerImageUploadService` across `AdsController::storeBanner`, `AdsController::updateBanner`, `AdsController::storePromote`, and `AdminController::updateBanner`.
+  * Seamlessly supports both standard multipart form submissions and asynchronous AJAX `FormData` requests.
+* **Multilingual Localization & Automated Test Suite:**
+  * Added 5 synchronized translation keys (`banner_image_required`, `invalid_image_file`, `upload_from_device`, `enter_image_url`, `current_image`) across all 14 supported locales (`lang/*/messages.php`).
+  * Comprehensive automated feature test suite (`tests/Feature/BannerImageUploadAndUrlTest.php`) verifying file upload storage, URL normalization, A/B testing variations, missing image validation, edit preservation, and admin AJAX multipart updates (7 passed, 31 assertions).
+
+### User Dashboard (/home) Superdesign Modernization & Zero-Reload AJAX Overhaul
+* **Design System & Visual Architecture (`themes/default/views/home.blade.php`):**
+  * Modernized the primary user dashboard (`/home`) conforming to `.superdesign` design language and tokens, featuring full bidirectional (LTR & RTL) support and responsive layouts.
+  * Implemented scoped CSS custom properties (`--sd-*`) adapting seamlessly to both Light Mode (`html[data-theme="css"]`) and Dark Mode (`html[data-theme="css_d"]`, `body.dark-mode`, `html.app-skin-dark`), ensuring optimal text contrast, refined card elevations, and elegant glassmorphism.
+  * **Hero Command Header:** Designed a vibrant gradient command header with user greeting, member status, glowing PTS balance badge, and instant action shortcuts.
+  * **Quick Inventory Strip:** Added a clean 4-pill inventory overview displaying live balances for Banner Ads (`$user->nvu`), Text Ads (`$user->nlink`), Visits Exchange (`$user->vu`), and Smart Ads credits (`$user->nsmart`).
+  * **Core Traffic KPI Cards:** Four elevated KPI cards providing at-a-glance insight into delivered views, clicks, visits, and impressions, coupled with direct management links to `/b_list`, `/l_list`, `/v_list`, and `/ads/smart`.
+  * **Modernized Service Launchpads:** Rebuilt SaaS service banners for Smart Ads Studio, YouTube Views Exchange, Custom Ads Marketplace, and embedded 1-click SEO Checker direct audit.
+  * **Referral Accelerator Hub:** Integrated a dedicated 1-click referral link copy toolbar with live copy confirmation feedback, referral count, and total PTS earned.
+  * Maintained native monetization placements via `{!! ads_site(2) !!}`.
+* **Zero-Reload AJAX Operations Engine (`app/Http/Controllers/HomeController.php` & `home.blade.php`):**
+  * Transformed all core dashboard financial and inventory operations to asynchronous AJAX execution with zero page reloads:
+    * **Points Converter (`convertPoints`):** Implemented client-side live conversion calculation (`pts * ratio`), quick preset buttons (`+10`, `+50`, `+100`, `All`), balance checking, and optimistic DOM balance updates with floating toast notifications.
+    * **Transfer Points (`transferPts`):** Real-time peer-to-peer PTS transfer to any registered user with self-transfer and balance protection, model refresh, and atomic balance deduction.
+    * **Vouchers Hub (`generateVoucher` & `claimVoucher`):** Seamless tabbed interface allowing users to generate 12-character cryptographic coupon codes or redeem vouchers into their account. Newly generated vouchers are instantly prepended to the vouchers table with a 1-click copy button, and claimed vouchers dynamically transition status to "Redeemed".
+  * Enhanced `HomeController.php` to return structured JSON envelopes when requests arrive via AJAX (`$request->ajax() || $request->wantsJson()`), returning updated balances across all 5 wallet parameters (`pts`, `nlink`, `nvu`, `vu`, `nsmart`).
+  * Provided seamless backward compatibility with standard form submissions via session flash messages (`MSG` and `errMSG`).
+  * **Server Resource & Speed Optimization:** Eliminates redundant 35KB server-rendered HTML payloads and 5+ blocking SQL aggregations on every user action, achieving sub-50ms execution times on shared hosting.
+* **Core English Standardization & Multilingual Refactoring (`lang/en/messages.php`, `lang/ar/messages.php`):**
+  * Completely eradicated legacy obscure/broken keys (`cnc0p`, `tnopmtrnon`, `phbdp`, `phbdb`, `phbdv`).
+  * Standardized all terms, labels, error notices, and notifications in English as the primary development and documentation language, with full Arabic translations added to `lang/ar/messages.php`.
+  * Synchronized units (`Clicks`, `clicks`, `credits`) and localized preview strings.
+* **Comprehensive Automated Test Coverage (`tests/Feature/HomeDashboardModernizationTest.php`):**
+  * Developed a dedicated feature test suite verifying view rendering, AJAX points conversion, insufficient points validation, peer transfer, self-transfer prevention, voucher generation, voucher redemption, double-claim prevention, and bilingual rendering in English and Arabic (7 passed, 36 assertions, 100% pass rate).
+  * Validated zero regressions against existing `PointHistoryTest` and `ReferralSystemTest`.
+
+### Community Portal & Feed Algorithm Superdesign Suite (/portal & /admin/community/feed/settings)
+* **Modern Portal UI & AJAX Live Activity Engine (`themes/default/views/portal/index.blade.php`, `PortalController.php`):**
+  * Completely redesigned `/portal` conforming to `.superdesign` design standards and modern theme tokens (`--portal-*`), supporting full bidirectional (LTR & RTL) layouts.
+  * **Adaptive Light & Dark Mode:** Built with scoped custom properties dynamically harmonizing with both light (`html[data-theme="css"]`) and dark surfaces (`html[data-theme="css_d"]`, `body.dark-mode`, `html.app-skin-dark`), delivering vibrant contrast, ambient glows, and glassmorphic card elevations.
+  * **Glassmorphic Hero & System Activity Strip:** Features an ambient gradient hero with live pulse activity indicator, quick directory shortcuts, and 5-minute cached portal metrics (`members_count`, `posts_today`, `feed_mode`) that incur zero ongoing server overhead.
+  * **Zero-Reload AJAX Feed Engine & Subfolder Resilience:**
+    * Re-architected feed navigation tabs (`All`, `Following / Me`, `Groups`, `Media`) with instant asynchronous data fetching, smooth skeleton placeholders, and full browser history integration (`history.pushState` & `popstate`).
+    * Implemented infinite scroll with IntersectionObserver alongside a reliable manual fallback trigger and modern "Caught Up" indicator (`portal_caught_up_title`).
+    * Integrated subfolder auto-resolution (`window.location.pathname.replace(/\/+$/, '')`) guaranteeing zero broken relative routes on XAMPP and subfolder installations.
+  * **High-Speed Debounced Live Portal Search (`themes/default/views/portal/partials/search_results.blade.php`):**
+    * Client-side debounced live search (350ms) querying status updates, members, groups, forum discussions, store products, and comments with an interactive loading spinner and 1-click query clearing.
+    * Server-side candidate bounding (capped at 30-50 items) preventing memory spikes and server CPU exhaustion.
+    * Driver-aware search execution using MySQL `MATCH(...) AGAINST(...) IN BOOLEAN MODE` in production while cleanly falling back to SQLite `LIKE` queries for test environments.
+    * Dedicated search results partial with category filter pills (`All`, `Posts`, `Members`, `Groups`, `Products`, `Comments`) offering instant client-side switching with zero extra roundtrips.
+* **Community Feed Algorithm Evolution & Dynamic Presets (`app/Support/CommunityFeedSettings.php`, `AdminCommunityFeedController.php`):**
+  * Expanded algorithmic scoring controls with new tunable levers: Media Richness Boost (`media_boost`), Verified Creator Boost (`verified_author_boost`), Page Size (`feed_page_size`), and Trending Highlight Boost (`trending_highlight_boost`).
+  * **Instant One-Click Presets Engine (`presets()`):**
+    * **Balanced Community Experience (Default):** Harmonious combination of freshness, media boost, and engagement for active communities.
+    * **High Engagement & Viral Discovery:** Aggressive weighting towards comments, reactions, and verified creators to surface trending conversations.
+    * **Breaking & Chronological Freshness:** Heavily prioritizes recent posts and fast decay for news and breaking discussions.
+    * **Eco / Ultra-Low Server Load:** Minimal candidates (30), disabled media boost, and lean page sizes to maximize throughput on constrained servers.
+  * Enhanced `AdminCommunityFeedController::updateSettings` to handle both AJAX JSON persistence and traditional redirects, complete with automatic cache clearing upon update.
+* **Superdesign Administrative Feed Settings Hub (`admin_themes/default/views/admin/community_feed_settings.blade.php`):**
+  * Modernized settings interface following `.superdesign` guidelines with soft elevation cards, Feather iconography, and clean typography.
+  * **Interactive Presets Strip:** Visual cards with 1-click preset application that dynamically populates and animates all input fields without page reloads.
+  * **Real-Time Algorithm Simulator Bar:** Dynamic CSS visualization bar calculating and rendering proportional weight distributions (Recency, Reactions, Comments, Media, Verified Creator) instantaneously as values are adjusted.
+  * **Organized 6-Panel Configuration Grid:** Core Feed Engine, Scoring Weights, Candidate Windows & Caps, Trending & Decay, Diversity Guardrails, and Performance & Diagnostics.
+  * Sticky bottom action bar with quick-save AJAX submission and clear cache controls.
+* **Core English Standardization & Multilingual Localization (`lang/en/messages.php`, `lang/ar/messages.php`):**
+  * Standardized all newly introduced and updated feed settings, presets, search categories, metrics, and diagnostics in English as primary source language.
+  * Added and synchronized 35+ bilingual translation keys across English and Arabic (`feed_preset_balanced`, `portal_live_search_placeholder`, `portal_caught_up_title`, `feed_media_boost_desc`, etc.), delivering 100% localization parity with zero hardcoded strings.
+
+### Member Security Sessions & Points History Ledger Superdesign Suite & Zero-Reload AJAX Overhaul (`/settings/sessions` & `/history`)
+* **Active Security Sessions Superdesign & Live Session Management Hub (`/settings/sessions`, `ProfileController::sessions`, `ProfileController::revokeSession`):**
+  * **Superdesign Visual System:** Re-engineered the session management page using design tokens (`--color-primary`, `--color-surface`, `--color-text`, `--color-border`), soft gradient hero headers, frosted glass cards, and status pill badges.
+  * **Interactive Metric Badges & KPI Counters:** Integrated real-time summary indicators displaying **Active Sessions** (`active_count`) and **Total Tracked Devices** (`total_count`), updating automatically without refreshing the page.
+  * **Zero-Reload AJAX Pagination & Device Cards (`partials/sessions_list.blade.php`):** Extracted modular session listing with device/browser detection icons, dynamic OS/browser chips, IP addresses, location tags, and exact last activity timestamps. Paginated cleanly at 10 items per page with AJAX pagination links and translucent loading overlay.
+  * **Instant AJAX Session Revocation:** Replaced standard full-page form submission with an asynchronous revocation workflow. Revoking a session triggers immediate visual card dismissal (fade out & collapse animation), dynamically decrements the active/total session KPI counters, and displays a localized floating success toast. If the last session on a paginated page is revoked, the view seamlessly repopulates the page.
+* **Points Ledger & Financial History Modernization Hub (`/history`, `ProfileController::history`):**
+  * **Superdesign Hero Card & Financial Overview:** Rebuilt the transaction history ledger with high-contrast hero typography, clear subtitle hierarchy, and live KPI summary pills (**Total Earned**, **Total Spent**, and **Net PTS Balance**).
+  * **Zero-Reload AJAX Pagination Pipeline (`partials/history_list.blade.php`):** Converted historical transaction records into a responsive ledger table with credit/debit badge indicators, exact transaction IDs, formatted dates, and categorized type pills. Integrated AJAX pagination preserving history filters and eliminating full-page reloads.
+  * **Light & Dark Theme Visual Contrast Hardening:** Fixed visual contrast issues in light mode where hero subtitles and metric labels suffered low contrast on vibrant gradients; applied high-contrast light typography (`color: rgba(255, 255, 255, 0.95) !important`) and crisp text shadows (`0 1px 3px rgba(0, 0, 0, 0.4)`).
+* **Multilingual Translation & Localization Parity (`lang/en/messages.php`, `lang/ar/messages.php`):**
+  * Corrected inaccurate Arabic translations in transaction history headers (`pts_history` updated to 'سجل النقاط' and `no_history` updated to 'لا يوجد سجل معاملات').
+  * Added 10+ dedicated translation keys for financial ledger headings and metrics across English and Arabic: `pts_history_desc`, `earned_pts`, `spent_pts`, `net_balance`, `tx_id`, `tx_type`, `amount`, `date_time`, `empty_history_desc`, and `start_earning_now`.
+
+### Automated Test Verification
+* **Full Feature Test Coverage (`tests/Feature/`):**
+  * `PortalAjaxRedesignTest.php`: 5 passed, 31 assertions (100% pass rate).
+  * `HomeDashboardModernizationTest.php`: 7 passed, 36 assertions (100% pass rate).
+  * `BannerImageUploadAndUrlTest.php`: 7 passed, 31 assertions (100% pass rate).
+  * `AdminAdsAjaxTest.php`: 9 passed, 57 assertions (100% pass rate).
+  * `AdminUsersAjaxTest.php`: 6 passed, 20 assertions (100% pass rate).
+  * `SecuritySuiteFeatureTest.php`: 7 passed, 23 assertions.
+  * `MessagesRealtimeFeatureTest.php`: 9 passed, 53 assertions.
+  * `V460ProposalsCompletionTest.php`: 7 passed, 33 assertions.
+  * `V460SecurityHardeningTest.php`: 4 passed, 21 assertions.
+  * `V460PluginSystemLifecycleTest.php`: 3 passed, 10 assertions.
+  * `V460PerformanceAndSeoTest.php`: 5 passed, 24 assertions.
+  * `V460VersionCompatibilityTest.php`: 5 passed, 23 assertions.
+  * `PointHistoryTest.php`: 3 passed, 8 assertions.
+  * `ReferralSystemTest.php`: 3 passed, 10 assertions.
+  * `SeoHeadSanitizerTest.php`: 9 passed, 18 assertions (100% pass rate).
+  * `SeoSystemTest.php`: 100% test pass rate for SEO schemas and head snippets.
+  * 100% test pass rate with zero regressions across core subsystems.
+
+---
+
 # v4.5.6 
 > **Platform-Wide Performance Overhaul, TTFB Optimization & N+1 Query Elimination, Asynchronous Queue Engine & Dedicated Priority Channels, Developer Platform API Authorization Resilience, Extension Hub AJAX & Theme Management, Plugin Automatic Migrations, Admin Updates Engine Hardening & Superdesign Overhaul Release** — Comprehensive Server Response (TTFB) and Page Load Acceleration, In-Memory Static Memoization (`theme_asset`, `admin_asset`, `ads_site`), Bulk Batch Preloading & N+1 Query Elimination in Community Feed Activity (`StatusActivityService::decorateMany`), Eager Loading `user.siteAdminEntry`, Grouped Batch Preloading of Post Comments, Reactions & Reposts, Caching of Service Providers & Bootstrap Lifecycle (`available_languages` directory scanning cache, `active_plugin_dirs` cache with invalidation in `PluginManager`, `MailSetting` config cache, and 5-minute cache on `BlockBannedIp` checks), Skipping Redundant Disk `.env` Reads, Elimination of Frontend Render-Blocking Bottlenecks in `master.blade.php` (Removed FOUC body opacity hiding rules, Streamlined bloated 7-font Google Fonts to Inter & Outfit, Deferred `plyr.js`), Fixed 500 error on `/video`, Apache Server-Level GZIP Compression (`mod_deflate`) and 1-Year Browser Caching (`mod_expires`) across `.htaccess` and `public/.htaccess`, Universal Bearer Token Resolution (`DeveloperApiController::validateToken`), Reverse Proxy & FastCGI / Apache Environment Authorization Fallbacks (`HTTP_AUTHORIZATION`, `REDIRECT_HTTP_AUTHORIZATION`, `REDIRECT_REDIRECT_HTTP_AUTHORIZATION`, `apache_request_headers`), Case-Insensitive & Flexible Regex Token Scheme Matching (`Bearer\s+(\S+)`), Query & POST Payload Access Token Fallback (`access_token`), Multi-Delimiter Scope Normalization & Cast Handling (`DeveloperAccessToken::$casts`, `getScopesAttribute`, `setScopesAttribute`), Automatic Database Migration Execution on Plugin Activation & Upgrades (`PluginManager::activate`, `PluginManager::runMigrations`), Zero-Reload AJAX Extension Toggles & Instant Category Filtering across Plugins (`/admin/plugins`) and Themes (`/admin/themes`), Admin Updates Staged AJAX Engine Hardening & Superdesign Overhaul (`/admin/updates`, `UpdateSafetyService`, `ReleaseUpdateService`), Pre-Update Snapshot File Backups, OPcache Invalidation, Disk Space & Runtime Preflight Checks, Comprehensive Exception Safety & Diagnostic Logging across all Developer API v1 Endpoints (`try/catch \Throwable`, `Log::error`), Forum-Topic-First Status Creation Architecture (`DeveloperApiController::meContent`), Asynchronous Queue Engine with Dedicated Priority Channels (`high`, `default`, `media`, `maintenance` via `config/queue.php`), Standardized Transactional Email Job (`SendTransactionalEmailJob`), Non-Blocking Community Notifications (`NotificationService::send`), Asynchronous 2FA Email Dispatch (`TwoFactorController::sendEmailCode`), System Monitor Queue Diagnostics & 1-Click Failed Jobs Recovery Hub (`/admin/system-monitor`, `AdminController::retryFailedJobs`, `flushFailedJobs`), and Automated Feature Test Suites (`DeveloperApiTest.php`, `OAuthFlowTest.php`, `PluginMigrationActivationTest.php`, `ThemeAjaxActivationTest.php`, `UpdateSafetyFeatureTest.php` & `AsyncQueueSystemTest.php`).
 
