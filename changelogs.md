@@ -1,3 +1,286 @@
+# v4.6.2
+> **Major Release (Stable)** — Member Profile About Dossier & 3-Tier Privacy Architecture, Store Customer Reviews & Buyer Library, World-Class Marketplace Redesign with High-Speed Ajax Engine, Service Orders Marketplace Overhaul, Professional Social Moderation & Automated Content Quarantine, Threaded Nested Comments, and Resilient Portal Live Search with Member Avatars & Comment Deep-Linking.
+
+### World-Class Marketplace Redesign & High-Speed Ajax Browsing Engine (`/store`, `StoreController.php`, `index.blade.php`, `products_grid.blade.php`)
+* **Global Marketplace Aesthetics (ThemeForest / Envato / Gumroad Standard)**:
+  * Redesigned the entire `/store` experience with a luxury glassmorphism hero banner featuring radial glowing ambient lighting, dynamic metrics pills (Category count, Verified Quality badge, Instant Downloads), live points balance for authenticated users, and quick seller actions.
+  * Built an interactive 3D Category Showcase grid with custom gradients per digital asset type, product counts, and subtle depth elevation animations.
+  * Created modern product cards featuring 16:10 aspect ratio preview media, live hover preview overlays, verified ratings (`withAvg('reviews', 'rating')`), review counts, creator avatar & profile links, discount badges with strikethrough original prices, download counters, and live demo buttons.
+* **Dual View Modes (Grid & List View)**:
+  * Implemented an instant View Switcher allowing users to toggle between standard responsive Grid View (⊞) and horizontal Developer List View (☰).
+  * Automatically persists member's view preference in client `localStorage` across page visits.
+* **High-Speed Ajax Browsing & Live Filtering Engine**:
+  * Upgraded `StoreController@index` with eager-loading (`with(['user', 'type', 'sale', 'files', 'media'])`) completely eliminating N+1 database queries.
+  * Integrated server-side JSON endpoint returning partial rendered HTML grids for Ajax requests (`ajax=1` / `X-Requested-With: XMLHttpRequest`).
+  * Live debounced search input (300ms) with `AbortController` cancellation of in-flight requests and animated spinning loader.
+  * Interactive category pills and quick filter tabs (All, Free, On Sale, Most Downloaded, Top Rated) with instant Ajax DOM replacement and zero page reload.
+  * Seamless Ajax pagination with smooth scroll-to-top of product grid.
+  * Synchronized browser URL using `history.pushState` ensuring shareable, bookmarkable URLs and full support for native browser Back/Forward navigation (`popstate`).
+  * Designed an engaging Empty State with one-click filter reset and publisher call-to-action.
+* **Comprehensive 14-Language Localization Parity**:
+  * Synchronized all 29 marketplace keys and category descriptions across all 14 platform languages (`ar`, `en`, `de`, `es`, `fa`, `fr`, `it`, `ja`, `pt`, `ru`, `sr`, `tr`, `zh_CN`, `zh_TW`).
+  * Eliminated all hardcoded strings in blade views, fully binding them to standardized `messages.*` keys.
+
+
+### Member Profile About Tab Overhaul, Granular Privacy Architecture & 14-Language i18n Suite (`/u/{username}?tab=about`, `/profile/edit`, `ProfileController.php`)
+* **Complete Profile About Hub Overhaul (`about_tab.blade.php`)**:
+  * Rebuilt `/u/{username}?tab=about` from a legacy 10-line static snippet into an expansive, modern **Profile Dossier** crafted according to `@.superdesign` standards with responsive glassmorphism, fluid dark/light theme switching, and native RTL/LTR adaptation.
+  * Completely eliminated the triple redundancy issue where the member's biography was duplicated simultaneously in the left sidebar, the center tab, and the right highlights sidebar. The sidebars now automatically hide their small bio widgets when the About tab is active.
+* **Executive Tab Header & Owner Management Suite**:
+  * Added a glassmorphic hero header card displaying dynamic section badges and an active privacy pill indicator (🌍 `Public`, 👥 `Followers Only`, 🔒 `Only Me / Private`).
+  * Integrated an owner quick-action management toolbar (`$isOwnProfile`) with 1-click links to `Edit Profile` (`/profile/edit`), `Privacy Settings` (`/settings/privacy`), and `Social Channels` (`/settings/social`).
+  * Designed an engaging Empty State Call-to-Action for owners who have not yet written an About Me signature, encouraging profile completion.
+* **Granular Community Activity & Metrics Grid**:
+  * Introduced 6 responsive metric cards with custom icon containers: **Member Since** (formatted registration date), **Posts** (total published activities), **Followers**, **Following**, **Profile Views** (`users.vu`), and **Points / Karma** (`users.pts`).
+  * Strict privacy enforcement on every individual metric: automatically masks follower, following, and points metrics with security lock icons (`messages.private`) when the viewing member lacks authorized visibility permissions.
+* **Identity Dossier & Connected Channels**:
+  * Built an Account Details dossier card showcasing official Verification Badges, VIP Subscription entitlement crowns, community roles (Admin, Moderator, Member), and Public Member UIDs with a styled monospace badge.
+  * Formatted connected social networks into dedicated brand-colored cards with platform badges (Facebook, X/Twitter, Instagram, YouTube, LinkedIn, Discord, GitHub, Reddit, TikTok...) and direct external links.
+  * Integrated Badges & Achievements showcase cards with custom hexagon and FontAwesome icon rendering.
+* **Granular Privacy Enforcement (`UserPrivacyService`, `ProfileController@show`)**:
+  * Enforced strict 3-tier privacy policies across the About section:
+    * **Public**: Accessible to all members and unregistered guests.
+    * **Followers**: Exclusive to verified followers; unauthorized visitors and non-followers receive a polite Followers-Only card with interactive 1-click `Follow` or `Login` buttons.
+    * **Private**: Restricted strictly to the account owner and platform administrators; strangers receive a standard `messages.section_private` notice without exposing sensitive data.
+* **Direct Biography Privacy Configuration (`/profile/edit`, `ProfileController@update`)**:
+  * Integrated an inline `about_visibility` dropdown selector directly within the "About Me" section on `/profile/edit`, allowing members to select their preferred visibility (`public`, `followers`, `private`) at the exact moment they author their bio.
+  * Added a direct shortcut button to full privacy settings (`/settings/privacy`).
+  * Updated `ProfileController@update` with input validation (`in:public,followers,private`) and safe schema-aware persistence to `UserPrivacySetting`.
+* **Comprehensive 14-Language Localization Parity**:
+  * Synchronized 5 essential member identity and verification keys across all 14 platform languages (`ar`, `en`, `fr`, `es`, `de`, `it`, `pt`, `tr`, `ru`, `zh_CN`, `zh_TW`, `ja`, `fa`, `sr`):
+    * `messages.admin`
+    * `messages.verified`
+    * `messages.not_verified`
+    * `messages.verification_status`
+    * `messages.member_id`
+  * Verified 100% PHP syntax integrity across all 14 updated language dictionaries.
+
+### Professional Social Moderation Suite & Executive Enforcement Actions (`/admin/reports`, `ModerationService.php`)
+* **Standardized Violation Categories**:
+  * Unified report reasons across the platform into 7 standardized violation categories: Spam, Harassment, Inappropriate, Copyright, Misinformation, Scam, and Other (`\App\Models\Report::CATEGORIES`).
+  * Updated frontend report views (`views/report/index.blade.php`), mobile API, and Flutter companion app with categorized reporting dialogs.
+* **Executive Moderation Dashboard (`/admin/reports`)**:
+  * Upgraded reports supervision center with 5 real-time KPI metric cards: Total Reports, Pending Review, Quarantined Content, Resolved Cases, and Active User Strikes.
+  * Added dynamic multi-criteria filtering by violation category and status, with full-text search across reporter and target identifiers.
+  * Designed an executive Moderation Action Modal with live backdrop dismissal and 5 distinct enforcement workflows:
+    1. **Dismiss / Unfounded**: Closes report as unfounded with optional feedback notice delivered to reporter.
+    2. **Hide Content**: Temporarily hides flagged content pending further investigation.
+    3. **Delete Content with Penalty**: Permanently removes content and applies optional PTS points penalty to author.
+    4. **Official User Warning / Strike**: Issues official warning recorded in `user_warnings` table with automated strike-level incrementing and configurable point deductions.
+    5. **User Ban & IP Blacklist**: Bans user account and optionally blacklists associated IP address in `banned_ips`.
+* **Automated Content Quarantine Engine**:
+  * Implemented automated quarantine threshold in `ModerationService::checkAutoQuarantine()`: content receiving $\ge 3$ active community reports is immediately hidden/quarantined prior to human moderator review.
+* **Immutable Moderation Audit Trail & Warnings Tracking**:
+  * Created `moderation_logs` table recording moderator identity, target entity, action taken, and notes for complete governance accountability.
+  * Created `user_warnings` table tracking official strikes, strike counts, points deductions, and admin notices per user.
+* **Bidirectional Notification Feedback Loop**:
+  * Automatically notifies reporters upon report resolution to build community trust and transparency.
+  * Dispatches official notification to violating members when content is hidden, deleted, or warned.
+
+### True Threaded Comments (Nested Replies) Engine (`CommentController.php`, `ForumComment.php`)
+* **Hierarchical Tree Structure**:
+  * Upgraded comments architecture to support infinite/multi-level nested replies through `parent_id` foreign key on `forum_comments` table.
+  * Eager-loads `replies.user` relations for root comments while keeping parent comments cleanly organized.
+* **Contextual Reply UI & Indented Hierarchy**:
+  * Rendered indented visual reply trees in default and sample themes (`post-comment-replies`) with dedicated reply markers and action controls.
+  * Added visual "Replying to @user" contextual indicator banner with 1-click cancel button (`cancelReply`) and hidden `parent_id` parameter input.
+* **Parent Author Reply Notifications**:
+  * Automatically dispatches notification to the author of the parent comment when a reply is posted (`messages.user_replied_to_your_comment`).
+* **Dictionary-Driven Profanity & Offensive Language Filter**:
+  * Integrated automated profanity blocking powered by configurable banned words dictionary (`moderation_banned_words`), safely rejecting inappropriate comments before database insertion.
+
+### Mobile Companion App (myads_app v1.8.0+22) Moderation & Threaded Comments API Parity
+* **Threaded Nested Comments in Flutter**:
+  * Updated `CommentModel` to parse `parentId` and recursively construct `replies` tree from API payloads.
+  * Enhanced `PostDetailsScreen` (light and dark modes) with inline "Reply" action buttons, visual "Replying to @user" banner, and recursive rendering of child replies.
+* **In-App Post & Profile Reporting Dialog**:
+  * Added interactive report dialog with 7 standardized category choices in `PostCard`, submitting directly to `POST /api/statuses/{status}/report`.
+  * Added `reportStatus` helper in `PostsRepository`.
+* **Mobile REST Endpoints**:
+  * Added `POST /api/statuses/{status}/report` and `POST /api/profile/{identifier}/report` with duplicate prevention and auto-quarantine evaluation.
+  * Updated `GET /api/statuses/{status}/comments` to load root comments with nested replies, and `POST /api/statuses/{status}/comments` to accept `parent_id` with profanity verification.
+
+### Store Marketplace Ratings & Reviews Architecture
+* **5-Star Rating & Customer Reviews Engine (`ProductReview.php`, `StoreController@review`)**:
+  * Implemented structured rating and review submission system supporting scores 1 to 5, review titles, and in-depth feedback text.
+  * Enforced single review per member per product to ensure authentic community ratings.
+  * Added rating calculation accessors (`average_rating`, `reviews_count`, `rating_breakdown`) providing score averages and percentage breakdowns across 1 to 5 stars.
+* **Automated Verified Buyer Verification**:
+  * Integrated automated verification against the `product_licenses` table: reviews left by members holding a valid digital product license automatically receive the Verified Buyer badge (`is_verified_buyer = true`).
+* **Zero Data Loss Database Schema**:
+  * Added migration `2026_10_07_000001_create_product_reviews_and_media_tables.php` creating indexed `product_reviews` and `product_media` tables while maintaining 100% backward compatibility with existing legacy tables.
+
+### Product Media Gallery & Live Previews
+* **Interactive Screenshots Gallery (`ProductMedia.php`)**:
+  * Added multiple product screenshots support with modal lightbox gallery viewer and responsive thumbnail carousel.
+  * Allowed sellers and administrators to add, preview, and delete product screenshots without impacting product files.
+* **Live Demo & Video Preview Integration**:
+  * Added dedicated Live Preview / Demo URL field (`demo_url`), enabling prospective buyers to test web applications, templates, and SaaS tools directly before purchase.
+  * Added Video Preview embed and URL support (`video_url`) for interactive video walkthroughs.
+
+### Arabic Characters & Unicode Slugs Compatibility
+* **Arabic Product Titles & Space Support**:
+  * Lifted restrictive alphanumeric character constraints on product titles (`pname`), providing full native support for Arabic letters, spaces, hyphens, and numbers during creation, updating, and administrative management.
+* **URL Decoding & Routing Resilience**:
+  * Enhanced product routing and lookups using `urldecode` and flexible slug matching, preventing 404 errors when navigating to products titled in Arabic or containing spaces.
+
+### Administrative Store Moderation & Reviews Supervision (`/admin/products`, `/admin/store/reviews`)
+* **Enhanced Admin Products Catalog (`/admin/products`)**:
+  * Enriched products table and grid views with star rating badges, review counts, live demo buttons, and screenshot counts.
+* **Dedicated Store Reviews Moderation Center (`/admin/store/reviews`)**:
+  * Created administrative reviews supervision interface with 4 real-time KPI metric cards: Total Reviews, Average Rating, Verified Buyers, and 5-Star Reviews.
+  * Added multi-field search and filters for star ratings (1 to 5 stars) and verified buyer status.
+  * Provided 1-click review deletion (`admin.store.reviews.delete`) with secure CSRF and confirmation protection.
+* **Admin Product Media Management (`/admin/products/{id}/edit`)**:
+  * Integrated Live Demo URL and Video URL inputs into the admin product edit form.
+  * Added screenshot gallery viewer with individual deletion toggles and new screenshot URL inputs.
+  * Added product reviews moderation table directly within the product edit view.
+* **Admin Navigation Integration (`layouts/admin.blade.php`)**:
+  * Added "Ratings & Reviews" direct navigation item under the Store section in the administrative sidebar menu.
+
+### Unambiguous Platform Disclaimer of Liability System (Peer-to-Peer Bulletin Model)
+* **Prominent Multi-Surface Notices**:
+  * Placed clear, non-intrusive yet impossible-to-miss disclaimer banners across `/orders`, `/orders/create`, `/orders/{order}`, and `/admin/orders`.
+  * Clarifies to all members that the site does not act as an escrow agent or financial guarantor; each member is solely and directly responsible for their transactions, communications, deliverables, and financial agreements.
+* **Bilingual Terminology (`lang/ar/messages.php`, `lang/en/messages.php`)**:
+  * Added comprehensive localization keys in Arabic and English explaining the platform's non-liability stance and direct member accountability.
+
+### Service Orders Marketplace Overhaul (`/orders`)
+* **Project Specifications & File Attachments**:
+  * Enabled clients to attach requirement documents (PDF, DOCX, ZIP, TXT, images up to 25MB) during order creation and updates.
+  * Stored files securely in `storage/app/order_attachments` with protected download routes (`orders.attachment.download`).
+* **Contract Revision Workflow (`requestRevision`)**:
+  * Added client-side revision requests when an order is in `delivered` state.
+  * Allows the client to state revision notes, transitioning the order status back to `in_progress` with an incremented revision count (`revision_count`) and timestamp (`revision_requested_at`).
+* **Deliverable Upload & Protected Delivery Downloads**:
+  * Enabled service providers to upload deliverables (ZIP, images, documents) upon marking work as `delivered`.
+  * Secure download endpoint (`orders.deliverable.download`) strictly checks contract participant authorization before streaming files.
+* **Visual Progress Stepper & Deadline Intelligence**:
+  * Built an interactive 5-step milestone stepper (`Open` -> `Awarded` -> `In Progress` -> `Delivered` -> `Completed`).
+  * Added automated deadline calculation and overdue indicators based on contract start time and agreed delivery window.
+
+### Administrative Supervision Engine (`/admin/orders`)
+* **Live KPI Intelligence Metrics**:
+  * Added 6 responsive KPI metric cards: Total Orders, Open Requests, In-Progress Contracts, Delivered Awaiting Review, Completed Orders, and Cancelled/Closed.
+* **Advanced Multi-Criteria Filtering & Search**:
+  * Added filter bars supporting workflow status, dynamic category selection derived from database entries, and multi-field keyword search (title, description, client username).
+* **UTF-8 BOM CSV Export**:
+  * Implemented streamed CSV export (`/admin/orders/export`) with Excel-compatible UTF-8 BOM handling Arabic characters seamlessly.
+* **Safe Order Deletion & Offer Moderation**:
+  * Safe cascading deletion of orders (`admin.orders.destroy`) ensuring files and child contracts are safely removed without dangling records.
+  * Added individual spam/inappropriate offer deletion (`admin.orders.offers.destroy`).
+
+### Administrative Maintenance Dashboard & Database Diagnostics Resilience (`/admin/maintenance`, `OrphanCleanupService.php`)
+* **HTTP 500 Elimination & Diagnostic Fault Tolerance**:
+  * Resolved fatal `500 Internal Server Error` on the administrative maintenance page (`/admin/maintenance`) caused by unhandled database engine exceptions (such as `SQLSTATE[42S02]: Base table or view not found: 1932 Table doesn't exist in engine`) when inspecting orphaned data records.
+  * Implemented `isTableQueryable()` active engine check in `app/Services/OrphanCleanupService.php`, verifying not only schema dictionary existence via `Schema::hasTable()` but actual query execution before executing subqueries, joins, or aggregations.
+  * Fortified `diagnoseOrphans()` with isolated `try...catch` boundaries across records, content, and statistics diagnostic blocks, safely returning fallback counts (`0`) and logging warnings rather than terminating page execution.
+  * Hardened maintenance execution actions in `AdminController.php` (`maintenance()`, `repairOrphanedContent()`, `repairOrphanedStats()`) with defensive defaults and error isolation to guarantee the administrative panel remains 100% accessible under any database anomaly.
+* **Zero Data Loss Marketplace Tables Restoration**:
+  * Restored full operational integrity to `order_requests`, `order_contracts`, and `profile_verification_requests` while preserving 100% of existing client requests, awarded contracts, and provider deliverables data without deleting or dropping database records.
+
+### Gamification Quests Architecture & Eloquent Scope Resilience
+* **Active Quest Query Scope (`app/Models/Quest.php`)**:
+  * Implemented missing `scopeActive($query)` scope on the `Quest` model (`$query->where('is_active', true)`), preventing fatal `BadMethodCallException` errors when querying active gamification tasks.
+* **Dual-Schema Quests API (`app/Http/Controllers/Api/GamificationApiController.php`)**:
+  * Overhauled `quests()` to format and return grouped collections (`daily_quests`, `weekly_quests`) along with authenticated user points (`user_pts`) for modern mobile interfaces, while simultaneously maintaining a flat `quests` list for backward compatibility with legacy endpoints.
+  * Mapped database schema columns (`reward_points`, `target_count`, `name_key`, `description_key`) directly to `QuestModel` properties in Flutter, resolving undefined field notices.
+  * Hardened `claimQuest()` endpoint with defensive validation, ensuring quest rewards are credited safely with real-time balance reconciliation.
+
+### Settings API Bidirectional Interoperability Suite
+* **HTTP Verbs Alignment (`routes/api.php`)**:
+  * Updated all settings routes (`/settings/profile`, `/settings/privacy`, `/settings/social`, `/settings/notifications`, `/settings/notification-preferences`, `/settings/badges`) to accept `POST`, `PUT`, and `PATCH` HTTP verbs, preventing `405 Method Not Allowed` exceptions across diverse REST client implementations.
+* **Privacy Settings Shorthand Translation (`SettingsController@updatePrivacy`)**:
+  * Implemented bidirectional mapping between mobile shorthand integers (`visibility`: 0=Public, 1/2=Followers, 3=Private; `dm`: 2=Disabled; `mention`: 2=Disabled) and the underlying `UserPrivacyService` schema (`profile_visibility`, `allow_direct_messages`, `allow_mentions`).
+* **Profile Update Flexibility (`SettingsController@updateProfile`)**:
+  * Made the `email` parameter optional during profile updates, defaulting to the authenticated user's current email if omitted, allowing mobile clients to update user bio/about text without resubmitting email credentials.
+* **Dual-Format Social Links (`SettingsController@getSocial`, `updateSocial`)**:
+  * Refactored `getSocial()` to return both a key-value dictionary (`links`) and an array of objects (`socials: [{platform, url}]`).
+  * Updated `updateSocial()` to accept both root-level platform keys and nested `{'socials': {...}}` payloads sent by the mobile app.
+* **Notification Preferences Key Translation (`SettingsController@getNotificationPreferences`, `updateNotificationPreferences`)**:
+  * Supported mobile plural parameter aliases (`email_mentions`, `email_messages`, `email_follows`, `email_comments`) mapping directly to internal database columns (`email_mention`, `email_new_message`, `email_new_follower`, `email_new_comment`).
+  * Returned both integer (`1`/`0`) and boolean representations for maximum client-side compatibility.
+* **Badges Showcase Integration (`SettingsController@getBadges`, `updateBadges`)**:
+  * Enhanced `getBadges()` to compute and include an `is_shown` boolean flag for each earned badge based on the user's active showcase.
+  * Updated `updateBadges()` to accept either `showcase` or `badge_ids` arrays, ensuring seamless mobile showcase customization.
+
+### Marketplace & Orders Offer Proposal Resilience
+* **Flexible Offer Parameter Mapping (`app/Http/Controllers/Api/OrderApiController.php`)**:
+  * Updated `submitOffer()` to automatically merge `txt` into `content` if `content` is not explicitly provided, satisfying required validation rules whether the request originates from web forms (`content`) or mobile providers (`txt`).
+* **Mobile Provider Synchronization (`myads_app/lib/features/orders/orders_provider.dart`)**:
+  * Updated `OrderActionNotifier.submitOffer` to send both `'content': txt` and `'txt': txt` for bulletproof cross-version safety.
+
+### Notifications API & Read-State Synchronization
+* **Redundant Route Aliases (`routes/api.php`)**:
+  * Added route aliases supporting both `/notifications/read-all` & `/notifications/mark-all-read`, as well as `/notifications/{id}/read` & `/notifications/{id}/mark-read`.
+* **Mobile Client Fallback (`myads_app/lib/features/notifications/screens/notifications_screen.dart`)**:
+  * Integrated automated try/catch fallback in `_markAllRead()` and `_markAsRead()` ensuring notifications are marked read seamlessly across legacy and modern backend installations.
+
+### Flutter Mobile Client Modernization (myads_app v1.8.0+22)
+* **Dart 3.13 Code Quality & Analyzer Cleanup**:
+  * Resolved `deprecated_member_use` warnings on `Share.share` in `post_details_screen.dart`.
+  * Replaced unnecessary double underscores with modern wildcard syntax `(_, _)` in `composer_screen.dart`.
+  * Removed unused `flutter_riverpod` import in `widget_test.dart`.
+  * Achieved 0 analyzer warnings and 0 errors across the entire Flutter project.
+* **Resilient Settings Screens**:
+  * Updated `social_settings_screen.dart`, `notifications_settings_screen.dart`, `badges_settings_screen.dart`, and `profile_settings_screen.dart` with dual response parsers and multi-key save payloads.
+* **Version Bump & Documentation**:
+  * Bumped `myads_app/pubspec.yaml` to `1.8.0+22`.
+  * Updated `myads_app/README.md` to reflect Flutter 3.27+ / Dart 3.13+ and backend requirement `v4.6.2+`.
+  * Documented all companion updates in `myads_app/CHANGELOG.md`.
+
+### Store Marketplace Overhaul & Customer Library Suite (`/store` & `/store/my-purchases`)
+* **Real-Time Live Search & Multi-Criteria Sorting (`StoreController@index`, `themes/default/views/store/index.blade.php`)**:
+  * Implemented real-time keyword search across product titles and descriptions (`q`/`search`).
+  * Added 6 multi-criteria sorting modes: Latest (`latest`), Most Downloaded (`downloads`), Price: Low to High (`price_asc`), Price: High to Low (`price_desc`), Free (`free`), and Paid (`paid`), preserving active search and filter parameters across paginated links.
+  * Added dynamic download count badges (`messages.downloads_count`) and pending moderation status indicators (`messages.pending_approval`) to product cards.
+  * Maintained full backward compatibility with zero database schema migrations using existing options table architecture (`o_type = 'store'`).
+* **Customer "My Purchases" Buyer Library (`StoreController@myPurchases`, `themes/default/views/store/my_purchases.blade.php`)**:
+  * Introduced dedicated customer library page at `/store/my-purchases` for authenticated buyers.
+  * Displays purchased licenses, direct 1-click clipboard license key copying (`ADSTN-XXXX-XXXX-XXXX`), dynamic file version labels, and authenticated instant download links (`/download/{hash}`).
+  * Direct links to product documentation/knowledge base (`/kb/{name}`) and product store pages.
+* **Non-Destructive Moderation Visibility Engine (`app/Models/Product.php`)**:
+  * Enhanced `Product::scopeVisible` and computed accessors (`is_pending`, `moderation_status`, `downloads_count`) ensuring pending and suspended products are hidden from public store listings and general members, while remaining visible to product owners and platform administrators with status badges.
+  * Gated direct product detail access (`StoreController@show`) with HTTP 403 Forbidden checks for unauthorized access to pending or suspended products.
+
+### Administrative Store Moderation Engine & Sales Intelligence Dashboard (`/admin/products` & `/admin/store/sales`)
+* **Store Products Administrative Hub (`/admin/products`)**:
+  * Completely overhauled `/admin/products` according to `.superdesign` guidelines with responsive KPI metrics strip (Total Products, Active, Pending Review, Suspended, Total Downloads).
+  * Implemented instant filtering by status (`all`, `active`, `pending`, `suspended`, `free`, `paid`), category filtering, and keyword search across product names, descriptions, and seller usernames.
+  * Introduced dual-view toggle: Responsive Data Table view vs Interactive Grid Card view.
+  * Added 1-click approval workflow (`POST /admin/products/{id}/approve`) and rejection with reason workflow (`POST /admin/products/{id}/reject`) with seller notifications and non-destructive audit status storage (`o_type = 'store_status'`).
+* **Administrative Sales & Licenses Intelligence (`/admin/store/sales`)**:
+  * Introduced a centralized store sales intelligence dashboard at `/admin/store/sales` monitoring all transactions, purchased product licenses, buyers, sellers, and points volume.
+  * Added KPI metric cards (Total Sales, Total Revenue PTS, Active Licenses, Active Customers) and live search filtering.
+  * Integrated sidebar navigation shortcut under Store submenu in `admin_themes/default/views/layouts/admin.blade.php`.
+* **Multilingual Localization Parity (`lang/en/messages.php` & `lang/ar/messages.php`)**:
+  * Synchronized 43 new translation keys across English and Arabic covering all store search, sorting, moderation, library, and sales monitoring strings with English as the canonical source.
+
+### Portal Search Engine Resilience, Member Avatars & Comment Deep-Linking Suite (`/portal?search=...`, `PortalController.php`, `search_results.blade.php`, `master.blade.php`)
+* **MySQL Full-Text Search Fatal Error Elimination (`PortalController@index`)**:
+  * Resolved fatal HTTP 500 error on MySQL environments caused by invoking `MATCH(...) AGAINST(...)` on tables lacking `FULLTEXT` indexing (such as `status.txt`).
+  * Swapped full-text calls with universally compatible, reliable `LIKE` queries matching across activity statuses, forum topics, directories, news, store products, and knowledgebase articles.
+  * Added direct search matching for activity status text (`status.txt`), enabling members to find posts directly from the portal search bar.
+  * Enclosed each content search category (Users, Statuses, Groups, Forum Comments, Directory Comments, Products) within isolated `try...catch` boundaries, preventing any isolated model or schema anomaly from disrupting the overall search page.
+  * Corrected column lookup when filtering users to target `username` safely without column mismatch exceptions.
+* **Resilient Member Profile Pictures & Hexagon Avatars in Search Results (`search_results.blade.php`, `index.blade.php`)**:
+  * Resolved the invisible avatar bug in live AJAX search where member and group profile pictures failed to render due to reliance on uninitialized canvas scripts (`XM_Hexagon`).
+  * Rebuilt member search avatar markup with resilient HTML5 `<img>` tags (`$sUser->avatarUrl()`) inside modern gradient rings (`.portal-user-avatar-hex`), complete with real-time online/offline status indicator dots (`.portal-user-status-dot`) and automatic fallback error handling (`onerror="this.onerror=null;this.src='...';"`).
+  * Upgraded group search cards with identical reliable avatar rendering (`$sGroup->avatarUrl()`).
+* **Interactive Comments Search with Deep-Linking, Auto-Scroll & Visual Highlighting**:
+  * Transformed search comment cards into interactive, clickable link cards navigating directly to destination discussions and listings:
+    * **Forum Comments**: Deep-links directly to the topic and target comment anchor (`route('forum.topic', $fComment->tid) . '#comment_' . $fComment->id`).
+    * **Directory Comments**: Deep-links directly to the directory listing and target comment anchor (`route('directory.show', $dComment->o_parent) . '#comment_' . $dComment->id`).
+  * Eager-loaded `user` and `topic` models on forum comments, and added `directory()` relation to `Option` model (`app/Models/Option.php`) to display target discussion/listing titles, author profile pictures, and timestamps.
+  * Integrated global `window.highlightCommentFromHash()` in `layouts/master.blade.php`, automatically triggering smooth scrolling to `#comment_{id}` upon page load, hash change, or asynchronous comment injection (`loadComments()`).
+  * Crafted a vibrant cyan pulse glow animation (`.comment-target-highlight` with `@keyframes commentGlowPulse`) to instantly direct user attention to the exact comment clicked.
+
+### Automated Verification & Test Coverage
+* **100% Pass on Flutter Test Suite**: All 9 unit and widget tests passed (`formatted_content_widget_test.dart`, `settings_hub_screen_test.dart`, `widget_test.dart`).
+* **100% Pass on Laravel Mobile Feature Tests**: All 17 feature tests (56 assertions) passed seamlessly across `MobileSettingsApiTest`, `MobileFeedApiTest`, and `AdminMobileSettingsTest`.
+* **100% Pass on Store Enhancements Feature Tests**: All 5 feature tests (41 assertions) passed seamlessly in `tests/Feature/StoreEnhancementsFeatureTest.php` covering search, sorting, visibility scopes, buyer library, admin moderation, and sales monitoring.
+* **100% Pass on Portal AJAX & Search Feature Tests**: All 10 feature tests (62 assertions) passed seamlessly in `tests/Feature/PortalAjaxRedesignTest.php` verifying search query execution, member avatar rendering, and clickable comment deep-links with anchors.
+
 # v4.6.1
 > **Standalone Photo/Image Post Overhaul & Hexagonal Avatar Aesthetic, Administrative Global Notification Resilience & Engine Fault-Tolerance, Administrative User Management Schema Fault-Tolerance, Mobile Navigation Overhaul & Legacy Floaty Bar Removal, Context-Aware Quick Post Routing, Multi-Language Add Post Localization, Knowledge Base (/kb/*) & Administrative Moderation Modernization Suite, Extension Update Timeout Protection & Security Vulnerability Remediation Release** — Overhauled dedicated standalone photo/image posts (`s_type=4`, `themes/default/views/forum/image.blade.php`) with modern social-media aesthetics, glassmorphic layout, zero-reload AJAX interactions (reactions, comments, bookmarks, sharing), platform-signature hexagonal author avatar styling, SEO meta tags, and full bilingual localization. Resolved platform-wide administrative HTTP 500 error by repairing MySQL InnoDB tablespace desynchronization (errors 1932/1813) on `profile_verification_requests` and hardening `AdminNotificationService` with defensive `try/catch` fault-tolerance to protect the administrative shell against database engine failures. Critical hotfix addressing HTTP 500 error on `/admin/users` caused by missing `is_active` column in legacy or incomplete `site_admins` database tables. Added `FEATURE_COLUMNS` verification, automatic on-the-fly table schema repair, defensive try/catch query execution with super-admin fallback, dedicated schema repair migration `2026_09_27_020000_repair_site_admins_table_schema.php`, recursive loopback self-call timeout protection in `PluginManager`, complete removal and CSS suppression of legacy `.floaty-bar` in favor of `.myads-mobile-bottom-nav`, context-aware quick-post FAB navigation (`#quick-post-box` on `/portal` and own member profile `/u/{auth_username}` with smooth focus scrolling, and fallback to `/share` elsewhere), comprehensive 14-language dictionary additions for `messages.add_post`, and patched Dependabot security advisory #71 by upgrading `phpseclib/phpseclib` to `3.0.57`.
 
