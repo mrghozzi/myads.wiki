@@ -1,3 +1,278 @@
+# v4.6.3
+> **Major Ecosystem, Modern Discussion, Directory 2.0, Referral Growth & Store Knowledge Base Release** — Rebuilt and modernized the MYADS Community Forum (`/forum`, `/f{id}`, `/t{id}`) with proprietary high-performance modern discussion architecture, multi-editor suite (MyAds Markdown, Quill.js, SCEditor), and cinema-grade video watch pages; transformed the Web & Tools Directory (`/directory`) into an interactive Product Hunt-grade discovery platform with community upvoting and SVG embed badges; completely overhauled the Referral & Affiliate Growth Engine (`/ads/referrals`, `/referral`, `/badges`) with 30-day cookie tracking middleware, two-sided welcome bonuses, anti-fraud self-referral protections, and 4 tiered community milestone badges; and upgraded the Store Product Knowledge Base (`/kb`) with dynamic StackEdit toolbar positioning, compact code/diagram snippet toolbars, and Font Awesome Brands compatibility.
+
+### Complete Short Video Clips 2.0 & Reels Overhaul (`/clips`, `/clips/{status}`, `ClipsController.php`, `clips/index.blade.php`, `ClipsTest.php`)
+* **Deep Linking & Direct Clip Routing (`/clips/{status}`, `ClipsController.php`, `ReactionService.php`)**:
+  * Added dedicated direct route `GET /clips/{status}` (`clips.show`), guaranteeing that shared links or in-app notifications directly target and prioritize the specified clip at the top of the feed regardless of publication date or pagination depth.
+  * Updated notification URL resolution in `ReactionService::resolvePostUrl()` so clip reactions link directly to `/clips/{statusId}` instead of generic `/clips`.
+  * Updated direct link references across profile clip grids (`clips_grid_items.blade.php`), video hub shorts shelf (`video/index.blade.php`), and saved clips grid (`clips_grid.blade.php`).
+* **Automated View Tracking & Anti-Spam Session Protection (`POST /clips/view`, `ClipsController.php`)**:
+  * Built an automated view tracking endpoint (`POST /clips/view`) that increments topic `vu` counters when a viewer watches a clip continuously for >= 2.5 seconds.
+  * Added session deduplication (`clip_viewed_{id}`) preventing duplicate view inflation within the same session.
+  * Added real-time view counter badges to the right actions sidebar of each clip.
+* **Feed Discovery Tabs (`Latest`, `Trending`, `Following`)**:
+  * Implemented 3 dedicated feed modes on `/clips` with sleek glassmorphic pill tabs:
+    * **Latest**: default chronological order.
+    * **Trending**: engagement-based ranking using subquery calculation of views and replies without table lock or column collisions.
+    * **Following**: displays clips authored exclusively by creators the authenticated viewer follows (`type = 1` in `likes` table).
+* **Keyboard Navigation & Instagram-Style Double-Tap to Like**:
+  * Added desktop keyboard shortcuts: `↑` / `k` (previous clip), `↓` / `j` (next clip), `Space` (play/pause active video), `m` (mute/unmute), and `l` (like active clip).
+  * Implemented double-tap / double-click gesture on video elements spawning a bouncy animated heart pop (`@keyframes heartPop`) and automatically liking the clip.
+  * Made the progress bar interactive and seekable (clicking seeks video to clicked timestamp).
+  * Stored user mute preferences across sessions using `localStorage('clips_muted')` with graceful autoplay fallback.
+  * Optimized video preloading from blanket `preload="auto"` to smart viewport proximity loading (`preload="none"` by default).
+* **Direct Clip Upload Modal on `/clips`**:
+  * Added a prominent "Create Clip" action button directly in the `/clips` header.
+  * Designed a native dark-aesthetic upload modal with live video duration/preview inspection, caption textarea, custom sound title, thumbnail upload, and submission feedback.
+  * Updated `StatusController::create` to redirect newly published clips directly to `route('clips.show', $status->id)` instead of forum topics.
+* **Automated Feature Test Coverage (`ClipsTest.php`)**:
+  * 100% passing automated test suite (7 tests, 29 assertions) covering index rendering, direct clip prioritization, view incrementing, session deduplication, save toggling, trending/following tabs, and creation redirects.
+* **Mobile & Companion REST API Engine (`/api/clips`, `/api/clips/{status}`, `/api/clips/view`, `ClipsController.php`, `StatusResource.php`, `routes/api.php`, `ClipsApiTest.php`)**:
+  * Added dedicated REST discovery endpoint `GET /api/clips` supporting multi-mode feed switching via `tab` (`latest`, `trending`, `following`) and targeted deep-link prioritization via `clip={id}`.
+  * Added single clip retrieval endpoint `GET /api/clips/{status}` resolving `StatusResource` payload with author info and interaction state.
+  * Implemented automated background view tracking endpoint `POST /api/clips/view` with session and cache-based deduplication to prevent view count manipulation.
+  * Enhanced `StatusResource` to expose calculated `views_count` attribute mapped from associated forum topic view counters or direct status counters.
+  * Authored automated API test suite (`ClipsApiTest.php`) with 100% pass rate (5 tests, 30 assertions) validating all API routes, pagination, view counter increments, and tab filtering.
+
+### Complete Referral & Growth Engine Overhaul (`/ads/referrals`, `/referral`, `/badges`, `CaptureReferral.php`, `AdsController.php`, `AuthController.php`, `GamificationService.php`)
+* **30-Day Referral Cookie & Session Tracking Middleware (`CaptureReferral.php`, `bootstrap/app.php`)**:
+  * Built and registered dedicated `CaptureReferral` middleware in the global `web` pipeline. Automatically captures incoming `?ref=` query parameters on any route across the site (homepage, register, forum, portal, directory), validates and sanitizes them (`^[a-zA-Z0-9_\-\.]+$`, length <= 64), and queues a 30-day encrypted cookie alongside session storage.
+  * Solved the critical legacy tracking bug where visitors arriving via referral links had their referrer information lost before completing registration.
+* **Multi-Format Identifier Resolution & Anti-Fraud Self-Referral Prevention (`AuthController.php`)**:
+  * Enhanced `AuthController::register` to resolve referrers gracefully from Cookie, Session, or direct form input across username, Public UID, or numeric ID.
+  * Strictly prevents self-referrals (`$referrer->id !== $user->id`) and duplicate referral awards, eliminating point farming and multi-accounting exploits.
+* **Two-Sided Incentive (Welcome Bonus for New Members)**:
+  * In addition to rewarding the referrer (+10 PTS, +10 views/clicks, in-app notification), the newly registered member automatically receives a special referral welcome bonus (+10 bonus PTS, starting with 20 PTS total) recorded in their points transaction history.
+* **Referral Badges Suite in `/badges` & Gamification Integration (`GamificationService.php`, Migration `2026_10_16_030000_add_referral_badges.php`)**:
+  * Introduced 4 tiered referral milestone badges visible in the community Badges Hub (`/badges`):
+    * **Referral Pioneer** (`referral_rookie`): 1 referral (+50 PTS reward, `fa-user-plus`, blue).
+    * **Community Builder** (`network_builder`): 5 referrals (+150 PTS reward, `fa-share-nodes`, teal).
+    * **Super Promoter** (`super_promoter`): 20 referrals (+500 PTS reward, `fa-bullhorn`, purple).
+    * **Referral Legend** (`referral_legend`): 50 referrals (+1500 PTS reward, `fa-crown`, gold).
+  * Connected `referrals_count` criteria to `GamificationService::recordEvent()` and `refreshBadges()` to unlock badges and award bonus points automatically upon referral completion.
+* **Modern Referral Hub & List Interface Updates (`referrals.blade.php`, `referrals_list.blade.php`, `AdsController.php`)**:
+  * Added a dedicated glassmorphic "Referral Badges & Achievements" card showcasing unlock status, criteria targets, progress bars, point rewards, and a 1-click shortcut to `/badges`.
+  * Added two-sided bonus notices and full Arabic/English localization in `lang/ar/messages.php` and `lang/en/messages.php`.
+* **Automated Feature Test Coverage (`ReferralSystemTest.php`)**:
+  * 100% automated test suite passing (7 tests, 33 assertions) covering cookie tracking, two-sided point awards, badge unlock triggers, self-referral prevention, and badge listing in `/badges`.
+
+### Complete Modernization of Directory System (`/directory`, `/directory/*`, `DirectoryController.php`, `DirectoryPresenter.php`)
+* **Community Upvoting Engine (Product Hunt Style)**:
+  * Created dedicated `directory_upvotes` schema and `DirectoryUpvote` model with fast indexed lookup (`directory_id`, `user_id`).
+  * Implemented atomic upvote/un-upvote toggling (`POST /directory/{id}/upvote`) with live AJAX feedback, counter micro-animations, and anti-spam throttling.
+  * Integrated gamification events (`directory_site_upvoted`) to reward member engagement.
+* **Faceted Pricing Models & Key Features Highlights**:
+  * Added `pricing_type` supporting `free`, `freemium`, `paid`, `open_source`, and `free_trial`.
+  * Added `features` JSON column to highlight key product capabilities as badge pills.
+  * Provided faceted quick filter chips across the directory index (`All`, `Free`, `Freemium`, `Paid`, `Open Source`).
+  * Added sorting algorithms: **Trending** (upvotes + activity recency), **Popular** (total upvotes), **Latest**, and **Featured**.
+* **Dynamic SVG Embed Badges (`/directory/{id}/badge`)**:
+  * Generated lightweight, cacheable, embeddable vector badges showing live upvote counts and "Featured on MYADS".
+  * Integrated one-click copyable HTML and Markdown snippets in the directory detail page.
+* **Site Ownership Claim & Verification Engine**:
+  * Created `directory_claims` schema and `DirectoryClaim` model.
+  * Added automated meta tag verification (`<meta name="myads-verification" content="...">`) enabling webmasters to claim ownership and obtain verified badges (`is_verified`).
+* **SEO Optimization & JSON-LD Structured Data**:
+  * Injected Google-compliant Schema.org `SoftwareApplication` JSON-LD structured data with offers, ratings, and category classification.
+  * Added human-friendly SEO slug URLs (`/directory/item/{slug}` and `/directory/c/{slug}`) alongside legacy routes.
+* **Card Header Layout Alignment & RTL/LTR Dropdown Fix**:
+  * Moved the 3-dots post settings action menu into the flex `directory-listing-head-actions` group alongside the upvote button, eliminating the LTR overlap where the 3-dots button previously sat on top of the upvote button.
+  * Added contextual directional alignment (`left: 0` in RTL, `right: 0` in LTR) and ensured card container `overflow: visible`, eliminating the menu clipping issue in RTL mode.
+* **Listing Card Responsiveness & Strict Grid Column Containment**:
+  * Fixed an issue where `.directory-listing-card` became unresponsive and bled horizontally into the adjacent `.grid-column` (overlapping the widget area).
+  * Neutralized the hardcoded 160px width on `.post-option` items in `.directory-post-options`, implementing flexible proportional flex sizing (`flex: 1 1 0; min-width: 0`) across reaction, comment, share, and detail actions.
+  * Added strict grid item containment (`min-width: 0 !important; max-width: 100% !important;`) across `.directory-hub-grid > .grid-column`, `.directory-feed-list`, `.directory-feed-items`, `.directory-listing-card`, and `.widget-box-status-content`.
+  * Neutralized Vikinger's aggressive 70px right padding on `.user-status` inside widget status headers, properly establishing bidirectional padding (`padding-right: 52px; padding-left: 0` in RTL and `padding-left: 52px; padding-right: 0` in LTR) for user avatars.
+  * Introduced responsive breakpoints (`<= 1150px`, `<= 680px`, `<= 520px`) for `.directory-listing-layout` and `.directory-post-options`, ensuring seamless scaling across laptops, tablets, and mobile devices.
+* **Streamlined Discovery Shell Toolbar & Language Synchronization**:
+  * Redesigned the bulky `directory-discovery-shell` into a compact, elegant discovery control bar with a clean stats topbar and 40px search bar, drastically reducing vertical footprint.
+  * Neutralized theme-level button width overrides (`width: 100% !important; display: block !important;`) on tabs and pricing filter chips, allowing them to flow neatly as inline horizontal pills with mobile horizontal swipe support.
+  * Synchronized all missing translation strings in `lang/ar/messages.php` and `lang/en/messages.php` (`directory_search_placeholder`, `most_visited`, `all`, `explore_directory`, `sites`, `categories`, `filter_pricing`).
+* **100% Comprehensive Automated Test Suite**:
+  * Added full automated coverage in `tests/Feature/DirectoryRedesignTest.php` covering upvoting, SVG badges, slug routing, filters, and claim verification (8 tests, 60 assertions, 100% pass rate).
+
+### Complete Overhaul & Rebuild of Video Hub (`/video`, `/video/*`) and Standalone Video Watch Pages (`/video/watch/{id}`, `/t{id}`, `video.blade.php`, `VideoHubController.php`)
+* **Complete Separation from Forum Categories (`VideoCategoryCatalog.php`)**:
+  * Decoupled the entire video system from `ForumCategory` database entities. Built `App\Support\VideoCategoryCatalog` containing 13 dedicated video genres (`all`, `trending`, `shorts`, `tech`, `gaming`, `entertainment`, `tutorials`, `education`, `music`, `podcasts`, `sports`, `lifestyle`, `news`).
+  * Implemented automatic genre inference and category filter matching based on video keywords, post content, and tags.
+* **Ultra-Modern Cinema Hero Banner & Single-Row Filter Bar (`index.blade.php`)**:
+  * Replaced the washed-out pale blue hero card with a deep obsidian glassmorphic cinema showcase banner (`#0b0f19` to `#1e1b4b`) featuring ambient violet/cyan mesh glows, crystal-clear typography, a floating search bar with magnifying glass submit action, and glowing quick action pills (`btn-post-video` & `btn-post-clip`).
+  * Fixed filter bar flexbox layout (`yt-filter-bar-inner` with `flex-nowrap`, scrollable category pills container `yt-filter-chips-wrap`, and pinned `yt-sort-dropdown`), eliminating the awkward line wrap where the "Sort By" dropdown previously dropped onto its own line.
+  * Styled category chips as YouTube-grade pills (`.yt-chip`) with active gradients and dedicated glow accents for Shorts and Trending.
+* **Cinema-Grade Standalone Video Watch Page (`watch.blade.php` & `forum/video.blade.php`)**:
+  * **Theme CSS Conflict Elimination**: Completely neutralized Vikinger theme's global `button, .button { width: 100% !important; display: block !important; }` bug that previously forced action buttons (`Like`, `Share`, `Save`, `Theater`, `Options`) to stack as giant full-width vertical blocks. Buttons now display as a sleek horizontal pill toolbar (`.v-btn-pill`, `.v-btn-icon-circle`).
+  * **Resilient Autoplay Switch**: Replaced theme-conflicted Bootstrap `.form-switch` with custom `.v-custom-switch` and un-squashed text, fixing the overlapping text bug in the "Up Next" sidebar.
+  * **Smart Video Title Resolution**: Revamped `resolveVideoTitle()` in `VideoHubController` to fall back to post text or "Video by :user" instead of defaulting to generic "Video Hub".
+  * **Compact Comment Form**: Restructured the comment box with right-aligned (RTL) submit button and verified localized placeholder.
+* **100% Comprehensive Translation Key Synchronization (`lang/ar/messages.php` & `lang/en/messages.php`)**:
+  * Added all missing translation keys: `add_comment_placeholder`, `video_cat_all`, `video_cat_trending`, `video_cat_shorts`, `up_next`, `autoplay`, `comments_count`, `no_comments_yet`, `video_by_user`, `video_not_found`, `login_to_comment`, `no_description_provided`, `no_video_stream`, `just_now`, `show_more`, `show_less`, `link_copied`.
+  * Verified 100% test passing (23 tests passed, 132 assertions) across `VideoHubTest`, `VideoWatchPageTest`, `VideoHubIsolationTest`, `VideoApiTest`, and related suites.
+
+
+### Fix Comment Box Editor In Non-Forum Media Posts in `/portal` (`CommentController.php`, `master.blade.php`, `topic_comments.blade.php`)
+* **Scoped Modern Markdown Composer to Dedicated Forum Discussions (`s_type == 2`)**:
+  * Resolved an issue where non-forum media posts (photos `s_type=4`, videos `s_type=10`, audio `s_type=11,13`, clips `s_type=14`, files `s_type=12`, text statuses `s_type=100`) in the `/portal` feed incorrectly rendered the Discussion Markdown Composer (`forum-modern-reply-card`, `forum-modern-editor-box`, and Markdown toolbar) because their comments are stored under the shared forum table with `type='forum'`.
+  * Updated `CommentController::load` and `CommentController::store` to distinguish dedicated forum discussion topics (`s_type == 2` on `/t/{id}`) from media activity posts (`s_type != 2`). Media posts now cleanly render standard social activity comments (`theme::partials.activity.comments`), matching the healthy behavior of Store, Knowledgebase, and Directory posts.
+  * Added explicit `view` parameter negotiation (`view=topic_comments` for `/t/{id}` discussions vs `view=activity` for portal stream comment cards) in `master.blade.php` and `topic_comments.blade.php`.
+  * Added automated test coverage in `PortalAjaxRedesignTest` ensuring media post comments load standard activity comments without any dedicated forum composer artifacts.
+
+### Modern Discussion Forum Architecture & Zero-Reload Browsing (`/forum`, `/f{id}`, `ForumController.php`)
+* **Two-Pane Responsive Layout & Category Navigation**:
+  * Designed a two-pane desktop and responsive mobile layout matching modern community discussion standards: sticky category/tags sidebar on the left and dynamic discussion stream on the right.
+  * Added distinct, vibrant color bullets and badges to each category tag (`f_cat.color`), customizable directly from the Admin Panel.
+  * Embedded community statistics widget displaying total categories, total topics, and registered members.
+* **Ajax Discussion Stream & High-Speed Live Filtering**:
+  * Implemented instant Ajax filtering with zero full-page reloads across discussion filter tabs: **Latest Activity**, **Top** (most replied/active), **Newest**, and **Unanswered**.
+  * Added live debounced search input with instantaneous client filtering.
+  * Seamless Ajax stream pagination with a "Load More" stream loader button.
+  * Synchronized browser navigation state using HTML5 `history.pushState` for bookmarkable, shareable URLs.
+* **Modern Discussion Card Component (`discussion_item.blade.php`)**:
+  * Signature Vikinger hexagonal user avatars with real-time online status indicators and verified badges.
+  * Color-coded category tag pills, pinned badges, and locked badges.
+  * Discussion preview snippet, author metadata, and latest reply indicator ("replied X minutes ago").
+  * Clean reply counter pill badge.
+
+### Hexagonal Avatar System Integration across Forum (`discussion_item.blade.php`, `topic.blade.php`, `forum-modern.css`)
+* **Signature Hexagonal Member Avatars**:
+  * Integrated the Vikinger design system's signature hexagonal avatar components (`user-avatar small no-outline`, `hexagon-image-30-32`, `hexagon-border-40-44`, and `user-avatar-badge`) across the forum discussion stream (`/forum` and `/f{id}`) and topic discussion view (`/t{id}`).
+  * Added CSS polygon clip-path fallback (`polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)`) in both light and dark mode stylesheets (`css/forum-modern.css` and `css_d/forum-modern.css`) to guarantee instant hexagonal shaping across all browsers before canvas rendering.
+  * Connected `initHexagons()` to dynamic Ajax discussion streams, filter switching, and "Load More" pagination to ensure newly loaded cards automatically render crisp hexagonal canvas borders.
+  * Preserved online/offline presence indicators, verified member badges, and fallback handling for deleted users.
+
+### Docked/Floating Modern Discussion Composer (`discussion_composer.blade.php`, `forum-modern.js`)
+* **Floating Bottom Composer Drawer**:
+  * Built a persistent bottom drawer composer that opens instantly on "Start a Discussion" or "Reply".
+  * Supports minimizing to a compact bottom pill, toggling fullscreen mode, or docking while browsing the forum without losing unsaved drafts.
+  * Category selector, topic title input, and rich text area with live client-side Markdown preview renderer.
+  * Asynchronous Ajax submission with instant stream updates and automatic redirection.
+
+### Modern Discussion View, Comment Stream & Sticky Timeline Scrubber (`/t{id}`, `topic.blade.php`, `topic_comments.blade.php`)
+* **Post Stream Architecture & Discussion Comment Cards**:
+  * Formatted original topic card (`#post-1`) and all discussion replies as modern post cards (`#post-2`, `#post-3`, ...) with author role badges (Admin, Moderator, Member), posting date, moderation actions (Edit, Delete, Pin, Lock, Report), and verified badges.
+  * Replaced the generic social activity comments partial with a dedicated MyAds Modern Forum discussion comment stream component (`theme::forum.partials.topic_comments`).
+  * Enforced chronological order (`id` `asc`) so discussion replies read naturally from top to bottom.
+* **Threaded & Nested Comment Architecture**:
+  * Implemented true nested reply support (`parent_id`) with a visual connecting tree line (`.forum-modern-replies-tree`), compact hexagonal avatars, parent mention badge (`@ParentAuthor`), formatted content, and per-reply like and reply actions.
+  * Added automated hierarchy normalization: replying to a nested reply attaches to the root comment of that thread, guaranteeing a clean 2-level hierarchy.
+  * Added cascading deletion: deleting a parent comment cleans up child replies automatically.
+* **Modern Reply Composer Card**:
+  * Replaced the plain comment box with a dedicated Modern Reply Composer Card (`.forum-modern-reply-card`) at the base of the discussion.
+  * Added active "Replying to @username" banner with 1-click cancel button (`cancelReply`).
+  * Full Markdown Formatting Toolbar with Live Preview toggle, Emoji picker, image attachment dropzone, and primary "Post Reply" button with loading spinner.
+  * Seamless Ajax submission updating the post stream without page reloads.
+* **Sticky Timeline Scrubber Component**:
+  * Created a sticky desktop sidebar widget tracking post stream progression (`Post X of Y`).
+  * Jump to Original Post (`#post-1`) and Jump to Latest Reply buttons.
+  * Discussion metadata card showing creation date, total replies, views, and category link.
+  * **Moderator Tools Sidebar Widget (`.forum-modern-mod-tools-card`)**: Integrated a dedicated, permission-gated moderation toolset inside the sticky scrubber sidebar visible strictly to forum moderators and administrators. Provides 1-click Pin/Unpin, Lock/Unlock with real-time state badges, direct topic editing, and topic deletion with automatic redirect to the parent category.
+
+### Forum Topic Sharing, Pinned Comments & Best Answer System (`topic.blade.php`, `topic_comments.blade.php`, `ForumController.php`)
+* **Modernized Share Popover (`topic.blade.php`, `forum-modern.css`, `css_d/forum-modern.css`)**:
+  * Fixed misplaced/overlapping share popover in RTL/LTR layouts: relocated to open gracefully below the Share button (`top: calc(100% + 8px); inset-inline-end: 0;`).
+  * Integrated a 1-click **Copy Topic Link** button with animated visual confirmation ("Copied!") and fallback for non-secure contexts.
+  * Added outside-click dismissal and responsive styling supporting both light and dark modes without obscuring post content.
+* **Pinned Comment Capability (`is_pinned`, `pinned_comment_id`)**:
+  * Added the ability for the topic author OR forum moderators to pin/unpin any comment (`POST /forum/comment/{id}/pin`).
+  * Pinned comments automatically float to the top of the replies stream (`orderByDesc('is_pinned')`).
+  * Rendered distinct amber/gold badge (`.forum-modern-badge-pinned-comment`) and border highlight (`.is-pinned-comment`).
+* **Best Answer Selection (`is_best_answer`, `best_comment_id`)**:
+  * Added Modern Best Answer functionality for topic authors and forum moderators (`POST /forum/comment/{id}/best-answer`).
+  * Best answers sort to the top of the discussion, display an emerald badge (`.forum-modern-badge-best-answer`), and highlight the comment card (`.is-best-answer`).
+  * Awards reputation points (10 PTS) to the comment author and triggers an on-site notification linking directly to the solution.
+* **Comment Deletion by Comment Owner or Moderator (`topic_comments.blade.php`, `CommentController.php`)**:
+  * Added direct deletion capability allowing comment authors and forum moderators/administrators to delete comments and nested replies (`POST /comment/delete`).
+  * Displayed intuitive action buttons (`.forum-modern-delete-btn`) in both root comment actions and nested reply actions, with confirmation and smooth exit transitions.
+  * Secured server-side authorization ensuring only the comment owner, section/global moderator, or admin can delete the comment, with automatic cleanup of parent/reply associations, likes, reaction data, and topic comment counters.
+
+
+### Multi-Editor Suite for Topics & Comments (`RichTextEditorService.php`, `comments.blade.php`, `create.blade.php`, `edit.blade.php`)
+* **MyAds Markdown Live Preview Editor**:
+  * Integrated `myads_markdown` editor with a dedicated toolbar (Bold, Italic, Strikethrough, Heading, Blockquote, Inline Code, Code Block, Bullet List, Link, Emojis, and Image Upload).
+  * Built an instant client-side live preview renderer (`ForumEditor.renderMarkdown`) allowing users to preview formatted posts without roundtrips to the server.
+* **Unified Editor Parity for Comments**:
+  * Applied the same editing engine and toolbar options to the comment composer inside `comments.blade.php`, supporting markdown formatting, emoji picker, media upload, and toggleable live preview.
+* **Admin Switcher & Preservation of Existing Editors**:
+  * Preserved full support for **Quill.js** (modern WYSIWYG) and **SCEditor** (classic BBCode/WYSIWYG).
+  * Added an editor preference selector in `/admin/forum/settings` allowing administrators to choose their preferred writing editor across the forum.
+
+### Database Architecture & Category Color Picker (`2026_10_12_160000_enhance_forum_modern_architecture.php`, `AdminController.php`)
+* **Database Enhancement (Zero Data Loss)**:
+  * Enhanced `f_cat` table with `slug` and `color` columns, backfilling default palette colors across existing categories.
+  * Enhanced `forum` table with `slug`, `last_posted_at`, `last_poster_id`, and `comments_count`, safely backfilled from existing comments.
+  * Synchronized `CommentController@store` to update `last_posted_at`, `last_poster_id`, and `comments_count` upon receiving new replies.
+* **Admin Category Color Picker**:
+  * Added an intuitive color picker and hex code input to Add and Edit category modals in `/admin/forum/categories`.
+  * Displayed colored category icon boxes and hex badges in the Admin categories data table.
+
+### Interactive Drag & Drop Category Tree & Sub-Forums Architecture (`/admin/forum/categories`, `ForumCategory.php`, `AdminController.php`, `ForumController.php`)
+* **Hierarchical Sub-Forums Database & Model Architecture (`f_cat.parent_id`, `ForumCategory.php`)**:
+  * Added `parent_id` (nullable unsigned big integer with index) to `f_cat` table with clean migration `2026_10_12_190000_add_parent_id_to_forum_categories_table.php`.
+  * Added Eloquent relationships `parent()` and `children()` (`subCategories()`), alongside helper methods `scopeRoot()`, `isRoot()`, `isSubCategory()`, `depth()`, `allChildIds()`, and `getAncestors()`.
+  * Enforced server-side cycle detection preventing categories from being parented to themselves or to any of their descendants.
+* **Modern Admin Category Hierarchy Tree with AJAX Drag & Drop (`/admin/forum/categories`)**:
+  * Completely rebuilt `/admin/forum/categories` with an interactive, responsive hierarchy tree view replacing the static flat table.
+  * Native HTML5 drag-and-drop engine with real-time drop cues: drag items before, after, or directly inside another category to convert it into a nested sub-forum.
+  * Instant AJAX auto-saving via `POST /admin/forum/categories/reorder` with animated floating status toasts and zero page reloads.
+  * Added "+ Sub Forum" (Quick Add Sub-Forum) action per card, preselecting the parent category and updating modal context dynamically.
+  * Added accessible one-click "Make Root Category" button on child nodes, real-time live search filter, expand all / collapse all toggles, and view switcher between Tree and Table layouts.
+  * Protected category deletion: reassigns child sub-forums to the parent level to prevent orphaned records, with option to migrate existing topics.
+* **Public Forum Compatibility (`/forum`, `/f{id}`, `/t{id}`, `ForumController.php`, `forum-modern.css`)**:
+  * **Sidebar Sub-Forums**: Rendered indented sub-forum items under parent categories in the left navigation sidebar with connecting tree guides and active indicators.
+  * **Category Sub-Forums Grid**: Added a dedicated, color-coded Sub-Forums card grid on category pages (`/f{id}`) displaying sub-forum badges, topic counts, descriptions, and direct links.
+  * **Sub-Forum Topic Aggregation**: Parent category views automatically aggregate topic listings across the parent and all descendant sub-categories.
+  * **Multi-Level Breadcrumbs**: Updated topic and category breadcrumbs to display the complete hierarchical ancestor chain (`Home > Forum > Parent Forum > Sub-Forum > Topic`).
+  * **Hierarchical Category Selection**: Updated Discussion Composer drawer, topic creation, and edit forms with indented tree hierarchy in category select dropdowns.
+
+### Strict Forum Isolation to Dedicated Discussion Topics (`s_type = 2`)
+* **Separation of Forum Topics from Community Social Posts (`ForumTopic.php`, `ForumController.php`, `ForumApiController.php`)**:
+  * Implemented `ForumTopic::scopeForumOnly(Builder $query)` ensuring forum index streams (`/forum`), category boards (`/f{id}`), and REST API feeds strictly query topics having an associated `status` record with `s_type = 2`.
+  * Excluded all other social and media content stored in the shared `forum` table (e.g. community blog articles `s_type=100`, photo galleries `s_type=4`, videos `s_type=10`, audio tracks `s_type=11,13`, clips reels `s_type=14`, directory listings `s_type=1`, and digital products `s_type=7867`).
+  * Updated category metrics (`attachCategoryMetrics`) and index summary metrics (`$forumStats`) so topic counts, reply counts, and latest active topics strictly calculate and reflect `s_type = 2` forum discussions.
+  * Ensured `ForumController::store` and `ForumApiController::storeTopic` strictly assign `s_type = 2` to the created `Status` record when publishing new topics via the discussion composer or forum form.
+  * Added compound database index `status_tp_id_stype_idx` on `status(tp_id, s_type)` in migration `2026_10_12_170000_add_forum_status_link_index.php` for lightning-fast subqueries and zero latency.
+### Modernized Forum Discussion Feed Cards in Community Stream (`/portal`, `topic.blade.php`, `StatusActivityService.php`, `forum-activity-superdesign.css`)
+* **World-Class Forum Activity Card (`.forum-feed-card`, `topic.blade.php`)**:
+  * Completely rebuilt community forum activity post cards (`s_type == 2`) across `/portal`, member profiles, and groups with modern, high-engagement discussion card styling.
+  * Replaced legacy generic background images (`img/background_topic.jpg`) with a clean, structured discussion card layout with responsive elevation, subtle borders, and smooth hover micro-interactions.
+  * Added distinct Forum Origin chip in the post header (`forum-origin-chip`) identifying discussions seamlessly within the social stream.
+  * Integrated vibrant category pill badges featuring real-time custom category colors (`--cat-color`) and bullet dots, linking directly to `/f/{cat_id}`.
+  * Added prominent status pill badges: **Pinned** (amber/gold), **Locked** (slate), and **Solved** (emerald checkmark).
+  * Implemented rich content extraction with Markdown/HTML sanitization and an optional responsive media showcase with zoom preview.
+  * Added file attachments indicator pill (`fa-paperclip`) with dynamic file count.
+  * Built an interactive discussion metrics bar displaying views (`fa-eye`), replies (`fa-comments`), and an action CTA button ("View Discussion").
+  * **Direct Reply Deep-Linking (`#reply`)**: Connected the comment action button, replies metric badge, and comments count link to open the topic discussion directly at `#reply`, with automatic smooth scrolling and textarea focus on the discussion reply composer.
+* **Performance Optimization & N+1 Query Elimination (`StatusActivityService.php`)**:
+  * Updated `StatusActivityService::decorate` and `StatusActivityService::decorateMany` to eager-load `category` and `lastPoster` on `ForumTopic` instances linked to `s_type == 2` status records.
+  * Prevents N+1 database queries when rendering community activity feeds with mixed post types.
+* **Responsive Styling, Dark Mode & RTL Support (`forum-activity-superdesign.css`, `css_d/`)**:
+  * Authored comprehensive modern CSS rules in both light (`css/forum-activity-superdesign.css`) and dark (`css_d/forum-activity-superdesign.css`) mode stylesheets.
+  * Fixed dark-mode color tokens (`#1d2333` surface, `#293249` border, `#ffffff` title, `#9aa4bf` excerpt) ensuring seamless visual consistency.
+  * Guaranteed 100% RTL and Arabic typography alignment.
+* **Social Actions Compatibility & Testing**:
+  * Fully preserved native Vikinger activity actions (Reactions/Likes, inline commenting toggle, social sharing, post settings dropdown, and content moderation).
+  * Added feature test `test_portal_renders_modern_forum_feed_card` to `ForumModernizationTest.php` with 100% passing test assertions.
+
+### Store Product Knowledge Base UI, StackEdit Integration & Code Snippets Overhaul (`/kb`, `/kb/*`, `knowledgebase.blade.php`, `page-shell-styles.blade.php`, `kb-superdesign-formatter.blade.php`, `StoreProductKnowledgebaseUiTest.php`)
+* **StackEdit Toolbar Occlusion Fix Behind Fixed Header (`knowledgebase.blade.php`, `page-shell-styles.blade.php`)**:
+  * Resolved the critical layout issue where the StackEdit full-screen iframe editor toolbar was occluded behind the fixed top navigation bar (`class="header"`, height 80px).
+  * Implemented dynamic `adjustIframe()` in `knowledgebase.blade.php` that inspects `.header` height and dynamically applies `iframe.style.top = headerHeight + 'px'` and `iframe.style.height = 'calc(100% - ' + headerHeight + 'px)'` to the active StackEdit iframe.
+  * Added viewport `resize` listener recalculating offsets dynamically across orientation and screen size changes.
+  * Added fallback CSS declarations for `iframe.stackedit-iframe, iframe[src*="stackedit.io"]` (`top: 80px`, mobile `<= 680px` `top: 60px`) in `page-shell-styles.blade.php` and `knowledgebase.blade.php`.
+* **Compact Inline Code & Diagram Snippets Toolbar (`kb-superdesign-formatter.blade.php`, `page-shell-styles.blade.php`)**:
+  * Redesigned `.kb-snippets-toolbar` from oversized vertically-stacked full-width buttons into an ultra-compact, sleek single-line horizontal toolbar (`.kb-snippets-toolbar__items`) with `gap: 5px`.
+  * Enforced strict CSS overrides (`display: inline-flex !important`, `width: auto !important`, `height: 28px !important`, `line-height: 26px !important`, `padding: 0 10px !important`, `font-size: 0.72rem !important`) neutralizing aggressive global theme button sizing.
+  * Included 8 quick-insertion developer and documentation templates: **Mermaid** (workflow & sequence diagrams), **PHP** (service class), **Blade** (view layout), **HTML** (responsive card), **CSS** (modern component styles), **JSON** (API response payload), **Text** (logs and configuration), and **Code** (generic function).
+  * Added full Dark Mode (`body[data-theme="css_d"]`) styling with elevation hover transitions and micro-interactions.
+* **Font Awesome Brands Multi-Family Resolution (`fa-html5`, `fa-css3`, `fa-css3-alt`, `master.blade.php`, `page-shell-styles.blade.php`)**:
+  * Fixed an issue where `fa-html5` and `fa-css3` icons failed to render (showing unrendered tofu boxes `[?]`) due to Font Awesome 6/7 isolating brand icons from the Solid free font family.
+  * Updated snippet button markup to include brand font classes: `<i class="fa-brands fab fa-html5"></i>` and `<i class="fa-brands fab fa-css3-alt fa-css3"></i>`.
+  * Added universal CSS font shims in `master.blade.php`, `page-shell-styles.blade.php`, and `kb-superdesign-formatter.blade.php` mapping `.fa-html5`, `.fa-css3`, and `.fa-css3-alt` automatically to `"Font Awesome 7 Brands"` (font weight 400) and explicit `--fa` glyphs, guaranteeing resilient icon rendering regardless of class format.
+  * Preloaded `webfonts/fa-solid-900.woff2` and `webfonts/fa-brands-400.woff2` in `master.blade.php` for instant, flicker-free icon loads.
+* **100% Comprehensive Automated Feature Test Coverage (`StoreProductKnowledgebaseUiTest.php`)**:
+  * Added automated test suite assertions verifying StackEdit header offset adjusters, compact snippets toolbar DOM and CSS rules, and brand icon classes/shims.
+  * 100% test pass rate across all 23 tests (163 assertions) in `StoreProductKnowledgebaseUiTest.php`.
+
+
 # v4.6.2
 > **Major Release (Stable)** — Member Profile About Dossier & 3-Tier Privacy Architecture, Store Customer Reviews & Buyer Library, World-Class Marketplace Redesign with High-Speed Ajax Engine, Service Orders Marketplace Overhaul, Professional Social Moderation & Automated Content Quarantine, Threaded Nested Comments, and Resilient Portal Live Search with Member Avatars & Comment Deep-Linking.
 
