@@ -1,84 +1,131 @@
 # Product Knowledgebase Management
 
-The ADStn platform within the MyAds store provides a built-in “Knowledgebase” feature, to help you provide technical support and comprehensive information for your products easily and effectively using Markdown format.This feature is designed to improve your customers' experience and reduce the need for live support.
+### Introduction
+
+The ADStn platform within the MyAds store provides a powerful, built-in **Product Knowledgebase** engine designed to help sellers and publishers deliver rich documentation, user manuals, FAQs, and developer guides for their digital products and software.
+
+Operating under **v4.6.3**, the Knowledgebase features an integrated **StackEdit** Markdown editor with live preview, automated iframe header offset adjustment, compact code snippet toolbars, and Font Awesome 6 Brands support.
 
 ---
 
-### **What is the product knowledge base?**
+## 🚀 Key Features & Enhancements (v4.6.3)
 
-The knowledge base is a dedicated, independent section **for each individual product** in your store.It allows you to publish how-to articles, guides, FAQs, or any basic technical information to help buyers understand and use your products efficiently.This feature fully supports writing content in **Markdown** format, taking advantage of the `StackEdit` editor for a rich editing experience and instant preview of your content.You can format texts and add titles, lists, links, and code with great flexibility.The system also allows you to organize your articles into specific **Categories**, making it easier for users to browse and find content.
-
-### **Benefits of using the knowledge base**
-
-1. **Improving the user experience:** Providing easy and quick access to the information customers need at any time, which reduces direct technical support requests and increases their satisfaction.
-2. **Building trust and professionalism:** It reflects your interest in providing comprehensive and organized support for your products, which enhances customer confidence in your offers and services.
-3. **SEO Support:** Informative and well-organized articles contribute to improving the visibility of your products and platform in search engine results, taking advantage of the SEO engine built into MyAds.
-4. **Reduce operational effort:** Articles serve as a permanent reference for customers once they are created, saving your time and effort in answering recurring queries.
-
-### **How to access and manage the knowledge base for your products**
-
-Follow these steps to create and manage knowledge base articles for your products:
-
-1. **Log in to the control panel:** Log in to your MyAds account.
-2. **Go to the store:**
-* From the main control panel (Dashboard), go to the “Store” section.
-* Choose “My Products” to browse the list of products you have added.
-3. **Product identification:**
-* Search for the product whose knowledge base you would like to add or edit.
-* Click on the “Manage” button or the Edit icon next to the product name.
-4. **Access to the knowledge base section:**
-* Within the Product Management page, you will find a tab titled “Knowledgebase”.Click on it.
-* You will be shown a simple interface to manage articles related to this product.
-
-### **Create a new article**
-
-1. **Add a new article:** Click on the “Add New Article” button.
-2. **Determine the title:** Write a clear and concise title for the article.The title should be descriptive of the content of the article.
-3. **Choose a category (optional):** From the “Category” drop-down list, choose the appropriate category for your article.You can manage knowledge base categories from the admin dashboard in the Store section.
-4. **Writing content using Markdown:**
-* In the Content field, you can start writing your article.The interface fully supports **Markdown** and provides a `StackEdit` editor for a rich editing experience with **instant preview** of your content as you type.
-* **Examples of using Markdown:**
-* **Headings:** Use `#` for main headings, `##` for sub-headings, and so on.```markdown
-            # عنوان رئيسي
-            ## عنوان فرعي
-            ### عنوان أصغر
-            ```* **Lists:**```markdown
-            - عنصر قائمة نقطية 1
-            - عنصر قائمة نقطية 2
-            
-            1. عنصر قائمة رقمية 1
-            2. عنصر قائمة رقمية 2
-            ```* **Bold and italics:**```markdown
-            **نص عريض**
-            *نص مائل*
-            ```* **Links:**```markdown
-            [نص الرابط](http://example.com)
-            ```* **Software codes:**```markdown
-            `كود داخل السطر`
-            ```And for code blocks:```php
-            // مثال كود PHP
-            echo "مرحباً يا عالم!";
-            ```5. **Save and publish the article:** After you finish writing and formatting the content, click the “Save” or “Publish” button to make it available to buyers.
-
-### **Manage and edit existing articles**
-
-From the product's Knowledge Base section, you can:
-
-* **Edit article:** Click on the “Edit” button next to the desired article to reopen the editor and change the content, title, or category.
-* **Delete article:** Click on the “Delete” button to remove the article permanently.
-
-### **Tips for creating an effective knowledge base**
-
-* **Be clear and concise:** Use simple, clear language and avoid complexity as much as possible.
-* **Content structure:** Divide articles into subsections and clear titles for easy reading and browsing of content.
-* **Use examples and images (when applicable):** If the product requires visual explanation, you can add images or screenshots by including their direct links in your Markdown content.**We strongly recommend uploading images first using the Media Manager available in your admin dashboard** for stable, secure, and manageable links.
-* **Keywords:** Think about the words and phrases users might use to search for an issue and try to include them organically in your content, which will boost your articles' visibility in search results and benefit from MyAds' built-in SEO engine.
-* **Continuously updated:** Make sure you update your knowledge base articles regularly to reflect any changes, updates, or fixes in your products.This ensures the accuracy and usefulness of the information to customers.
-* **Category Organization:** Use clear, logical categories for your articles to make it easier to navigate and find relevant information.
-
-As an essential part of supporting your products, the Knowledge Base feature enhances user experience and provides rich resources to your customers on the ADStn platform.
+* **Integrated StackEdit Markdown Editor:** Full-featured GitHub-flavored Markdown editing with simultaneous split-screen live preview.
+* **Dynamic Header Offset Adjustment (`adjustIframe()`):** Automatically recalibrates the StackEdit iframe positioning to eliminate toolbar clipping underneath fixed platform navigation bars.
+* **Compact Single-Row Snippet Toolbars:** Streamlined, non-wrapping toolbars for inserting code fences, diagrams (Mermaid, PlantUML), alert callouts, and tables with one click.
+* **Font Awesome 6 Brands Compatibility:** Native support for all technology and brand icons (`fab fa-github`, `fab fa-markdown`, `fab fa-docker`, etc.) throughout article templates.
+* **Hierarchical KB Categories:** Organize guides into logical modules (e.g., *Installation*, *Configuration*, *Troubleshooting*, *API Reference*).
+* **Automated SEO & Searchability:** Public knowledgebase articles are indexed by search engines and benefit from structured technical article schema.
 
 ---
 
+## 1. What is the Product Knowledgebase?
+
+The knowledge base is an independent, dedicated documentation hub **for each individual product** in your store:
+
+```mermaid
+graph TD
+    Store[MyAds Store Product]
+    KB[Product Knowledgebase Hub]
+    Cat1[Category: Getting Started]
+    Cat2[Category: Advanced Configuration]
+    Cat3[Category: FAQs & Troubleshooting]
+
+    Store --> KB
+    KB --> Cat1
+    KB --> Cat2
+    KB --> Cat3
+    Cat1 --> Art1[Article: Quick Installation Guide]
+    Cat1 --> Art2[Article: System Requirements]
+    Cat2 --> Art3[Article: Setting Up Cron Jobs]
+```
+
+### Why Maintain a Product Knowledgebase?
+1. **Reduce Support Tickets:** Immediate self-service solutions prevent repetitive basic inquiries.
+2. **Increase Conversion Rates:** Prospective buyers can examine setup complexity and product capabilities before purchasing.
+3. **Establish Authority:** Well-structured documentation conveys reliability and professional engineering standards.
+
 ---
+
+## 2. Managing Knowledgebase Articles
+
+Publishers can author and manage articles directly from their seller portal:
+
+### Accessing the Knowledgebase
+1. Log in to your MyAds account.
+2. Go to **Dashboard** > **Store** > **My Products**.
+3. Locate your product and click **Manage** or the Edit icon.
+4. Select the **Knowledgebase** tab in the product navigation menu.
+
+### Creating a New Article
+1. Click **+ Add New Article**.
+2. **Title:** Enter a descriptive, searchable title (e.g., *How to configure SMTP mail delivery*).
+3. **Category:** Assign the article to an existing category or create a new one.
+4. **Markdown Content:** Author your guide using the embedded StackEdit editor.
+5. **Publish:** Save as *Draft* or publish immediately as *Public*.
+
+---
+
+## 3. The StackEdit Markdown Editor Suite
+
+The v4.6.3 editor includes specialized enhancements for writing clear technical documentation:
+
+### A. Dynamic Viewport Offset (`adjustIframe()`)
+The editor dynamically calculates viewport constraints and accounts for fixed sticky headers (such as the 80px admin navbar), ensuring all formatting toolbars, dropdowns, and preview panes remain fully visible and clickable without manual page scrolling.
+
+### B. Single-Row Quick Insert Toolbars
+Above the editor, quick-insert buttons allow one-click insertion of complex markdown syntax:
+* **Code Fences:** Pre-configured code blocks with syntax highlighting (`php`, `javascript`, `bash`, `json`, `sql`).
+* **Alert Callouts:** GitHub-style callouts (`> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`).
+* **Tables:** Pre-structured markdown tables.
+* **Diagrams:** Mermaid diagram blocks.
+
+### C. Markdown Syntax Quick Reference
+
+* **Headers:**
+  ```markdown
+  # Main Title (H1)
+  ## Section Header (H2)
+  ### Sub-topic (H3)
+  ```
+* **Alert Boxes:**
+  ```markdown
+  > [!TIP]
+  > Always back up your database before running schema migrations.
+  ```
+* **Code Blocks with Syntax Highlighting:**
+  ````markdown
+  ```bash
+  composer install --no-dev --optimize-autoloader
+  php artisan migrate --force
+  ```
+  ````
+* **Lists and Tasks:**
+  ```markdown
+  - [x] Verify PHP 8.2+ installed
+  - [x] Configure MySQL database credentials
+  - [ ] Start queue worker daemon
+  ```
+
+---
+
+## 4. Organizing with KB Categories
+
+Articles can be organized into categories managed under `/admin/store/kb-categories` or directly within the product management screen:
+
+* **Logical Ordering:** Group articles by progression (*Beginner* → *Intermediate* → *Advanced*).
+* **Icon Badges:** Assign FontAwesome 6 icons to each category to assist visual scanning.
+* **Quick Search & Filter:** The public knowledgebase interface provides an instant filter bar allowing buyers to search by keywords or browse by category without page reloads.
+
+---
+
+## 5. Knowledgebase Best Practices
+
+1. **Keep Articles Focused:** Each article should answer a single question or explain a specific process.
+2. **Use Clear Visuals:** Upload screenshots and architecture diagrams using the **Media Manager** to ensure permanent, reliable image URLs.
+3. **Regular Updates:** Review and update guides when publishing product updates or releasing new patch versions.
+4. **Leverage SEO Keywords:** Include common technical search queries naturally within article headings to boost organic discovery.
+
+---
+
 *Original Knowledge Base Source: [دليل إدارة قاعدة المعرفة للمنتجات في متجر MyAds](https://www.adstn.ovh/kb/myads:%D8%AF%D9%84%D9%8A%D9%84%20%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D9%82%D8%A7%D8%B9%D8%AF%D8%A9%20%D8%A7%D9%84%D9%85%D8%B9%D8%B1%D9%81%D8%A9%20%D9%84%D9%84%D9%85%D9%86%D8%AA%D8%AC%D8%A7%D8%AA%20%D9%81%D9%8A%20%D9%85%D8%AA%D8%AC%D8%B1%20MyAds)*

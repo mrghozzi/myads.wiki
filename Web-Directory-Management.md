@@ -1,121 +1,153 @@
-# Web Directory Management
+# Web Directory Management (Directory 2.0)
 
-This comprehensive official guide introduces the Web Directory feature in MyAds Script (v4.5.4).This guide aims to explain how to efficiently use this feature to boost website visibility, attract targeted visitors, and enable users to discover new and useful web content within organized, search engine-optimized categories.
+### Introduction
 
----
+Welcome to the official guide for the MyAds **Web Directory 2.0**, completely revamped in version **v4.6.3**. 
 
-### 1. MyAds Web Directory overview
-
-The MyAds website directory is a pivotal tool that connects website owners with their target audience and enhances their digital presence.It allows users to easily explore valuable websites and new content, while giving site owners an excellent opportunity to increase visibility, obtain valuable and reliable backlinks from a reputable platform, and attract targeted visitors to their content, which directly contributes to improving their SEO ranking and increasing their domain authority.
-
-Your system administrator can enable paid options (using PTS points or through paid subscription plans) to further boost your site's visibility within the directory, to increase interest and return on investment.
-
-**Basic technical architecture of MyAds (v4.5.4):**
-
-* **Controllers:** General directory functions are managed by `DirectoryController`, while `AdminController` functions are used to manage the supervisory aspect via the control panel.
-* **Models:** Data for listed locations is stored in the `Directory` model, and categories are managed via the `DirectoryCategory` model.
-* **Listed site URL path:** The URL of the listed site follows an organized path within the system (example: `/directory/view/{slug}` or `/directory/{id}/edit`), providing clean, SEO-friendly URLs.
-* **SEO Engine:** Directory pages take advantage of MyAds' central SEO engine (`SeoManager`) to optimize meta titles and descriptions and incorporate structured data, which increases their chances of appearing in search results.
-
-**The main objectives of the website directory:**
-
-* **For users:** Providing a reliable and organized source for discovering new sites related to their interests, with ease of searching and browsing.
-* **For website owners:** Giving them a platform to present their sites, obtain valuable backlinks, increase targeted visits to their content, and thus improve their ranking in search engines (SEO).
+Directory 2.0 transforms the legacy link directory into a modern, **Product Hunt-grade discovery hub** designed to connect innovative web platforms, SaaS tools, blogs, and online services with targeted audiences while driving domain authority and high-reputation backlinks.
 
 ---
 
-### 2. For website owners: Add a new website to the directory
+## 🚀 Key Innovations in Directory 2.0 (v4.6.3)
 
-If you own a site and want to add it to the MyAds site directory to increase its visibility and boost its SEO, follow these steps:
-
-1. **Access to the Add Site page:**
-* After logging in, you can access the Add a New Site page via the user's main menu or by going directly to the link: `/directory/create`.
-
-2. **Fill out the required site data accurately:*** **Website URL:** Enter the complete and accurate link to your site (example: `https://www.yourdomain.com`).Make sure the link is correct to ensure proper access for visitors and to avoid broken links that harm the SEO rating of your site and the platform.
-* **Website Title:** Write an attractive and concise name that clearly expresses the content of your site.The title should be accurate and relevant to the content to enhance user experience and SEO effectiveness.
-* **Website Description:** Provide a clear and detailed description of the content of your site and the value it provides.Make sure that the description is unique, not copied, written professionally, and attractive to potential visitors.**Use relevant keywords naturally and thoughtfully in your description to enhance your site's discoverability in the directory and to effectively contribute to improving your site's search engine ranking (SEO) by providing rich context for your backlink.**
-* **Category:** Choose the most appropriate category for your site from the available list (such as: “Technology,” “Health,” “News”).Choosing the right category helps users find your site easily and increases the effectiveness of listing your site in the right context for more targeted and powerful backlinks.
-* **Keywords:** Enter main keywords that accurately describe your site, separated by a comma (example: `programming, web development, Laravel`).These words help users find your site through the search function in the directory, **and enhance search engines’ understanding of the content of your site page within the directory, which improves its appearance in search results.**
-
-3. **Submit request and review:**
-* After reviewing all the data and ensuring that it is correct, click the “**Submit**” or “**Add**” button.
-* The status of the site will initially be set to `Pending` in the `Directory` form.Your site will be reviewed by MyAds administrators.Once approved, its status will be updated to `approved' and published in the directory to be visible to the public.This process may take some time.
-
-**Tips to increase the chance of your site being accepted:**
-
-* Make sure that your site is effective, working properly, and is not under construction or containing inappropriate content or violating the platform’s policies.
-* Provide a unique, professionally written, SEO-optimized description, and avoid copying and pasting from other sources.
-* Accurately choose the most appropriate category for your site's content to ensure its correct placement and effectiveness of backlinks.
+* **Atomic Upvoting Engine:** Real-time upvoting (`POST /directory/{id}/upvote`) with instant micro-animations, dynamic counter updates, and per-user vote state management.
+* **Embeddable Dynamic SVG Badges:** Site owners can display a live, dynamically generated SVG badge (`/directory/{id}/badge`) on their websites showcasing real-time upvotes and ranking on MyAds.
+* **Domain Ownership Claim Verification:** Automated meta-tag verification (`<meta name="myads-verification" content="...">`) allowing creators to prove ownership and unlock verified badges.
+* **Faceted Pricing & Platform Filters:** Filter listings effortlessly by pricing model: **Free**, **Freemium**, **Paid**, **Subscription**, or **Open Source**.
+* **Modern Discover Control Bar:** Clean single-row filter bar supporting multi-criteria sorting: **Trending**, **Most Upvoted**, **Newest**, and interactive category chips.
+* **Rich Snippets & SEO Engine:** Full Schema.org `SoftwareApplication` and `WebSite` JSON-LD markup, dynamic Open Graph cards, and clean canonical slugs (`/directory/view/{slug}`).
 
 ---
 
-### 3. For users: Browse the site directory and discover what's new
+## 1. Technical Architecture & Routing
 
-You can use the MyAds site directory to discover new and useful sites easily and effectively:
+Directory 2.0 is powered by optimized Eloquent models and clean RESTful routes:
 
-1. **Access the guide:**
-* Go to the main site directory page via the link: `/directory`.
+```
+┌─────────────────────────────────────────────────────────────┐
+│                 DIRECTORY 2.0 ARCHITECTURE                  │
+├───────────────────────┬───────────────────┬─────────────────┤
+│ Route Path            │ Controller Action │ Purpose         │
+├───────────────────────┼───────────────────┼─────────────────┤
+│ /directory            │ DirectoryController@index   │ Discovery & Filters│
+│ /directory/view/{slug}│ DirectoryController@show    │ Detail & Upvotes   │
+│ /directory/create     │ DirectoryController@create  │ Submit New Website │
+│ /directory/{id}/upvote│ DirectoryController@upvote  │ Atomic AJAX Upvote │
+│ /directory/{id}/badge │ DirectoryController@badge   │ Dynamic SVG Badge  │
+│ /directory/{id}/claim │ DirectoryController@claim   │ Meta Tag Verify    │
+│ /admin/directory      │ AdminController@directory   │ Admin Moderation   │
+└───────────────────────┴───────────────────┴─────────────────┘
+```
 
-2. **Browse by categories:**
-* On the Site Directory page, you will find an organized list of different categories.
-* Click on the category of interest to view all sites listed under it.
-
-3. **Search for sites:**
-* Use the search bar available on the directory page to search for specific sites using keywords or part of the site address.
-
-4. **View site details and visit it:**
-* Click on the title of any site in the list to view its full details, including a description and site link.
-*You can then click on the link to visit the site directly.
-
----
-
-### 4. For administrators: Manage and control the site directoryAs a MyAds system administrator, you have full authority to manage the site directory to ensure its quality and effectiveness.This feature is controlled primarily via `AdminController`, and uses the `Directory` and `DirectoryCategory` data models to store information.You can access these features through the Admin Panel.
-
-1. **Access to directory management:**
-* Log in as administrator.
-* Go to the Admin Panel and then to the “Directory” section.The direct path is: `/admin/directory`.
-
-2. **Reviewing site requests:**
-* You will find a list of pending sites (Status: `Pending`) that need review.
-* Review each site carefully: make sure the site is working properly, that its content is appropriate and does not violate platform policies, and that its description is unique and not copied to ensure directory quality and improve SEO for the platform as a whole.
-* **Approve:** If the site meets the conditions, click “**Agree**”.This will change the status of the site in the `Directory` form to `approved`, making it visible to the public in the directory.
-* **Reject:** If the location is not suitable, click “**Reject**”.This will change the site status to `rejected`.We recommend providing a brief reason for rejection if the system supports user notifications, to increase transparency and improve the experience of website owners.
-
-3. **Editing and deleting websites:**
-*You may edit any published site to correct errors or update information, ensuring the accuracy of directory data.
-* You can delete sites that are no longer working (Broken Links) or that violate site policies, keeping the directory clean and preventing the platform's SEO from deteriorating due to broken links or inappropriate content.
-
-4. **Categories Management:**
-* Go to the “**Categories**” section under Directory Management.The direct path is: `/admin/directory/categories`.It is controlled via the `DirectoryCategory` model.
-* **Add a new category:** You can add new categories to better organize the directory and cover broader areas.
-* **Edit Categories:** Update the category names or order to make browsing easier.
-* **Delete Categories:** Delete unused or duplicate categories to maintain a clear and organized directory structure.
-
-**The importance of active supervision:**
-
-* Continuous supervision ensures the quality of the content in the guide and makes it a reliable and effective source for users.
-* Helps maintain a positive user experience and encourages further interaction and contribution to the guide.
-* It prevents broken links and inappropriate content, which enhances the SEO power of the platform as a whole, as broken links harm search engines’ assessment of the site’s reliability and negatively affect the user experience.
+* **Core Models:** `Directory` (listings, upvote counts, verification status), `DirectoryCategory` (hierarchical categories), `DirectoryUpvote` (user vote tracking), and `DirectoryClaim` (ownership audit trail).
+* **SEO Engine:** Deeply integrated with `SeoManager` for automatic title/description rendering, Open Graph meta tags, and structured data.
 
 ---
 
-### 5. Optimization Tips
+## 2. Browsing & Community Discovery
 
-To get the most out of the MyAds site directory, here are some important tips:* **For website owners (presenters):**
-* **An accurate, engaging, SEO-optimized description:** Write a unique description that highlights the value and benefits of your site, while naturally including relevant keywords to improve your site's discoverability within the directory and in search engines.This enhances the quality of the backlinks you get and their value to SEO.
-* **Choose the correct category carefully:** This helps users find your site easily and enhances the credibility of the listing and the effectiveness of the backlinks your site receives, which reflects positively on your site’s ranking in search engines.
-* **Update information regularly:** If the URL or description of your site changes, update it immediately in the directory to ensure the accuracy of the information and avoid broken links that harm your site’s reputation and user experience, and negatively affect SEO.
+Users can explore curated web applications and platforms using modern discovery ergonomics:
 
-* **For officials (managers):**
-* **Organizing and structuring categories:** Maintain a logical, straightforward, and uncomplicated category structure.Avoid excessive branching or overlapping categories that may confuse users and reduce browsing effectiveness.This supports easy content discovery and contributes to good SEO.
-* **Periodic review of content:** Review active sites periodically to ensure that they are still working and that their content is appropriate.Remove broken links and inactive sites regularly to maintain the quality of the directory and improve its SEO, as broken links harm the search engine rating of the platform as a whole.
-* **Encouraging interaction and contribution:** Encourage users to add their sites and share the site directory to increase its content and expand its scope, which benefits the platform and users in terms of diverse content and strong links.
+1. **Discover Control Bar:**
+   * **Sort Options:** Toggle between **Trending** (recent upvote velocity), **Most Upvoted** (all-time popularity), and **Newest** (recently approved listings).
+   * **Category Pills:** Horizontal scrollable category badges for instant filtering without full page reloads.
+   * **Pricing Facets:** Filter immediately by pricing tiers (**Free**, **Freemium**, **Paid**, **Open Source**).
+2. **Community Upvoting:**
+   * Any authenticated member can click the Upvote chevron on listing cards or detail pages.
+   * The button animates dynamically, increments the counter immediately via AJAX (`POST /directory/{id}/upvote`), and stores the vote state. Clicking again toggles/retracts the vote.
+3. **Responsive Cards:**
+   * Visual website screenshots, category tags, pricing badges, verified owner badges, and direct external visit buttons.
+
+---
+
+## 3. Submitting a Website (For Creators)
+
+Listing a website or digital product in Directory 2.0 gives creators valuable exposure and high-quality backlinks:
+
+1. **Access Submission Form:** Navigate to `/directory/create` (or click **+ Submit Website** in the directory header).
+2. **Enter Website Details:**
+   * **Website URL:** Full canonical URL (e.g., `https://myawesomeapp.com`).
+   * **Title & Tagline:** A concise, punchy title and 1-line hook.
+   * **Description:** Comprehensive markdown or plain text description highlighting key features and value propositions.
+   * **Category:** Primary directory classification (e.g., Technology, E-Commerce, Developer Tools, Marketing).
+   * **Pricing Model:** Choose from Free, Freemium, Paid, Subscription, or Open Source.
+   * **Keywords / Tags:** Comma-separated search terms for enhanced indexability.
+   * **Logo / Banner Image:** Upload a clear logo or promotional screenshot.
+3. **Submission & Moderation:**
+   * New listings are submitted in `Pending` status.
+   * Platform administrators review submissions to ensure high quality and safety before publishing them as `Approved`.
 
 ---
 
-### 6. Conclusion
+## 4. Domain Ownership Claim & Verification
 
-The MyAds Site Directory is a powerful tool to increase site visibility and discover new and useful content.We hope this guide has helped you understand how to use it and manage it effectively to get the most out of this unique feature.
+Creators can claim their listing to earn a prestigious **Verified Owner** green badge on Directory 2.0:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Owner as Website Owner
+    participant Dir as MyAds Directory (/directory/{id}/claim)
+    participant External as Creator's Website (HTML Head)
+    participant Bot as MyAds Verification Checker
+
+    Owner->>Dir: Request ownership verification token
+    Dir-->>Owner: Generates unique token: MYADS-VERIFY-XXXX
+    Owner->>External: Inserts <meta name="myads-verification" content="MYADS-VERIFY-XXXX">
+    Owner->>Dir: Clicks "Verify Ownership Now"
+    Dir->>Bot: Dispatches HTTP request to Creator's homepage
+    Bot->>External: Fetches <head> and parses meta tags
+    alt Meta Tag Matches Token
+        Dir->>Dir: Set is_verified = true, link user_id as owner
+        Dir-->>Owner: Success! "Verified Creator" badge activated
+    else Meta Tag Not Found
+        Dir-->>Owner: Error: Verification tag missing or incorrect
+    end
+```
 
 ---
+
+## 5. Embeddable Dynamic SVG Badges
+
+Website owners can celebrate their ranking and encourage their visitors to support them on MyAds by embedding live SVG badges:
+
+### SVG Badge Endpoint
+```http
+GET /directory/{id}/badge?theme=dark
+```
+
+### Supported Embed Snippets
+Creators can copy these snippets directly from their listing's share drawer:
+
+* **Markdown (For GitHub READMEs & Docs):**
+  ```markdown
+  [![Featured on MyAds Directory](https://yourdomain.com/directory/42/badge)](https://yourdomain.com/directory/view/my-app)
+  ```
+* **HTML (For Websites & Landing Pages):**
+  ```html
+  <a href="https://yourdomain.com/directory/view/my-app" target="_blank" rel="noopener">
+    <img src="https://yourdomain.com/directory/42/badge?theme=dark" alt="Featured on MyAds Directory" width="220" height="54">
+  </a>
+  ```
+
+The badge dynamically renders SVG vectors displaying the official MyAds logo, the total upvote count, and the platform ranking.
+
+---
+
+## 6. Administration & Directory Moderation
+
+Platform administrators manage Directory 2.0 via `/admin/directory`:
+
+1. **Pending Approvals Queue:**
+   * Review submitted website URLs, descriptions, and categories.
+   * One-click **Approve** (publishes listing and notifies creator) or **Reject** (with optional feedback reason).
+2. **Category Management (`/admin/directory/categories`):**
+   * Create, edit, reorder, or delete directory categories and icon classes (FontAwesome 6).
+3. **Ownership Verification Audits:**
+   * Monitor claimed websites, manually grant/revoke verified status, or re-verify broken sites.
+4. **Link Health Checker:**
+   * Regularly prune broken links (404/500 HTTP responses) to maintain domain reputation and superior SEO authority.
+
+---
+
 *Original Knowledge Base Source: [دليل استخدام وإدارة دليل المواقع (Web Directory) في MyAds](https://www.adstn.ovh/kb/myads:%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D8%B3%D8%AA%D8%AE%D8%AF%D8%A7%D9%85%20%D9%88%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D9%85%D9%88%D8%A7%D9%82%D8%B9%20%28Web%20Directory%29%20%D9%81%D9%8A%20MyAds)*

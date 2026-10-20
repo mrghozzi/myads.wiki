@@ -64,6 +64,7 @@ Explore all 10 core documentation categories containing 75+ comprehensive guides
 | Chronological Feed Mode Performance | [Chronological-Feed-Mode-Performance](Chronological-Feed-Mode-Performance) |
 | Private Messaging System | [Private-Messaging-System](Private-Messaging-System) |
 | Short Clips Video System | [Short-Clips-Video-System](Short-Clips-Video-System) |
+| Video Hub & Cinema Watch Guide | [Video-Hub-and-Cinema-Watch-Guide](Video-Hub-and-Cinema-Watch-Guide) |
 | News Articles Interaction | [News-Articles-Interaction](News-Articles-Interaction) |
 | Pinned Posts Guide | [Pinned-Posts-Guide](Pinned-Posts-Guide) |
 | Reactions System Guide | [Reactions-System-Guide](Reactions-System-Guide) |

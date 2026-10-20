@@ -1,100 +1,122 @@
-# Forums Content Administration
+# Forums Content Administration (Forum 2.0 Architecture)
 
-This guide aims to provide MyAds platform administrators (version **v4.5.2**) with the knowledge necessary to manage forums and content effectively, to ensure a safe and organized environment that promotes constructive interaction between users and contributes to the growth of the ADStn community.
+### Introduction
 
----
+This comprehensive guide is designed for MyAds platform administrators and community moderators operating on version **v4.6.3**. 
 
-### 1. Overview of the forums system in MyAds
-
-MyAds' forum system is an essential foundation for building an interactive community, allowing ADStn members to exchange ideas and experiences in a structured and supportive environment.The system provides the following features:
-* **Creating and discussing topics:** Topics are managed within organized categories, represented by models (**`ForumTopic`** Model) and (**`ForumCategory`** Model).
-* **Interaction via comments and posts:** The **`ForumComment`** Model is used to manage all comments and replies within topics, with drastic performance improvements to eliminate N+1 queries in comments, ensuring faster browsing.
-* **Supporting discussions with attached files:** Organized via the form (**`ForumAttachment`** Model).All attachments are also managed centrally via **Media Manager** in the control panel, providing comprehensive control over uploaded files.
-* **Content Formatting:** Full support for **Markdown** formatting of topics using **`ContentFormatter`**, as well as a security improvement for BBCode links (`[url=...]`) to ensure users are not directed to malicious sites via blocked links.
-* **Improved statistics and interaction:** Provides dynamic forum statistics, a “Contributions” (replies) column in category lists, and an accurate display of thread view counters.
-
-While the forum front-end handles general user interactions (with **`ForumController`** and **`theme::`** templates), the comprehensive administration control panel (which uses the **`admin::`** views) enables you to have full control over the forum's structure and content.These permissions ensure quality discussion and adherence to MyAds Community Standards.Most forum management is managed through **`AdminController`** in the control panel.
+In v4.6.3, the forum engine underwent a massive architectural transformation (Forum 2.0), introducing streamlined routing, zero-reload AJAX discussion streams, a floating composer drawer, multi-editor suites, and an interactive drag-and-drop category tree.
 
 ---
 
-### 2. Forum Categories Management
+## 🚀 Key Innovations in Forum 2.0 (v4.6.3)
 
-Forum categories are the backbone for organizing topics.You can easily manage it from the administration dashboard.
-
-#### Access to category management:
-1. Log in to the administration control panel.
-2. From the side menu, go to the **Community** section.
-3. Choose **Forums**, then click on **Categories** option.You will be shown a list of all current categories in the forum.#### Create a new category:
-1. From the Manage Categories page, click on the **Add New Category** button.
-2. Fill in the required fields:
-* **Name:** The display name of the category (example: "General Discussions", "MyAds Scripts Technical Support").
-* **Description:** A brief description explaining the purpose of the category.
-* **Order:** A numeric value that specifies the order in which a category appears in the forum list.
-* **Visibility:** Specify who can see this category.This setting is stored in the `visibility` field of the form **`ForumCategory`**, and has the following values:
-* **Public (Public / value `0`):** Visible to all site visitors, including unregistered ones.
-* **Registered Only / value `1`):** Visible to registered members who are logged in.
-* **Moderators Only (value `2`):** Visible only to designated forum moderators.
-3. Click **Save** button to add the category.
-
-#### Edit and delete categories:
-From the list of categories, you can click on the **Edit button** to change the data of any existing category.To delete a category, click the **Delete] button.
-**Important Note:** Deleting a category will permanently delete all topics, comments, and attached files associated with it.Therefore, please be very careful when taking this action.
+* **Streamlined Modern Routing:** Clean, compact URLs for categories and discussions:
+  * Index: `/forum`
+  * Categories: `/f{id}` or `/f{id}-{slug}` (e.g., `/f1-general-announcements`)
+  * Topics: `/t{id}` or `/t{id}-{slug}` (e.g., `/t42-welcome-to-v463`)
+* **Interactive Drag-and-Drop Category Tree (`/admin/forum/categories`):** AJAX-powered nesting and reordering for categories and sub-forums without manual numeric order input.
+* **Zero-Reload Discussion Streams:** Instant AJAX filters: **All Discussions**, **Unanswered**, **Solved**, **Pinned**, and **Following**.
+* **Floating / Docked Composer Drawer:** Bottom-anchored composer with live Markdown preview that stays accessible as users scroll through topics.
+* **Sticky Scrubber Timeline:** Vertical progress scrubber for long discussions allowing readers to jump to specific dates or reply numbers.
+* **Multi-Editor Suite:** Seamless support for **MyAds Markdown** (default), **Quill.js Rich Text**, and **SCEditor BBCode**.
+* **Emerald "Best Answer" Solution:** Mark accepted solutions with automated PTS rewards and featured placement at the top of the discussion.
+* **Colored Category Badges:** Custom hex colors and FontAwesome icons for instant visual category recognition.
 
 ---
 
-### 3. Forum Topics Management
+## 1. Forum Categories Administration (`/admin/forum/categories`)
 
-Topics represent the core user-generated content within each category across the front-end of the platform.Moderators can moderate these topics to ensure they adhere to community standards.
+Categories provide the hierarchical foundation for all community discussions. In v4.6.3, category management features an AJAX drag-and-drop tree:
 
-#### Show topics:
-* Users can browse and view topics from the forum front-end, which is managed by **`ForumController`** and displayed via the **`theme::forum.topics`** template.
-* As a moderator, you can also review a list of topics from the admin dashboard by going to **Community** > **Forums** > **Topics**.This section provides a quick overview of active threads and their status. This interface is primarily managed by **`AdminController`**.
+```mermaid
+graph TD
+    Root[Forum Categories Root]
+    Cat1[Announcements & Updates - Color: #3B82F6]
+    Cat2[Support & Helpdesk - Color: #10B981]
+    Sub1[Bug Reports - Subforum of Cat2]
+    Sub2[Feature Requests - Subforum of Cat2]
+    Cat3[General Discussion - Color: #8B5CF6]
 
-#### Pinning Topics:
-Pinning a topic makes it appear at the top of the list of topics within its category, making it perfect for important announcements or instructions that everyone should see.The pin status is stored in a custom field (`is_pinned`) inside the form **`ForumTopic`**.
-1. From the admin dashboard, find the theme you want to install.
-2. Click on the **Pin” button** next to the topic to activate or deactivate it.
+    Root --> Cat1
+    Root --> Cat2
+    Cat2 --> Sub1
+    Cat2 --> Sub2
+    Root --> Cat3
+```
 
-#### Locking Topics:
-Locking a topic prevents users from adding new comments to it.This feature is useful for topics on which discussion has ended, or those that require temporary closure.The lock state is stored in a custom field (`is_locked`) inside the form **`ForumTopic`**.
-1. From the admin dashboard, find the topic you wish to lock.
-2. Click on the **Lock button** next to the topic to activate or deactivate it.
+### Accessing Category Management
+1. Log in to the Admin Dashboard.
+2. From the sidebar navigation, navigate to **Community** > **Forums** > **Categories** (`/admin/forum/categories`).
 
-#### Delete topics:
-You can delete any topic deemed offensive or inappropriate from the administration control panel.
-1. From the admin dashboard, find the topic you want to delete.
-2. Click on the **Delete] button next to the topic.
+### Adding or Editing a Category
+Click **Add New Category** (or the Edit icon on an existing item) to configure:
+* **Name & Slug:** Human-readable title and SEO-friendly slug.
+* **Parent Category:** Select a parent category to create a nested sub-forum, or leave as root.
+* **Description:** Informative summary displayed under the category banner.
+* **Accent Color:** Hex color picker (e.g., `#3B82F6`) used for category tags and header accents.
+* **Icon Class:** FontAwesome 6 icon class (e.g., `fas fa-bullhorn`, `fas fa-life-ring`).
+* **Visibility Level (`visibility` field in `ForumCategory`):**
+  * `0` — **Public:** Visible to all visitors including anonymous guests.
+  * `1` — **Members Only:** Accessible only by logged-in, authenticated members.
+  * `2` — **Moderators & Staff Only:** Private section restricted to administrative team.
 
----
-
-### 4. Supervising content and appointing moderators
-
-Effective moderation is the cornerstone of building a healthy and engaging forum environment.#### Dealing with comments and posts:
-*You can review individual comments and posts from the forum front-end.
-* If there is content that violates the forum rules, you can use the **Delete” option available next to the violating comments and posts directly from the topic interface or the administration control panel.
-* MyAds relies on a reporting system (**`Report`** Model) to enable users to report violating content.You can review these reports from your administration dashboard via **Community** > **Reports**, and take appropriate action based on the nature of the violation.
-
-#### Assigning moderator roles (Forum Moderators):
-You can designate specific members to be forum moderators, which helps distribute moderation tasks.Administrator roles and permissions are managed via MyAds' access control system (ACL), which uses the **`SiteAdmin`** template to specify permissions.These permissions are managed by **`AdminAdminsController`**, with access verified via **`AdminAccessService`**.
-1. From the administration control panel, go to the **Security** menu.
-2. Choose **Admins**.Here, you can add new users as administrators and define the scope of their permissions.
-3. To enable a user to moderate forums, he or she must be granted access to the **Community** domain within the ACL settings in the system.
-4. Moderators who are granted access to the `community` domain ACL will be able to pin and lock topics, as well as delete comments and topics directly from the forum interface or admin dashboard.
-
----
-
-### 5. Best practices for managing forums
-
-* **Set Clear and Accessible Rules:** Clearly define your forum rules in a pinned thread, or by creating a dedicated page (using **`PageController`**) that is easily accessible, to ensure all users understand what is and is not acceptable behavior.
-* **Be active and interactive:** Regularly participate in discussions, answer user inquiries, and encourage active participation to build a vibrant community.
-* **Ongoing Moderation:** Monitor the forum on a regular basis to quickly and effectively deal with any violating content or inappropriate behavior.
-* **Take advantage of visibility features:** Use the “Loggers Only” or “Admins Only” options for categories that require a higher level of control or privacy, or that target specific categories of users.
-* **Welcoming new users:** Encourage new members to introduce themselves and contribute to the community, and provide them with the necessary support to begin their interactions.
-* **Category and Topic SEO Optimization:** Use clear, relevant category names and topic titles containing keywords to improve the visibility of your forums in search engine results, leveraging MyAds' central SEO engine (**`SeoManager`**) whose settings are managed via **`AdminSeoController`**.
-
-By following this guide and recommended practices, you'll be able to manage your MyAds communities efficiently and effectively, building a strong, supportive community for your platform.
+### Drag-and-Drop Reordering
+Simply grab any category row by its handle and drag it vertically to reorder, or indent slightly to nest it as a sub-forum. The hierarchy and order are updated asynchronously via AJAX.
 
 ---
 
+## 2. Topic & Content Moderation
+
+Moderators can oversee topics both from the frontend topic interface and the admin panel (`/admin/forum/topics`):
+
+### A. Topic Controls
+* **Pinning Topics (`is_pinned`):** Pinned topics remain anchored at the top of category lists and the `/forum` stream. Ideal for platform rules, major updates, and tutorials.
+* **Locking Topics (`is_locked`):** Disables the reply composer for standard users while keeping the discussion readable. Useful for resolved inquiries or expired events.
+* **Moving Topics:** Easily change a topic's assigned category if an author posted in the wrong section.
+* **Deleting Topics:** Soft-deletes or permanently purges violating content and associated replies.
+
+### B. Emerald "Best Answer" Resolution
+For support and question topics:
+1. The topic author or any moderator can click **Mark as Best Answer** on any helpful comment.
+2. The selected reply is duplicated to the top of the discussion directly beneath the original post with an emerald **✓ Best Answer** banner.
+3. The answer author is automatically credited with bonus PTS points via `PointLedgerService`.
+4. The topic receives a **Solved** status badge in the community stream.
+
 ---
+
+## 3. The Multi-Editor Suite
+
+To accommodate different writing styles and formatting preferences, Forum 2.0 provides three distinct editor engines:
+
+| Editor Engine | Best Used For | Supported Formatting |
+| :--- | :--- | :--- |
+| **MyAds Markdown** (Default) | Technical discussions, code snippets, keyboard shortcuts | Markdown, GFM tables, code fences, blockquotes |
+| **Quill.js Rich Text** | General users, rich formatting, inline images | WYSIWYG, bold/italic, colors, lists, hyperlinks |
+| **SCEditor BBCode** | Classic bulletin board users | BBCode tags (`[b]`, `[quote]`, `[code]`, `[url]`) |
+
+Users can select their preferred editor in **Profile Settings** or switch on the fly within the composer drawer.
+
+---
+
+## 4. Discussion Scrubber & Reading Navigation
+
+For threads with dozens or hundreds of replies, Forum 2.0 includes a sticky timeline scrubber:
+
+* **Sticky Scrubber Bar:** Anchored to the right side of the screen on desktop viewports.
+* **Jump to Date / Post Number:** Dragging the scrubber indicator smoothly scrolls the viewport to that exact position without pagination reloads.
+* **Back to Top / Jump to Reply:** One-click shortcuts to jump straight to the original post or down to the reply drawer.
+
+---
+
+## 5. Security, Anti-Spam & Moderation Permissions
+
+Forum 2.0 is secured by the central MyAds Security Shield:
+
+* **Link Censorship (`ContentFormatter`):** Automatically checks all posted URLs against the platform's blocked domains list in `/admin/security`. Blocked links are stripped of their hyperlink tags.
+* **Flood & Rate Limiting:** Prevents bot comment flooding by enforcing configurable cooldown intervals between consecutive posts.
+* **Report Escalation:** Community flags submitted via the Report button are routed straight to `/admin/community/reports` with direct moderator triage actions (Dismiss, Warn User, Delete Content).
+* **Moderator Permissions:** Delegated via the ACL system (`SiteAdmin` with `community` domain privileges).
+
+---
+
 *Original Knowledge Base Source: [دليل إدارة المنتديات والمحتوى في MyAds (الإصدار v4.3.4)](https://www.adstn.ovh/kb/myads:%D8%AF%D9%84%D9%8A%D9%84%20%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%AA%D8%AF%D9%8A%D8%A7%D8%AA%20%D9%88%D8%A7%D9%84%D9%85%D8%AD%D8%AA%D9%88%D9%89%20%D9%81%D9%8A%20MyAds%20%28%D8%A7%D9%84%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1%20v4.3.4%29)*

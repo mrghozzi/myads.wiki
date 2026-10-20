@@ -1,65 +1,107 @@
-# Short Clips Video System
+# Short Clips Video System (Clips 2.0)
 
 ### Introduction
 
-Welcome to the MyAds **Clips** system guide!This feature is a vital component of our integrated ad exchange and social network platform, and aims to enable you to easily create and share short, engaging videos with your community.Whether you want to showcase your skills, document special moments, or deliver quick and intense educational content, short clips provide an excellent visual way to express and interact.The system supports seamless creation and display of clips via the responsive web interface and native MyAds mobile app (developed using Flutter 3.27+), ensuring your content reaches a wide audience and providing a rich, comprehensive user experience under MyAds version **v4.5.2**.
+Welcome to the MyAds **Clips 2.0** video system guide! Originally introduced in earlier releases and completely re-engineered in **v4.6.3**, the Clips ecosystem is an enterprise-grade, high-engagement vertical short video platform integrated seamlessly into the MyAds social network and advertising exchange.
 
-## 1. Create short clips
-
-You can easily create and upload your short clips across the platform, whether through the web interface or the MyAds mobile app:
-
-### A.Via the web interface
-
-1. **Access the post builder:** From the **Home Feed (Community Feed)** page, look for the “What's on your mind?” field.Or click the "Create a new post" button.
-2. **Choose to upload video:** Click on the **Upload Video** or **Multimedia** icon that appears within the post creator options.This option will upload your short video clip (categorized as `s_type=14`).
-3. **Upload Clip:** Choose the short video file you would like to share from your computer.
-* **Important Note:** The video clip must adhere to the settings specified by the site administration regarding the maximum size and supported file types.MyAds supports popular video formats such as MP4 and WebM to ensure optimal compatibility.
-4. **Add details:** Write an attractive and concise description of your clip.Use relevant **Hashtags** to increase exposure (e.g. `#Short_Clips`, `#MyAdsClips`), and you can tag other users using **@Mentions** to link them to your content.
-
-### b.Via native MyAds mobile app (Flutter)
-
-**Clips** built into MyAds (Flutter) provides a seamless and optimized experience for creating short video content right from your phone:
-
-1. **Open the application:** Launch the MyAds application on your smart device (Android/iOS).
-2. **Create content button (+):** Look for the content creation button (`+`), which is usually located in the bottom or top navigation bar of the app.
-3. **Choose “Short Clip” or “Video”:** Choose this option to open the interface for recording or uploading short clips.
-4. **Record or Upload:** You can either record a new video directly using your phone's camera, or choose a pre-existing clip from your photo gallery.
-5. **Publishing:** After adding the description and **Hashtags**, publish your clip for the MyAds community to see.
-
-## 2. Share and publish short clips
-
-Once you've created your short, it's time to share it to maximize its reach and impact:1. **Privacy Settings:** When publishing the clip, you can select the appropriate privacy level.Short clips follow your profile's general privacy settings (**Public**, **Followers Only**, or **Private**).Note that profiles set to “for followers only” or “private” will automatically add a `noindex, nofollow` tag to the clip post’s Meta data to prevent search engines from indexing it, ensuring that the content is kept private.
-2. **Description and Hashtags:** Write a clear and concise description that reflects the content of the clip.**Hashtags** are essential to increase the discoverability of your clip by interested users;For example, if your section is about 'SEO tips', use `#SEO_Tips` and `#SEO_Optimization`.
-3. **Mention Users (@Mentions):** If your clip is about or includes specific users, you can tag them so they can be notified, expanding the reach of your content.
-4. **Promoted Posts:** To increase views of your short clips and enhance their reach, you can use the **Promoted Posts” system** in exchange for **PTS** points to ensure they reach a wider audience within the **Main Feed (Community Feed)**.
-
-## 3. Interact with short clips
-
-Engagement is at the core of the MyAds social experience, and is a key part of the short clip system:
-
-1. **Advanced viewing and interaction:** Short clips appear within the **Main Feed (Community Feed)** and on their dedicated Short Clips page (`/clips`).When you click on any clip, it will open in the **Immersive Clips Viewer** for an enhanced and innovative viewing experience.This experience is characterized by several elements:
-* **Attractive profiles:** Users' profile photos appear on sections in a stylish hexagon design, with active status indicators and verified badges, reflecting the modern UI (Glassmorphism) in MyAds v4.5.2.
-* **Improved readability:** Long section descriptions are automatically truncated with a “Show more/Show less” option to improve readability and avoid distraction.
-* **Precise sharing:** The URL updates dynamically (such as `/clips#{id}`) as you scroll, allowing you to share specific links to clips directly.
-You can interact with clips by **Liking (Reactions)** using emojis, adding **Comments**, or **Reposting** to share the clip with your followers.
-2. **Comments:** Comments now appear in a sidebar panel integrated into your viewing experience, allowing you to interact effectively without leaving the video.Encourage yourself to leave constructive comments, ask questions, or provide support to the creators of the clips.
-3. **Reactions:** Use the available emojis (such as like, love, laugh) to express your feelings about the content quickly and effectively.
-4. **External Share API:** Short clips can be easily shared on external platforms (such as other social media) using the custom endpoint `/share`, enhancing the reach of your content to new audiences.
-
-## 4. Tips for creating engaging and effective short clips
-
-To make the most of MyAds' short clip system, follow these tips:* **Quality first:** Try to use high-quality videos as much as possible (image and audio resolution) to provide an excellent viewing experience and attract attention.
-* **Engaging Content:** Focus on creating unique, entertaining, or educationally valuable content that quickly grabs viewers' attention within the first seconds.
-* **Ideal Duration:** Keep your clips as short as possible.The most successful short clips are often between 15 seconds and 1 minute in length.
-* **Interact with the audience:** Be interactive with your audience’s comments and messages on your clips to encourage more discussion and build a community around your content.
-* **Content diversity:** Try different types of clips (educational, entertainment, diary, challenges) to see what your audience prefers and what gets the best engagement.
-* **Search Engine Optimization (SEO):** Short clips are powered by `VideoObject` Schema.org Structured Data (**JSON-LD**), which helps search engines better understand and index your content, and increases the likelihood of your clips appearing in search results and video rankings.
-
-### Conclusion
-
-We invite you to explore this powerful feature and start creating your own unique clips and sharing them with the world, to interact and connect with the MyAds community in a new and innovative way.
+Whether you are showcasing short tutorials, creative reels, product teasers, or community highlights, Clips 2.0 delivers a TikTok/Reels-grade immersive viewing experience across modern desktop browsers, mobile web, and the native MyAds mobile app (Flutter 3.27+).
 
 ---
 
+## 🚀 Key Highlights in Clips 2.0 (v4.6.3)
+
+* **Discovery Tabs & Direct Routing:** Explore content effortlessly with dedicated feed tabs:
+  * `/clips` or `/clips/latest`: Real-time chronological stream of the newest community clips.
+  * `/clips/trending`: Algorithmically curated viral clips based on recent view velocity, likes, and comment engagement.
+  * `/clips/following`: Personalized feed featuring exclusively creators you follow.
+  * Direct Deep Linking: Direct URL queries (e.g., `/clips?clip={id}` or dynamic hash updates `#clip-{id}`) automatically open and snap to the target clip.
+* **Anti-Fraud 2.5s View Engine:** High-integrity view tracking requiring at least **2.5 seconds of continuous playback** before registering a view, backed by session and IP deduplication to prevent bot spam.
+* **Desktop Keyboard Controls:** Complete hotkey navigation support (`↑` / `↓` to cycle clips, `Space` to play/pause, `M` to mute/unmute).
+* **Double-Tap Heart Pop:** Instant micro-interaction allows mobile and desktop users to double-tap any video canvas to trigger a floating heart animation and record an instant like.
+* **Direct Upload Modal:** Quick upload drawer/modal directly on `/clips` allowing creators to publish videos without leaving their viewing session.
+* **Companion REST API:** Full headless endpoints (`/api/clips`, `/api/clips/trending`, `/api/clips/following`, `/api/clips/{id}/view`) powering both web components and mobile apps.
+
 ---
-*Original Knowledge Base Source: [دليل نظام المقاطع القصيرة (Clips) في MyAds: إنشاء، مشاركة، والتفاعل](https://www.adstn.ovh/kb/myads:%D8%AF%D9%84%D9%8A%D9%84%20%D9%86%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D9%85%D9%82%D8%A7%D8%B7%D8%B9%20%D8%A7%D9%84%D9%82%D8%B5%D9%8A%D8%B1%D8%A9%20%28Clips%29%20%D9%81%D9%8A%20MyAds:%20%D8%A5%D9%86%D8%B4%D8%A7%D8%A1%D8%8C%20%D9%85%D8%B4%D8%A7%D8%B1%D9%83%D8%A9%D8%8C%20%D9%88%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B9%D9%84)*
+
+## 1. Creating and Uploading Clips
+
+You can publish short clips across web and mobile interfaces:
+
+### A. Direct Quick Upload on `/clips` (Web)
+1. Navigate to `/clips` (or any discovery sub-tab).
+2. Click the **+ New Clip** button located in the sticky navigation header.
+3. Select your short video file (MP4, WebM, or MOV up to the platform's configured size limit).
+4. Add a catchy title, description, and relevant hashtags (e.g., `#TechTips`, `#DesignReels`).
+5. Set the privacy level (**Public**, **Followers Only**, or **Private**).
+6. Click **Publish**; the clip is immediately uploaded, processed, and assigned `s_type=14`.
+
+### B. Via the Community Home Feed
+1. On the **Community Feed** (`/`), click on the **Upload Video / Clip** icon in the post creator.
+2. Select your video file.
+3. Write your caption with **@Mentions** and **#Hashtags**.
+4. Publish directly to both the main timeline and the Clips stream.
+
+### C. Via Native MyAds Mobile App (Flutter)
+1. Launch the MyAds mobile app.
+2. Tap the central **Create (+)** button on the bottom navigation bar and select **Short Clip**.
+3. Record directly using your camera or choose a clip from your device gallery.
+4. Trim, preview, add tags, and publish instantly.
+
+---
+
+## 2. Viewing & Interaction Ergonomics
+
+Clips 2.0 provides an ultra-responsive, zero-friction viewing experience:
+
+### Desktop Experience & Hotkeys
+* **Next / Previous Clip:** Press `Arrow Down` (`↓`) or `Page Down` to scroll down to the next clip; press `Arrow Up` (`↑`) or `Page Up` to return to the previous clip.
+* **Play / Pause:** Tap the `Spacebar` or click anywhere on the video canvas.
+* **Audio Toggle:** Tap `M` to toggle mute/unmute globally.
+* **Comments Drawer:** Click the comment bubble icon to open an off-canvas drawer that lets you read and post replies in real-time without pausing or obscuring the video.
+
+### Mobile & Touch Gestures
+* **Smooth Snap Scrolling:** Vertical CSS scroll-snapping ensures that every swipe smoothly locks into the next full-height video canvas.
+* **Intersection Observer Auto-Play:** Offscreen clips automatically pause and unload audio resources to preserve device memory and battery, while the currently visible clip resumes instantly.
+* **Double-Tap to Like:** Double-tap on the video screen to trigger an emerald/ruby heart pop micro-animation and register your like.
+* **Tap for Audio:** Single tap toggles mute/unmute state with a floating volume indicator badge.
+
+---
+
+## 3. High-Integrity View Tracking Engine
+
+To ensure fair analytics and prevent artificial view inflation for advertisers and creators, Clips 2.0 implements a verified playback verification mechanism:
+
+1. **Continuous Playback Timer:** When a clip enters the active viewport and begins playing, an internal timer monitors playback duration.
+2. **2.5-Second Threshold:** If the user scrolls past the clip in under 2.5 seconds, no view is recorded. Once 2.5 seconds of uninterrupted playback elapse, a secure beacon or AJAX call is dispatched to `POST /clips/{id}/view`.
+3. **Session Deduplication:** Views are deduplicated per session/cookie identifier within a configurable window (default: 24 hours), guaranteeing genuine metrics.
+4. **PTS Points Rewards:** Creators can earn PTS engagement points based on verified views, tied directly to the `PointLedgerService`.
+
+---
+
+## 4. Companion REST API Endpoints
+
+Clips 2.0 exposes a clean set of JSON API routes for mobile applications and headless integrations:
+
+| Method | Endpoint | Description | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/clips` | Fetch paginated latest clips feed | Optional |
+| `GET` | `/api/clips/trending` | Fetch algorithmically ranked trending clips | Optional |
+| `GET` | `/api/clips/following` | Fetch clips from accounts followed by user | Yes (Sanctum/Session) |
+| `POST` | `/api/clips/{id}/view` | Record a verified continuous view (>2.5s) | No (Session/IP tracked) |
+| `POST` | `/api/clips/{id}/like` | Toggle reaction/like on a specific clip | Yes |
+| `GET` | `/api/clips/{id}/comments` | Fetch paginated comments for a clip | Optional |
+| `POST` | `/api/clips/{id}/comment` | Submit a comment on a clip | Yes |
+
+---
+
+## 5. Creator Best Practices & SEO
+
+* **Hook in the First 3 Seconds:** Use compelling visual movement or titles right away to retain viewers beyond the 2.5s verified view threshold.
+* **Optimal Dimensions:** Use vertical 9:16 aspect ratio (1080x1920 recommended) for full-screen edge-to-edge immersion.
+* **Hashtags for Discovery:** Add 3–5 targeted hashtags to ensure your clip surfaces in trending discovery feeds.
+* **Structured Data:** Clips 2.0 automatically injects Schema.org `VideoObject` JSON-LD metadata including `uploadDate`, `thumbnailUrl`, `contentUrl`, and `description`, maximizing indexability in Google Video Search.
+* **Boost with PTS:** Creators can utilize **Promoted Posts** to sponsor their short clips directly within the main community feed.
+
+---
+
+*Original Knowledge Base Source: [دليل نظام المقاطع القصيرة (Clips) في MyAds: إنشاء، مشاركة، والتفاعل](https://www.adstn.ovh/kb/myads:%D8%AF%D9%84%D9%8A%D9%84%20%D8%A6%D8%B8%D8%A7%D9%85%20%D8%A7%D9%84%D9%85%D9%82%D8%A7%D8%B7%D8%B9%20%D8%A7%D9%84%D9%82%D8%B5%D9%8A%D8%B1%D8%A9%20%28Clips%29%20%D9%81%D9%8A%20MyAds:%20%D8%A5%D9%86%D8%B4%D8%A7%D8%A1%D8%8C%20%D9%85%D8%B4%D8%A7%D8%B1%D9%83%D8%A9%D8%8C%20%D9%88%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B9%D9%84)*
