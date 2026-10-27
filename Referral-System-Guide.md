@@ -81,19 +81,19 @@ To protect the platform ecosystem and advertisers against gaming and artificial 
 
 ## 4. Gamified Milestone Achievement Badges
 
-In v4.6.3, referral activity is linked directly to the platform's Gamification Engine. As members reach referral milestones, exclusive achievement badges are unlocked automatically and featured on their public profile and the `/badges` showcase:
+In v4.6.3+, referral activity is linked directly to the platform's Gamification Engine. As members reach referral milestones, exclusive achievement badges are unlocked automatically and featured on their public profile and the `/badges` showcase:
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                   REFERRAL MILESTONES                      │
-├─────────────────┬──────────────┬─────────────┬──────────────┤
-│ Badge Name      │ Referrals    │ Tier        │ Profile Perk │
-├─────────────────┼──────────────┼─────────────┼──────────────┤
-│ Rising Promoter │ 5 Referrals  │ Bronze      │ Profile Pin  │
-│ Affiliate Pro   │ 15 Referrals │ Silver      │ Search Boost │
-│ Community Amb.  │ 50 Referrals │ Gold        │ VIP Border   │
-│ Growth Legend   │ 100 Referrals│ Platinum    │ Elite Glow   │
-└─────────────────┴──────────────┴─────────────┴──────────────┘
+┌────────────────────────────────────────────────────────────────────────┐
+│                        REFERRAL MILESTONES                             │
+├───────────────────────┬──────────────┬─────────────┬───────────────────┤
+│ Badge Name (Key)      │ Referrals    │ Reward      │ Icon & Color      │
+├───────────────────────┼──────────────┼─────────────┼───────────────────┤
+│ Referral Pioneer      │ 1 Referral   │ +50 PTS     │ fa-user-plus (Blue)│
+│ Community Builder     │ 5 Referrals  │ +150 PTS    │ fa-share-nodes (Teal)│
+│ Super Promoter        │ 20 Referrals │ +500 PTS    │ fa-bullhorn (Purple)│
+│ Referral Legend       │ 50 Referrals │ +1500 PTS   │ fa-crown (Gold)   │
+└───────────────────────┴──────────────┴─────────────┴───────────────────┘
 ```
 
 ---

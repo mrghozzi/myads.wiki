@@ -1,26 +1,35 @@
-# MYADS v4.6.3 REST & Real-Time API Documentation
-> **Specification Version:** `v4.6.3` (Stable Release)  
+# MYADS v4.6.4 REST & Real-Time API Documentation
+> **Specification Version:** `v4.6.4` (Active Development / Current Release)  
 > **Target Framework:** Laravel 12 (PHP 8.2+)  
 > **Authentication Engines:** Laravel Sanctum (Mobile & Web API), OAuth 2.0 (Developer Platform), and Server-Sent Events (SSE Live Stream).  
+> **Mobile Companion Client:** `myads_app` (v1.8.5+27)  
 > **Last Updated:** October 2026  
 
 ---
 
 ## 1. Overview & Architecture
 
-The MYADS v4.6.3 API ecosystem delivers high-performance, secure, and extensible interfaces connecting web clients, companion mobile applications (Flutter), and third-party developer integrations.
+The MYADS v4.6.4 API ecosystem delivers high-performance, secure, and extensible interfaces connecting web clients, companion mobile applications (Flutter), and third-party developer integrations.
 
 ### Primary API Subsystems
-1. **Internal Mobile & Web API (`/api/*`):** Powered by Laravel Sanctum for mobile app companion clients (`myads_app` v1.8.0+22) and web AJAX workflows.
-2. **Real-Time Events Engine (`/live/stream` & `/api/live/stream` — RT-04):** Zero-overhead Server-Sent Events (SSE) streaming engine delivering instant unread counters (synchronized with `MessageConversationService`), live toasts, and feed updates.
-3. **Developer Platform & OAuth 2.0 (`/oauth/*` & `/api/developer/v1/*`):** 27 granular permissions across 7 categories for external applications registered at `/developer`.
-4. **Service Orders Marketplace Lifecycle Engine (`/api/orders/*` & `/orders/*`):** Peer-to-peer bulletin model with full contract lifecycle management: requirement attachments, proposal offers, contract awarding, milestone progression, deliverable file uploads, client revision workflows (`requestRevision`), 5-star ratings, and protected file downloads.
-5. **Store Marketplace, Ratings & Reviews Engine (`/api/store/*` & `/store/*`):** Rich digital marketplace with 5-star customer ratings, verified buyer badges, interactive screenshots lightbox gallery, live demo and video URL previews, Arabic & Unicode slug support, PTS checkout, and discount coupon codes.
-6. **Software Licensing & Extension Marketplace Feed (`/api/marketplace/extensions/*`, `/api/license/verify`):** Plugin and theme discovery feeds, automated update checking for WordPress and third-party CMSs, domain activation verification, and secure package downloads.
-7. **Ad Serving & Exchange Engine (`/ads/*`, `/bn.php`, `/link.php`, `/smart.php`, `/embed/*.js`):** High-throughput banner, link, smart, and custom member-to-member ads delivery, anti-click-farm validation, and conversion tracking.
-8. **Real-Time Search & Intelligence (`/api/search/live`, `/api/ads/stats`):** Multi-entity live search across members, store products, forum topics, and feed posts, alongside real-time advertising analytics.
-9. **Universal Media & Comments Ingestion Engine (`/comment/*`, `/api/statuses/*`):** Drag-and-drop & clipboard (`Ctrl+V`) media ingestion, binary MIME verification (`FileUploadSecurityService`), and automatic WebP image optimization.
-10. **Smart Partitioned Sitemaps & Discovery (`/sitemap.xml`, `/sitemap/*.xml`):** Partitioned XML sitemaps with ETag conditional HTTP 304 caching for enterprise SEO discovery.
+1. **Internal Mobile & Web API (`/api/*`):** Powered by Laravel Sanctum for mobile app companion clients (`myads_app` v1.8.5+27) and web AJAX workflows.
+2. **Video Hub & Cinema Watch Engine (`/api/video/*`, `/video/watch/{id}`, `/video/{id}`):** Dedicated video endpoints providing content-isolated feeds, dynamic categories, multi-criteria sorting, and cinema watch pages with suggested videos collections.
+3. **Modern Community Forum & Moderation API (`/api/forums/*`, `/forum/*`):** Hierarchical category discovery with custom colors, real-time filtered topic streams, threaded 2-level comment trees, pinned comments, best answer resolution, and topic lock/pin controls.
+4. **Real-Time Events Engine (`/live/stream` & `/api/live/stream` — RT-04):** Zero-overhead Server-Sent Events (SSE) streaming engine delivering instant unread counters (synchronized with `MessageConversationService`), live toasts, and feed updates.
+5. **Developer Platform & OAuth 2.0 (`/oauth/*` & `/api/developer/v1/*`):** 27 granular permissions across 7 categories for external applications registered at `/developer`.
+6. **Service Orders Marketplace Lifecycle Engine (`/api/orders/*` & `/orders/*`):** Peer-to-peer bulletin model with full contract lifecycle management: requirement attachments, proposal offers, contract awarding, milestone progression, deliverable file uploads, client revision workflows (`requestRevision`), 5-star ratings, and protected file downloads.
+7. **Store Marketplace, Ratings & Reviews Engine (`/api/store/*` & `/store/*`):** Rich digital marketplace with 5-star customer ratings, verified buyer badges, interactive screenshots lightbox gallery, live demo and video URL previews, Arabic & Unicode slug support, PTS checkout, and discount coupon codes.
+8. **Universal Bookmarking & Smart Autocomplete Engine (`/api/statuses/saved`, `/api/statuses/save-toggle`, `/api/mentions/users`, `/api/tags/suggest`):** 1-tap post bookmarking across feed types, alongside real-time `@mentions` and `#tags` suggestion overlays.
+9. **Software Licensing & Extension Marketplace Feed (`/api/marketplace/extensions/*`, `/api/license/verify`):** Plugin and theme discovery feeds, automated update checking for WordPress and third-party CMSs, domain activation verification, and secure package downloads.
+10. **Ad Serving & Exchange Engine (`/ads/*`, `/bn.php`, `/link.php`, `/smart.php`, `/embed/*.js`):** High-throughput banner, link, smart, and custom member-to-member ads delivery, anti-click-farm validation, and conversion tracking.
+11. **Real-Time Search & Intelligence (`/api/search/live`, `/api/ads/stats`):** Multi-entity live search across members, store products, forum topics, and feed posts, alongside real-time advertising analytics.
+12. **Universal Media & Comments Ingestion Engine (`/comment/*`, `/api/statuses/*`):** Drag-and-drop & clipboard (`Ctrl+V`) media ingestion, binary MIME verification (`FileUploadSecurityService`), and automatic WebP image optimization.
+13. **Smart Partitioned Sitemaps & Discovery (`/sitemap.xml`, `/sitemap/*.xml`):** Partitioned XML sitemaps with ETag conditional HTTP 304 caching for enterprise SEO discovery.
+14. **Gamification & Badges Engine (`/api/settings/badges`, `/api/developer/v1/me/badges`, `/badges`):** Earned and showcase badge retrieval, progress tracking, showcase configuration (up to 6 badges), and referral milestone badges with automated points rewarding.
+15. **Referral Tracking & Growth Engine (`?ref=`, `/ads/referrals`, `/referral`):** Global referral capture with 30-day cookie persistence (`CaptureReferral`), multi-format identifier resolution (username, Public UID, ID), anti-fraud self-referral protection, and two-sided bonus allocation (+10 PTS referee welcome bonus, +10 PTS referrer reward).
+16. **Clips 2.0 Short-Form Vertical Video Engine (`/api/clips/*`, `/clips/*`):** TikTok/Reels-style vertical video discovery with feed tabs (`latest`, `trending`, `following`), deep-link targeting, continuous watch view recording (`POST /api/clips/view`), double-tap heart pops, and saved clips collections.
+17. **Directory 2.0 & Developer Upvoting Platform (`/directory/*`, `/api/directory/*`):** Web discovery and curation suite featuring community upvoting (`POST /directory/{id}/upvote`), dynamic SVG badges (`/directory/{id}/badge`), ownership claim verification (`POST /directory/{id}/claim`), and Schema.org JSON-LD structured data.
+18. **Dedicated Support Forum & Technical Support Tickets System (`/support/*`, `/tickets/*`, `/admin/tickets/*`, `/admin/support/*`):** Autonomous, enterprise support ecosystem separating public community discussions from direct technical tickets. Features dedicated support categories, solution marking (`is_solution`), collision-free ticket reference codes (`TKT-YYYYMMDD-XXXX`), 4-department/priority workflows, secure file attachments, and notification webhooks.
 
 ---
 
@@ -77,7 +86,7 @@ All API responses, notification payloads, and validation error messages support 
 When `public_member_ids_enabled` is active in Admin Security Settings, all API resources (`UserResource`, `UserProfileResource`, `StatusResource`, `SearchApiController`) automatically serve randomized public identifiers (`public_uid`) or usernames in place of numeric database IDs (`users.id`), neutralizing member enumeration attacks.
 
 ### E. Peer-to-Peer Service Orders Non-Escrow Policy
-Under the platform's Terms of Service and Bulletin Architecture (v4.6.3), MYADS functions strictly as a peer-to-peer advertising, discovery, and networking platform. The platform does not act as an escrow agent, financial intermediary, or guarantor of deliverables for service orders negotiated at `/orders` or `/api/orders`.
+Under the platform's Terms of Service and Bulletin Architecture (v4.6.2), MYADS functions strictly as a peer-to-peer advertising, discovery, and networking platform. The platform does not act as an escrow agent, financial intermediary, or guarantor of deliverables for service orders negotiated at `/orders` or `/api/orders`.
 
 ---
 
@@ -264,14 +273,23 @@ GET /oauth/authorize?client_id={client_id}&redirect_uri={redirect_uri}&response_
 - **`response_type`** *(required)*: Must be `code`.
 - **`scope`** *(optional)*: Space- or comma-delimited permissions (e.g. `user.identity.read user.content.write`).
 - **`state`** *(recommended)*: CSRF protection token.
+- **`code_challenge`** *(OAuth 2.1 / PKCE RFC 7636)*: Base64URL-encoded SHA-256 hash of a cryptographically random `code_verifier` string (43 to 128 characters).
+- **`code_challenge_method`** *(OAuth 2.1 / PKCE)*: Must be `S256` (recommended) or `plain`.
+
+> **PKCE Example (RFC 7636):**
+> ```text
+> code_verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+> code_challenge = BASE64URL(SHA256(code_verifier)) = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+> ```
+> For **Public Clients** (Single Page Applications / Mobile Apps where `app_type = public`), PKCE is mandatory and `client_secret` is completely omitted, preventing credential leaks in client bundles.
 
 > **WAF / ModSecurity Rule 930120 Bypass & Extended Scope Aliases:** The platform normalizes sensitive dotfile patterns (`profile.read`, `user_profile.read`, `user_profile_read` &rarr; `user.profile.read`) and developer aliases (`content.write`, `posts.write`, `publish_posts` &rarr; `user.content.write`; `messages.write`, `dm.send` &rarr; `user.messages.write`).
 
-#### 2. Token Exchange (RFC 6749 Section 4.1.3)
+#### 2. Token Exchange (RFC 6749 Section 4.1.3 & RFC 7636)
 ```http
 POST /oauth/token
 Content-Type: application/x-www-form-urlencoded (or application/json)
-Authorization: Basic {base64(client_id:client_secret)}
+Authorization: Basic {base64(client_id:client_secret)}   [Confidential Clients]
 ```
 Or via body payload:
 ```json
@@ -280,9 +298,11 @@ Or via body payload:
   "client_id": "{client_id}",
   "client_secret": "{client_secret}",
   "redirect_uri": "{redirect_uri}",
-  "code": "{authorization_code}"
+  "code": "{authorization_code}",
+  "code_verifier": "{code_verifier}"
 }
 ```
+*(Note: For `public` clients, `client_secret` is omitted, and `code_verifier` is validated directly against the code challenge).*
 
 **Successful Response (HTTP 200 OK):**
 ```json
@@ -305,10 +325,84 @@ Or via body payload:
 }
 ```
 
-#### 4. Token Validity Lifecycles
+#### 4. Token Revocation (RFC 7009)
+Allows clients to immediately revoke an access token or refresh token upon logout or session termination:
+```http
+POST /oauth/revoke
+Content-Type: application/json (or application/x-www-form-urlencoded)
+```
+**Payload:**
+```json
+{
+  "token": "DbMYZk4zAq5iZ4KNRBCceUyhnwZw5SbYp4fRIMRAXz40JzMjalN6XjsuuCAU",
+  "token_type_hint": "access_token",
+  "client_id": "{client_id}",
+  "client_secret": "{client_secret}"
+}
+```
+*(Supports HTTP Basic Auth for `client_id` and `client_secret`. Exempt from CSRF).*
+
+**Response (HTTP 200 OK):**
+```json
+{
+  "status": "success",
+  "revoked": true,
+  "message": "Token revoked successfully"
+}
+```
+
+#### 5. Personal Access Tokens (PAT)
+Developers can generate personal API tokens directly via `/developer/tokens` without configuring an OAuth 2.0 application or authorization redirect flows:
+- **Token Prefix:** `pat_...` (e.g. `pat_7f2b9a81c0d4...`)
+- **Storage:** Securely hashed with SHA-256 in `developer_personal_tokens` table. Plain token is displayed only once upon generation.
+- **Usage:** Send as standard HTTP Bearer token:
+  ```http
+  Authorization: Bearer pat_7f2b9a81c0d4...
+  ```
+- **Granular Scopes:** Scoped during creation (e.g., `user.profile.read`, `user.content.write`).
+
+#### 6. Webhooks Engine & Event Dispatcher (HMAC-SHA256)
+External applications can register webhook endpoints at `/developer/apps/{id}/webhooks` to receive real-time HTTP POST notifications.
+
+**Signature Verification:**
+Every outgoing webhook request includes a cryptographic HMAC-SHA256 signature in the `X-MYADS-Signature-256` header calculated using the webhook's secret key:
+```text
+X-MYADS-Signature-256: sha256=d58d9e6...
+X-MYADS-Delivery: a73f4e1b-8210-482a-921c-5296e812d1c9
+X-MYADS-Event: user.created
+Content-Type: application/json
+```
+
+**PHP Signature Verification Example:**
+```php
+$signature = $_SERVER['HTTP_X_MYADS_SIGNATURE_256'] ?? '';
+$payload = file_get_contents('php://input');
+$expectedSignature = 'sha256=' . hash_hmac('sha256', $payload, $webhookSecret);
+
+if (hash_equals($expectedSignature, $signature)) {
+    // Signature verified! Process event payload...
+    $event = json_decode($payload, true);
+} else {
+    http_response_code(401);
+    exit('Invalid signature');
+}
+```
+
+**Supported Webhook Events:**
+- `user.created`: Fired when a new user joins.
+- `content.published`: Fired when a new post or status is published.
+- `status.liked`: Fired when content receives a like or reaction.
+- `comment.created`: Fired when a new comment is posted.
+- `order.created`: Fired when a new service order is requested.
+- `order.awarded`: Fired when an order proposal is accepted.
+- `forum.topic_created`: Fired when a new forum discussion is opened.
+- `ping`: Test ping event sent via `/developer/apps/{app}/webhooks/{webhook}/test`.
+
+#### 7. Token Validity Lifecycles
 - **Authorization Code:** 10 minutes (single-use).
 - **Access Token:** 30 days (`2592000` seconds).
 - **Refresh Token:** 90 days.
+- **Personal Access Token:** Configurable expiration (30 days, 90 days, 1 year, or never).
 
 ---
 
@@ -320,11 +414,32 @@ All requests require an active OAuth 2.0 access token issued via `/oauth/token`.
 2. Server environment headers (`HTTP_AUTHORIZATION`, `REDIRECT_HTTP_AUTHORIZATION`)
 3. Fallback Query Parameter: `?access_token={access_token}` or JSON payload key `access_token`.
 
-### B. Rate Limiting & Error Handling
-- Rate limited to 30 requests per minute per IP (`throttle:30,1`).
-- Structured JSON error envelopes (`401`, `403`, `422`, `500`) with backend logging in `storage/logs/laravel.log`.
+### B. Rate Limiting & Developer Telemetry
+- **Rate Limit:** 30 requests per minute per IP / token.
+- **RFC Standard Rate Limit Headers:** Every response from the Developer API v1 includes live quota metadata:
+  ```http
+  X-RateLimit-Limit: 30
+  X-RateLimit-Remaining: 29
+  X-RateLimit-Reset: 1787534060
+  ```
+- **Real-Time Telemetry Logging:** Every incoming request is automatically recorded in `developer_api_logs` with HTTP method, endpoint, status code, response duration (in milliseconds), client IP address, and User-Agent.
+- **Analytics & Logs Dashboard:** App owners can monitor 7-day request volume, error rates, average latency, and live inspect recent request logs directly via:
+  - `GET /developer/apps/{id}/analytics`
+  - `GET /developer/apps/{id}/logs`
 
-### C. Endpoints Catalog
+### C. Interactive Playground & OpenAPI 3.1 Specification
+- **In-Browser Playground (`/developer/playground`):** Allows developers to live-test endpoints with auto-filled credentials or custom Personal Access Tokens (PAT).
+- **OpenAPI 3.1 Specification (`/developer/openapi.json`):** Machine-readable, strictly-typed OpenAPI 3.1 document ready for Postman, Swagger UI, Insomnia, or code-generation tools:
+  ```http
+  GET /developer/openapi.json
+  Content-Type: application/json
+  ```
+
+### D. Public App Directory (`/developer/directory`)
+- **Discovery Portal:** Verified applications with `public_listed = true` are showcased in the public catalog at `/developer/directory` categorized by use case (`Social`, `Productivity`, `Commerce`, etc.).
+- **App Profile:** `/developer/directory/{id}` displays verified app information, author, and website.
+
+### E. Endpoints Catalog
 - **Identity & Profile:**
   - `GET /api/developer/v1/me`: Basic member identity. *(Scope: `user.identity.read`)*
   - `GET /api/developer/v1/me/profile`: Display name, bio, points, avatar. *(Scope: `user.profile.read`)*
@@ -357,10 +472,32 @@ All requests require an active OAuth 2.0 access token issued via `/oauth/token`.
 
 ## 6. Embed Widgets Catalog
 
-MYADS provides ready-to-use JavaScript embed widgets. Snippets with your specific `app_id` are available in `/developer/apps/{id}`:
-- **Follow Button Widget:** `GET /embed/developer/{app_id}/follow.js`
-- **Profile Card Widget:** `GET /embed/developer/{app_id}/profile.js`
-- **Content Stream Widget:** `GET /embed/developer/{app_id}/content.js`
+MYADS provides ready-to-use JavaScript embed widgets and rendered HTML iframe targets. Snippets with your specific `app_id` are available in `/developer/apps/{id}`:
+
+### Developer Widgets (Scripts & Rendered Frames)
+- **Follow Button Widget:**
+  - Script Embed: `GET /embed/developer/{app_id}/follow.js`
+  - HTML Frame: `GET /embed/developer/{app_id}/follow`
+  - Follow Toggle (AJAX): `POST /embed/developer/{app_id}/follow-toggle`
+- **Profile Card Widget:**
+  - Script Embed: `GET /embed/developer/{app_id}/profile.js`
+  - HTML Frame: `GET /embed/developer/{app_id}/profile`
+- **Content Stream Widget:**
+  - Script Embed: `GET /embed/developer/{app_id}/content.js`
+  - HTML Frame: `GET /embed/developer/{app_id}/content`
+
+### Responsive `postMessage` Resizing Protocol
+Embedded widget frames automatically calculate their scroll height and transmit an event to the host window to adjust the iframe height with zero layout shift:
+```javascript
+window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'myads:widget:resize') {
+        const iframe = document.querySelector('iframe[src*="/embed/developer/"]');
+        if (iframe && event.data.height) {
+            iframe.style.height = event.data.height + 'px';
+        }
+    }
+});
+```
 
 ### Advertising Embeds
 - **Banner Ad Embed:** `GET /embed/banner.js` (or `/bn.php`)
@@ -439,17 +576,72 @@ All settings mutation endpoints accept `POST`, `PUT`, and `PATCH` HTTP verbs for
 
 - `GET /api/portal/feed`: Retrieve the community feed (paginated).
   - *Attributes:* `user` (with `profile_badge_color`), `display_content`, `display_title`, `video_title`, `video_thumbnail`, `media`, `gallery`, `attachments`, `repost_record`, `grouped_reactions`, `has_liked`, `user_reaction`, `is_promoted_ad`, `s_type`.
-- `GET /api/video/feed`: Retrieve Video Hub content strictly scoped to video items (`whereIn('s_type', [10, 2, 4, 100])` for main videos and `14` for clips).
-  - *Parameters:* `filter` (`all`, `trending`, `latest`, `videos`, `clips`), search query `q`, `per_page` (default: 12).
-  - *Response:*
+- `GET /api/video/feed`: Retrieve Video Hub discovery feed strictly isolated to video content (`s_type` 10, 2, 4, 100 with video attachments/embeds, and 14 for clips).
+  - *Query Parameters:*
+    - `filter`: Feed filter category (`all`, `trending`, `latest`, `videos`, `clips`, `shorts`). Defaults to `all`.
+    - `cat` or `category`: Category identifier (numeric ID or slug) filtering via `ForumCategory`.
+    - `sort`: Multi-criteria sorting (`views` for most viewed/trending, `reactions` for most liked, `oldest`, or default date descending).
+    - `q`: Search keyword querying post text and linked discussion topic titles.
+    - `per_page`: Number of video cards per page (default: 12).
+  - *Response Schema:*
     ```json
     {
         "filter": "all",
         "search_query": "",
-        "spotlight_video": { ... },
+        "spotlight_video": {
+            "id": 102,
+            "title": "Mastering Modern CSS Grid & Ambient Glow",
+            "video_title": "Mastering Modern CSS Grid & Ambient Glow",
+            "video_thumbnail": "https://domain.com/upload/videos/thumb_102.jpg",
+            "user": { "id": 42, "username": "developer", "name": "Jane", "avatar": "..." },
+            "views": 1540,
+            "likes_count": 89
+        },
         "clips": [ ... ],
         "videos": [ ... ],
-        "meta": { "current_page": 1, "last_page": 5, "total": 60 }
+        "categories": [
+            { "id": 1, "name": "Technology", "slug": "technology" },
+            { "id": 2, "name": "Design", "slug": "design" }
+        ],
+        "meta": {
+            "current_page": 1,
+            "last_page": 4,
+            "per_page": 12,
+            "total": 48
+        }
+    }
+    ```
+- `GET /api/video/watch/{id}` & `GET /api/video/{id}`: Retrieve dedicated Cinema Watch payload for a video item.
+  - *Resolution:* Accepts either a `ForumTopic` ID (`tp_id`) or direct `Status` ID. Automatically decorates the record, attaches high-resolution thumbnails, and computes 10 related suggested videos.
+  - *Response Schema:*
+    ```json
+    {
+        "status": {
+            "id": 102,
+            "s_type": 10,
+            "text": "Full video description...",
+            "video_title": "Mastering Modern CSS Grid",
+            "video_thumbnail": "https://domain.com/upload/videos/thumb_102.jpg",
+            "is_following": true,
+            "is_saved": false,
+            "user": {
+                "id": 42,
+                "username": "developer",
+                "name": "Jane",
+                "avatar": "https://domain.com/upload/avatar.png",
+                "verified": true
+            },
+            "likes_count": 89,
+            "comments_count": 24
+        },
+        "suggested_videos": [
+            {
+                "id": 98,
+                "video_title": "Building Reactive Mobile Apps with Flutter 3.27",
+                "video_thumbnail": "https://domain.com/upload/videos/thumb_98.jpg",
+                "user": { "username": "alex", "name": "Alex" }
+            }
+        ]
     }
     ```
 - `GET /api/statuses/saved`: Retrieve paginated saved/bookmarked posts for the authenticated user.
@@ -463,13 +655,94 @@ All settings mutation endpoints accept `POST`, `PUT`, and `PATCH` HTTP verbs for
 - `POST /api/statuses`: Publish a new post (Multipart Form-Data supporting `text`, `post_kind`, `video_title`, `video_thumbnail`, `images[]`, `videos[]`, `audios[]`, `files[]`, `link_url`, `group_id`).
 - `POST /api/statuses/{id}/update`: Update an existing status (requires post ownership).
 - `DELETE /api/statuses/{id}`: Delete a status (requires post ownership or admin permissions).
+- `POST /api/statuses/{id}/report`: Report a status post to the platform moderation suite (`/admin/reports`).
+  - *Headers:* `X-API-KEY: {key}`, `Authorization: Bearer {token}`, `Content-Type: application/json`
+  - *Payload Parameters:*
+    | Parameter | Type | Required | Description |
+    |---|---|---|---|
+    | `reason` | string | **Yes** | Detailed explanation of the violation (max 1000 characters). |
+    | `category` | string | Optional | Standardized violation category (`spam`, `harassment`, `inappropriate`, `copyright`, `misinformation`, `scam`, `other`). Defaults to `other`. |
+  - *Automated Quarantine:* If content accumulates $\ge 3$ active community reports, it is automatically hidden by the Quarantine Engine pending human moderator resolution.
+  - *Duplicate Prevention:* Returns HTTP 422 if an active report from the authenticated member is already pending.
+  - *Response (HTTP 200):*
+    ```json
+    {
+        "status": "success",
+        "message": "Your report has been submitted and is under review.",
+        "report_id": 105
+    }
+    ```
 
 ---
 
-### C. Comments & Reactions
+### C. Comments & Reactions (Threaded Discussions Engine)
 
-- `GET /api/statuses/{id}/comments`: Retrieve paginated comments for a status.
-- `POST /api/statuses/{id}/comments`: Post a new comment (`{"text": "..."}`).
+MYADS v4.6.2 introduces true threaded comments supporting recursive parent-child discussion trees, real-time profanity filtering, and parent-author notification feedback.
+
+- `GET /api/statuses/{id}/comments`: Retrieve paginated root comments with eagerly-loaded nested replies trees (`whereNull('parent_id')`).
+  - *Pagination:* 20 root comments per page (`current_page`, `last_page`, `total`).
+  - *Response Structure:*
+    ```json
+    {
+        "data": [
+            {
+                "id": 142,
+                "user": {
+                    "id": 42,
+                    "username": "developer",
+                    "name": "Developer Name",
+                    "avatar": "https://domain.com/upload/avatar.png"
+                },
+                "topic_id": 88,
+                "parent_id": null,
+                "text": "This is a root discussion comment.",
+                "date": 1728518400,
+                "date_formatted": "2 hours ago",
+                "replies": [
+                    {
+                        "id": 143,
+                        "user": {
+                            "id": 55,
+                            "username": "contributor",
+                            "name": "Contributor",
+                            "avatar": "https://domain.com/upload/avatar55.png"
+                        },
+                        "topic_id": 88,
+                        "parent_id": 142,
+                        "text": "This is a direct nested reply to comment #142.",
+                        "date": 1728522000,
+                        "date_formatted": "1 hour ago",
+                        "replies": []
+                    }
+                ]
+            }
+        ]
+    }
+    ```
+- `POST /api/statuses/{id}/comments`: Post a new root comment or nested reply.
+  - *Headers:* `X-API-KEY: {key}`, `Authorization: Bearer {token}`, `Content-Type: application/json`
+  - *Payload Parameters:*
+    | Parameter | Type | Required | Description |
+    |---|---|---|---|
+    | `text` | string | **Yes** | Comment content. Scanned against the `moderation_banned_words` dictionary; returns HTTP 422 if vulgar or prohibited language is detected. |
+    | `parent_id` | integer | Optional | Target parent comment ID for threaded replies. Automatically notifies the parent comment author (`messages.user_replied_to_your_comment`). |
+  - *Response (HTTP 201):* Returns both `data` and `comment` containing the created `CommentResource`.
+    ```json
+    {
+        "message": "Comment added successfully",
+        "data": {
+            "id": 143,
+            "user": { "id": 55, "username": "contributor", "avatar": "..." },
+            "topic_id": 88,
+            "parent_id": 142,
+            "text": "This is a direct nested reply to comment #142.",
+            "date": 1728522000,
+            "date_formatted": "1 second ago",
+            "replies": []
+        },
+        "comment": { ... }
+    }
+    ```
 - `POST /api/reactions/toggle`: Toggle reaction on any supported entity.
   - *Payload:* `{"subject_id": 123, "type": 2, "reaction_name": "love"}`  
   - *Allowed Reactions:* `like`, `love`, `funny`, `wow`, `sad`, `angry`, `care`.
@@ -479,10 +752,29 @@ All settings mutation endpoints accept `POST`, `PUT`, and `PATCH` HTTP verbs for
 ### D. Profiles & Social Relationships
 
 - `GET /api/profile/{identifier}`: Fetch member profile details (`identifier` can be `'me'`, username, or `public_uid`).
+  - *Privacy & Anti-Enumeration:* If member IDs are obfuscated (`public_member_ids_enabled`), `id` returns the public UID string.
+  - *About Section Privacy:* Respects `about_visibility` (`public`, `followers`, `private`). If the authenticated viewer is not authorized according to privacy rules, `can_view_about` is returned as `false` and `bio` is empty (`""`), preventing data leakage.
+  - *Response Attributes:* `id`, `username`, `name`, `avatar`, `cover`, `pts`, `verified`, `bio`, `can_view_about`, `about_visibility`, `followers_count`, `following_count`, `posts_count`, `online`, `is_following`, `subscription_badge`, `social_links`, `badges`, `profile_badge_color`.
 - `GET /api/profile/{identifier}/statuses`: Fetch user's published statuses.
 - `POST /api/profile/{identifier}/follow`: Toggle follow status.
 - `POST /api/profile/{identifier}/block`: Block user (`{"block_type": "full_platform|messages_only", "duration": 30}`).
 - `DELETE /api/profile/{identifier}/unblock`: Unblock user.
+- `POST /api/profile/{identifier}/report`: Report a member profile to the moderation suite (`s_type = 99`).
+  - *Payload Parameters:*
+    | Parameter | Type | Required | Description |
+    |---|---|---|---|
+    | `reason` | string | **Yes** | Reason for reporting member profile (max 1000 characters). |
+    | `category` | string | Optional | Standardized category (`spam`, `harassment`, `inappropriate`, `copyright`, `misinformation`, `scam`, `other`). Defaults to `other`. |
+  - *Self-Reporting:* Returns HTTP 400 if user attempts to report their own profile.
+  - *Duplicate Prevention:* Returns HTTP 422 if an active report is already pending.
+  - *Response (HTTP 200):*
+    ```json
+    {
+        "status": "success",
+        "message": "Your report has been submitted and is under review.",
+        "report_id": 106
+    }
+    ```
 
 ---
 
@@ -527,9 +819,9 @@ All settings mutation endpoints accept `POST`, `PUT`, and `PATCH` HTTP verbs for
 
 ---
 
-### G. Store Marketplace, Ratings & Reviews Engine (v4.6.3)
+### G. Store Marketplace, Ratings & Reviews Engine (v4.6.2)
 
-MYADS v4.6.3 provides an overhauled digital goods marketplace supporting 5-star customer ratings, verified buyer badges, screenshot gallery lightboxes, live demo previews, video embeds, and native Arabic & Unicode slug URL routing.
+MYADS v4.6.2 provides an overhauled digital goods marketplace supporting 5-star customer ratings, verified buyer badges, screenshot gallery lightboxes, live demo previews, video embeds, and native Arabic & Unicode slug URL routing.
 
 #### 1. Store Catalog & Details API
 - `GET /api/store/products`: Browse products with multi-criteria filtering and sorting:
@@ -643,7 +935,7 @@ MYADS v4.6.3 provides an overhauled digital goods marketplace supporting 5-star 
 
 ---
 
-### H. Service Orders Marketplace (Peer-to-Peer Bulletin Overhaul — v4.6.3)
+### H. Service Orders Marketplace (Peer-to-Peer Bulletin Overhaul — v4.6.2)
 
 The Service Orders engine at `/orders` and `/api/orders` provides end-to-end contract progression for freelance requests, custom software development, and design services based on a direct peer-to-peer bulletin model with explicit non-escrow disclaimers.
 
@@ -728,13 +1020,53 @@ $$\text{Open} \longrightarrow \text{Awarded} \longrightarrow \text{In Progress} 
 
 ---
 
-### J. Forums API (Mobile Specific)
+### J. Modern Forums API Architecture (v4.6.3)
 
-- `GET /api/forums/categories`: Get forum categories with topic counts.
-- `GET /api/forums/categories/{categoryId}/topics`: Get topics within a category.
-- `POST /api/forums/categories/{categoryId}/topics`: Create a new forum topic.
-- `GET /api/forums/topics/{topicId}`: Get topic details and replies.
-- `POST /api/forums/topics/{topicId}/replies`: Post a reply to a forum topic.
+MYADS v4.6.3 introduces a dedicated, high-performance API suite powering the modernized community forum architecture on both mobile (`myads_app`) and web clients:
+
+#### 1. Forum Categories Directory
+- `GET /api/forums/categories`: Retrieve hierarchical root forum categories with sub-categories.
+  - *Visibility Enforcement:* Filters categories by privacy level (`0` = public, `1` = authenticated members, `2` = moderators/admins).
+  - *Attributes:* `id`, `name`, `description`, `color` (hex badge indicator e.g. `#3b82f6`), `ordercat`, `topics_count` (recursive aggregate across sub-forums), and `children` (collection of sub-category objects with child `topics_count`).
+
+#### 2. Topics Stream & Filter Engine
+- `GET /api/forums/categories/{categoryId}/topics`: Retrieve paginated topics within a category (and its child sub-forums).
+  - *Query Parameters:*
+    - `filter`: Live filter choice (`latest` for last activity/post, `top` for most replies, `newest` for creation date, `unanswered` for zero replies). Defaults to `latest`.
+    - `q`: Search keyword querying topic title and content.
+    - `page`: Page number (paginated at 20 topics per page).
+  - *Sorting:* Pinned topics (`is_pinned = 1`) automatically float to the top of the stream.
+  - *Topic Payload Attributes:* `id`, `title`, `slug`, `content_preview`, `is_pinned`, `is_locked`, `views` (`vu`), `replies_count`, `last_posted_at`, `user` (author profile with avatar and verified status), and `last_poster`.
+
+#### 3. Topic Creation
+- `POST /api/forums/categories/{categoryId}/topics`: Publish a new discussion topic.
+  - *Payload Parameters:*
+    - `title` (string, required, max: 255): Topic subject line.
+    - `content` (string, required, min: 10): Topic discussion body (supports Markdown/BBCode).
+  - *Lifecycle:* Creates the `ForumTopic` record, creates an activity link status (`s_type = 2`), and awards gamification reputation via the `forum_topic_created` event.
+  - *Response (HTTP 200):* Returns `success: true` and the created `ForumTopicResource`.
+
+#### 4. Discussion Details & Threaded Comments Stream
+- `GET /api/forums/topics/{topicId}`: Retrieve complete topic payload with full discussion comments stream.
+  - *View Counter:* Automatically increments topic view count (`vu`).
+  - *Eager Loaded Stream:* Fetches root comments (`parent_id = null`) ordered with pinned comments (`is_pinned`) and best answers (`is_best_answer`) at the top, followed by chronological discussion order (`id asc`).
+  - *Threaded Replies Tree:* Each root comment includes its nested `replies` collection (complete with `user` avatars and author tags), delivering a true 2-level threaded discussion hierarchy.
+
+#### 5. Discussion Replies (Threaded & Markdown)
+- `POST /api/forums/topics/{topicId}/replies`: Post a reply or nested response.
+  - *Payload Parameters:*
+    - `content` (string, required, min: 2): Comment content (supports Markdown).
+    - `parent_id` (integer, optional): ID of the parent comment to create a nested reply. Automatically normalizes nested replies to attach to the root comment.
+  - *Lock Enforcement:* If `is_locked = 1`, rejections are returned with HTTP 403 unless the member holds topic moderation permissions (`canModerateForum('lock_topics')`).
+  - *Gamification:* Increments topic replies counter, updates `last_poster_id`, and triggers the `forum_reply_created` reputation event.
+  - *Response (HTTP 200):* Returns `CommentResource` with populated user data and empty replies array.
+
+#### 6. Moderation Suite Endpoints
+- `POST /api/forums/topics/{topicId}/pin`: Toggle topic pinned state (`is_pinned`). Gated to section/global moderators and administrators.
+- `POST /api/forums/topics/{topicId}/lock`: Toggle topic locked state (`is_locked`). Prevents further replies from regular members.
+- `POST /api/forums/comments/{commentId}/pin`: Toggle pinned state on a specific discussion comment. Pinned comments float to the top of the discussion. Available to the topic author or forum moderators.
+- `POST /api/forums/comments/{commentId}/best-answer`: Toggle Best Answer status on a discussion comment. Highlights the comment card, awards **10 PTS** to the author, and triggers an on-site solution notification. Available to the topic author or forum moderators.
+- `DELETE /api/forums/comments/{commentId}`: Delete a comment or nested reply. Secured to ensure only the comment owner, section moderator, or admin can delete the comment, with automatic cleanup of child replies, likes, and topic comment counters.
 
 ---
 
@@ -873,7 +1205,7 @@ Unified AJAX/REST endpoints managing contextual discussions across all platform 
 
 ### N. Smart Partitioned XML Sitemaps
 
-MYADS v4.6.3 provides scalable, partitioned XML Sitemaps compliant with Google Sitemaps Protocol 0.9 and Schema.org standards:
+MYADS v4.6.2 provides scalable, partitioned XML Sitemaps compliant with Google Sitemaps Protocol 0.9 and Schema.org standards:
 
 | Endpoint | Content | Cache Strategy |
 |---|---|---|
@@ -886,6 +1218,269 @@ MYADS v4.6.3 provides scalable, partitioned XML Sitemaps compliant with Google S
 
 - **HTTP 304 Conditional Support:** Endpoints calculate an `ETag` and check incoming `If-None-Match` request headers. If content has not changed, the server returns an immediate `HTTP 304 Not Modified` without transferring payload bytes.
 - **Content-Type:** `application/xml; charset=utf-8` with XML declaration and standard `<urlset>` / `<sitemapindex>` roots.
+
+---
+
+### O. Clips 2.0 Short-Form Vertical Video API
+
+The Clips 2.0 engine powers vertical, short-form video discovery across web and mobile companion apps (`myads_app`).
+
+#### 1. Endpoints Catalog
+- `GET /api/clips`: Retrieve vertical clips feed with multi-tab discovery and deep-linking support:
+  - **Query Parameters:**
+    | Parameter | Type | Required | Description |
+    |---|---|---|---|
+    | `tab` | string | Optional | Discovery tab: `latest` (default), `trending` (ordered by views & reactions), `following` (clips from followed creators). |
+    | `clip` | integer | Optional | Target clip ID for deep-linking. Prioritizes the specified clip as the first item in the collection. |
+    | `page` | integer | Optional | Page number for cursor/offset pagination (default: 1). |
+    | `per_page` | integer | Optional | Items per page (default: 10, max: 50). |
+  - **Response Structure (HTTP 200):**
+    ```json
+    {
+        "data": [
+            {
+                "id": 105,
+                "s_type": 14,
+                "text": "Check out this amazing short clip! #tech #flutter",
+                "video_title": null,
+                "views_count": 1420,
+                "likes_count": 86,
+                "comments_count": 14,
+                "is_liked": false,
+                "is_saved": false,
+                "user": {
+                    "id": 42,
+                    "username": "developer",
+                    "name": "Jane",
+                    "avatar": "https://domain.com/upload/avatar.png",
+                    "verified": true
+                },
+                "videos": [
+                    {
+                        "id": 88,
+                        "file_path": "upload/videos/clip_105.mp4",
+                        "mime_type": "video/mp4"
+                    }
+                ],
+                "created_at": "2 hours ago"
+            }
+        ],
+        "meta": {
+            "current_page": 1,
+            "last_page": 5,
+            "per_page": 10,
+            "total": 48
+        }
+    }
+    ```
+- `GET /api/clips/{status}`: Retrieve single clip detail payload:
+  - **Headers:** `X-API-KEY: {key}`, `Authorization: Bearer {token}` (Optional)
+  - **Response:** Returns `StatusResource` with `views_count`, media paths, creator profile, and viewer reaction state.
+- `POST /api/clips/view`: Automated continuous-play view tracking:
+  - **Mechanism:** Triggered automatically after continuous playback of $\ge 2.5\text{ seconds}$. Uses session and cache deduplication (`clips_viewed_{ip}_{statusId}`) to prevent artificial view inflation.
+  - **Headers:** `X-API-KEY: {key}`, `Content-Type: application/json`
+  - **Payload:**
+    ```json
+    {
+        "status_id": 105
+    }
+    ```
+  - **Response (HTTP 200):**
+    ```json
+    {
+        "success": true,
+        "views_count": 1421
+    }
+    ```
+- `GET /api/clips/saved`: Retrieve paginated collection of bookmarked clips for the authenticated user.
+- `POST /api/clips/{id}/save`: Bookmark a clip.
+- `DELETE /api/clips/{id}/save`: Remove clip bookmark.
+
+---
+
+### P. Web Directory 2.0 & Developer Upvoting Platform
+
+The Directory 2.0 subsystem transforms the traditional web directory into an interactive, community-ranked showcase with dynamic SVG badges and site verification.
+
+#### 1. Discovery & Search Endpoints
+- `GET /directory`: Browse directory catalog with multi-axis filtering:
+  - **Query Parameters:**
+    | Parameter | Type | Required | Description |
+    |---|---|---|---|
+    | `sort` | string | Optional | `latest` (default), `trending` (upvote velocity), `popular` (most visits), `featured`. |
+    | `pricing` | string | Optional | Filter by business model: `all`, `free`, `freemium`, `paid`, `open_source`. |
+    | `search` | string | Optional | Substring keyword search across site title, description, and domain. |
+    | `cat` | integer | Optional | Category ID filter. |
+- `GET /directory/{id}` (or `/directory/{id}/{slug}`): Detailed directory listing page with Schema.org JSON-LD `SoftwareApplication` structured data.
+
+#### 2. Community Upvoting API
+- `POST /directory/{id}/upvote`: Instant toggle upvoting:
+  - **Headers:** `X-CSRF-TOKEN: {token}` or `Authorization: Bearer {token}`, `Accept: application/json`
+  - **Behavior:** Toggles the upvote state for the authenticated user and increments/decrements `directory.upvotes_count`.
+  - **Response (HTTP 200):**
+    ```json
+    {
+        "success": true,
+        "upvoted": true,
+        "upvotes_count": 42
+    }
+    ```
+
+#### 3. Dynamic SVG Embed Badges
+- `GET /directory/{id}/badge`: Generates a dynamic SVG badge for third-party websites:
+  - **Headers:** `Content-Type: image/svg+xml; charset=utf-8`, `Cache-Control: public, max-age=300`
+  - **Output:** Flat SVG badge showing platform logo, star rating, and real-time upvotes count.
+  - **Embedding Example:**
+    ```html
+    <a href="https://domain.com/directory/42" target="_blank" rel="noopener">
+        <img src="https://domain.com/directory/42/badge" alt="Featured on MYADS Directory">
+    </a>
+    ```
+
+#### 4. Domain Ownership Claim & Verification
+- `POST /directory/{id}/claim`: Automated ownership verification:
+  - **Verification Method:** Inspects the external target URL's HTML `<head>` for the verification meta tag:
+    `<meta name="myads-verification" content="myads-verify-{hash}">`
+  - **Response (HTTP 200 on Success):**
+    ```json
+    {
+        "success": true,
+        "message": "Ownership verified successfully! Your listing now features the Verified badge."
+    }
+    ```
+  - **Response (HTTP 422 on Failure):**
+    ```json
+    {
+        "success": false,
+        "message": "Verification tag not found in website HTML header."
+    }
+    ```
+
+---
+
+### Q. Referral Engine & Milestone Achievements
+
+The Referral Growth Engine tracks user invitations, allocates two-sided signup bonuses, and rewards creators with tiered achievement badges.
+
+#### 1. Tracking Protocol
+- **URL Parameter:** `?ref={identifier}` where `{identifier}` can be:
+  - Username (e.g. `?ref=developer`)
+  - Obfuscated Public UID (e.g. `?ref=usr_9a8b7c6d5e`)
+  - Numeric User ID (fallback)
+- **Cookie Persistence:** 30 days via `myads_referrer` cookie (`CaptureReferral` middleware).
+- **Two-Sided Incentive:**
+  - **Referee (New Member):** Receives welcome bonus points (+10 PTS) upon successful registration.
+  - **Referrer (Inviting Member):** Receives referral reward points (+10 PTS) upon completed registration.
+  - **Anti-Fraud Guard:** Self-referrals, matching IP registrations, and duplicate accounts are automatically rejected.
+
+#### 2. Referral Milestone Badges
+Referral counts automatically increment badge progress and award bonus PTS upon reaching achievement milestones:
+| Badge Key | Criteria | Points Reward | Milestone Name |
+|---|---|:---:|---|
+| `referral_scout` | 5 Referrals | +100 PTS | Referral Scout |
+| `referral_specialist` | 25 Referrals | +500 PTS | Referral Specialist |
+| `referral_master` | 100 Referrals | +2,500 PTS | Referral Master |
+| `referral_legend` | 500 Referrals | +15,000 PTS | Referral Legend |
+
+- Milestone badges are queryable via `GET /api/settings/badges` and `GET /api/developer/v1/me/badges`.
+
+---
+
+### R. Dedicated Support Forum & Technical Support Tickets System (v4.6.4)
+
+The Support Ecosystem provides two complementary channels: a public knowledge-sharing Support Forum (`/support`) and a private Technical Support Tickets System (`/tickets`).
+
+#### 1. Support Forum Endpoints
+
+##### A. Browse Support Categories & Topics
+- `GET /support`: Renders support forum homepage.
+  - **Query Parameters:** `page` (int, default 1), `filter` (`latest` | `unsolved` | `solved`).
+  - **Returns:** Paginated active categories (`support_categories`), pinned topics, and categorized discussions.
+
+##### B. Filter by Category
+- `GET /support/category/{slug}`:
+  - **Parameters:** `slug` (string, e.g. `technical-questions`, `billing-payments`).
+  - **Query Parameters:** `page` (int), `status` (`all` | `unsolved` | `solved`).
+
+##### C. Submit Support Question
+- `POST /support/ask`: (Auth required)
+  - **Payload:**
+    ```json
+    {
+        "title": "How to configure custom webhook endpoints?",
+        "category_id": 2,
+        "content": "Detailed question markdown or HTML text..."
+    }
+    ```
+  - **Validation:** `title` (required, string, 5-255 chars), `category_id` (required, exists:support_categories,id), `content` (required, string, min 10 chars).
+  - **Response:** Redirects to created topic with flash status.
+
+##### D. View Topic & Discussion Stream
+- `GET /support/topic/{id}/{slug?}`: Returns topic details, author information, solved status, and chronologically ordered replies. Increments topic `views_count`.
+
+##### E. Post Topic Reply
+- `POST /support/topic/{id}/reply`: (Auth required)
+  - **Payload:** `{"content": "Here is the solution to resolve..."}`
+  - **Triggers:** Dispatches notification to topic author via `NotificationService`.
+
+##### F. Mark Solution
+- `POST /support/reply/{id}/solution`: (Admin/Staff only)
+  - **Action:** Toggles `is_solution` flag on `support_replies` and sets `is_solved` on parent `support_topics`.
+  - **Triggers:** Dispatches `support_solution_marked` notification to reply author.
+
+---
+
+#### 2. Technical Support Tickets Endpoints
+
+##### A. List Member Tickets
+- `GET /tickets`: (Auth required)
+  - **Returns:** Chronological listing of authenticated user's tickets with status badges (`open`, `in_progress`, `answered`, `closed`), department tags, and reference numbers.
+
+##### B. Open New Support Ticket
+- `POST /tickets`: (Auth required)
+  - **Headers:** `Content-Type: multipart/form-data`
+  - **Payload:**
+    ```
+    department: "technical" | "billing" | "customer_service" | "abuse"
+    priority: "low" | "medium" | "high" | "urgent"
+    subject: "Issue with points ledger synchronization"
+    message: "Description of the issue encountered..."
+    attachment: (optional binary file: jpg, jpeg, png, pdf, zip, txt <= 5MB)
+    ```
+  - **Reference Generator:** Collision-free ticket code generated in format `TKT-YYYYMMDD-XXXX`.
+  - **Storage:** Attachments saved securely to `upload/support/`.
+
+##### C. Ticket Conversation & Status
+- `GET /tickets/{ticketNumber}`: (Auth required, owner or admin)
+  - **Returns:** Complete ticket conversation thread with author avatars, timestamp, attachment download links, and current resolution status.
+
+##### D. Reply to Ticket
+- `POST /tickets/{ticketNumber}/reply`: (Auth required)
+  - **Payload:** `message` (required, string), `attachment` (optional, max 5MB).
+  - **Status Transition:** Automatically switches ticket status to `open` (customer reply) or `answered` (staff reply).
+
+##### E. Close Ticket
+- `POST /tickets/{ticketNumber}/close`: (Auth required)
+  - **Action:** Sets `status = 'closed'` and updates `updated_at`.
+
+---
+
+#### 3. Admin Support Management Endpoints
+
+All admin endpoints require `admin` middleware and permission verification:
+- `GET /admin/tickets`: Ticket supervision dashboard with KPI cards and department/status filters.
+- `GET /admin/tickets/{id}`: Detailed inspection and reply console.
+- `POST /admin/tickets/{id}/reply`: Staff reply with optional attachment and status transition override (`open`, `in_progress`, `answered`, `closed`).
+- `POST /admin/tickets/{id}/status`: Manual status update.
+- `MATCH ['POST', 'DELETE'] /admin/tickets/{id}`: Soft/permanent deletion of support ticket.
+- `GET /admin/support/categories`: Forum categories management.
+- `POST /admin/support/categories`: Create category (`name_en`, `name_ar`, `slug`, `icon`, `color`, `order`).
+- `PUT /admin/support/categories/{id}`: Update category attributes and active state.
+- `MATCH ['POST', 'DELETE'] /admin/support/categories/{id}`: Delete category.
+- `GET /admin/support/topics`: Forum topics list with search and category filters.
+- `POST /admin/support/topics/{id}/pin`: Toggle topic sticky status (`is_pinned`).
+- `POST /admin/support/topics/{id}/lock`: Toggle topic discussion lock (`is_locked`).
+- `MATCH ['POST', 'DELETE'] /admin/support/topics/{id}`: Delete support topic.
 
 ---
 

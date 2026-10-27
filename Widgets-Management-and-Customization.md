@@ -1,65 +1,138 @@
-# Widgets Management and Customization
+# Widgets Management and Customization Guide (v4.6.4)
 
 ### Introduction
-Widgets are a vital part of the flexibility of the MyAds platform, enabling you to easily customize the look and functionality of your site in the current version v4.5.2.Whether you want to display ads, special content, quick links, or any other information, MyAds' widget management system gives you the tools to do so with efficiency and an enhanced user interface.
 
-### What are widgets?
-Widgets are small content blocks that can be added to specific areas of your site template (such as a sidebar, footer, or main content areas).These blocks are used to display dynamic or static information, and are an easy way to add functionality or design elements without having to directly modify the template code.
+Widgets are modular content blocks in **MYADS** that allow platform administrators to customize the layout, visual dynamics, advertising units, and community feeds across sidebars, footers, headers, and landing pages without editing Blade template code directly.
 
-### Access the widget control panel
-The MyAds widget dashboard has been redesigned (part of the `@.superdesign` update that began in v4.5.0 and continues to be improved in v4.5.2) to provide an improved and efficient user experience.You can access it through:
-1. Log in to the Admin Panel.
-2. Go to the side navigation menu.
-3. Search for “Manage Widgets” under the “Components Management” section.
-4. Click on the link or visit the path `/admin/widgets` directly.
+In **MYADS v4.6.4**, the widget system received a major architectural upgrade: the **Universal Widget Customizer Engine** (`/admin/widgets`), providing tailored, granular visual configuration controls across all 12 native widgets, alongside a fully customizable **Landing Footer Widget** featuring modern glassmorphism tokens, dark/light theme switching, and dynamic link management.
 
-### Improved widget control panel features (v4.5.2)
-The new widget control panel comes with a set of features designed to make it easier to manage and customize the widget:
+```mermaid
+graph TD
+    Admin([Admin at /admin/widgets]) --> WidgetManager[Widget Management Hub]
+    WidgetManager --> Placement[Location Filters & Drag-and-Drop Reordering]
+    WidgetManager --> CustomizerEngine[Universal Widget Customizer Engine]
+    
+    CustomizerEngine --> NativeWidgets[12 Native Widget Customizers]
+    CustomizerEngine --> FooterWidget[Landing Footer Customizer]
+    CustomizerEngine --> PluginWidgets[Plugin Hook registered_plugin_widgets]
 
-* **Location Filter Chips:** These filters allow you to display widgets specific to a specific location (such as the right sidebar, footer, or header areas) with one click, making it easier to focus on desired edits and filter widgets based on where they appear.
-* **Target Place Pre-selection:** When accessing the widget control panel via a direct link or through the empty widget prompt on the front end, the system can pre-select the target location.This is done using the `place` parameter in the URL (example: `/admin/widgets?place=sidebar_right`), saving you time searching for the correct location.
-* **Drag-and-Drop Row Reordering:** You can easily reorder widgets within any widget area by dragging and dropping them to change the order they appear on the site, giving you complete control over the sequence of content.
-* **Interactive empty widget prompt (`<x-widget-column>`):** If there is an empty widget area in the front end of your site, a neat interactive prompt will appear (managed by the `WidgetColumn` component in `app/View/Components`) providing clear instructions for adding a widget to that area, with a "Call to Action" (CTA) button that takes you directly to the widget's dashboard with the location pre-selected.This ensures that there are no empty areas left untapped without guidance.
-* **Support for Plugin Dynamic Widgets:** The widget column structure (`<x-widget-column>`) has been enhanced to implement the Hook `registered_plugin_widgets`.This allows developers to register custom widgets through their plugins to appear in any active widget column on the site, opening the door to great flexibility in expansion and customization by third parties.### Types of widgets
-MyAds supports several types of widgets to meet your different needs:
-* **Ad Widgets:** To display banner ads, text links, or smart ads through the integrated ad exchange system.
-* **Custom HTML Widgets:** Allows you to add any HTML or JavaScript content of your own, giving you complete flexibility in displaying custom content.
-* **Dynamic Content Widgets:** Such as the most recent posts, most viewed, or active members list.
-* **Menu Widgets:** To display custom navigation menus in different widget areas.
-
-### Add and modify widgets
-To add a new widget:
-1. From the widget control panel, click the “Add New Widget” button.
-2. Choose the type of widget you want to add from the available list (example: Custom HTML).
-3. Fill in the required fields (such as title, content, display settings).
-4. Select the “Widget Location” where you want it to appear on the site.
-5. Save the changes to activate the widget.
-
-To modify an existing widget:
-1. From the widget control panel, find the widget you want to edit using location filters or search.
-2. Click on the Edit button or the pen icon next to the widget.
-3. Make the necessary changes to the widget content or settings.
-4. Save the changes.
-
-### Best practices for using widgets
-* **Performance:** Do not overuse a large number of widgets, especially those that require extensive database queries or loading external resources, as this can negatively affect the loading speed of your site.
-* **User Experience:** Place the widgets in logical and useful places for users.Avoid being distracting or overwhelming the page with too many unnecessary elements.
-* **Search Engine Optimization (SEO):** Make sure that relevant widget content on your site is optimized for search engines, and avoid widgets that generate duplicate or worthless content for search engine users.
-* **Mobile Responsiveness:** Always test how the widget appears on different mobile devices to ensure a consistent and enjoyable experience for all visitors.
-
-### Troubleshooting
-* **Widget not showing:**
-* Make sure you select the correct Widget Location where you want it to appear.
-* Make sure that the widget is “Active” in the control panel.
-* Clear the site's cache from the admin control panel (usually in the "System Settings" -> "Performance" section).
-* **Styling Issues:**
-* If you are using a custom HTML widget, make sure that your HTML/CSS code is correct and does not conflict with the overall site design.
-* Use the browser's developer tools (Inspect Element) to inspect elements and pinpoint the source of the problem.
-
-### Conclusion
-MyAds widget management system provides you with great power and flexibility to customize your site to suit your unique vision.With new and improved features like site filters, drag-and-drop reordering, and widget support from plugins, you can have full control over how your content appears and interacts with visitors, enhancing the user experience and increasing the appeal of your site.
-
-</x-widget-column></x-widget-column>
+    NativeWidgets --> JSONStorage[Normalized JSON Storage in o_valuer]
+    FooterWidget --> JSONStorage
+    JSONStorage --> FrontEnd[Dynamic Theme Rendering <x-widget-column>]
+```
 
 ---
-*Original Knowledge Base Source: [دليل إدارة وتخصيص الويدجت (Widgets) في MyAds](https://www.adstn.ovh/kb/myads:%D8%AF%D9%84%D9%8A%D9%84%20%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D9%88%D8%AA%D8%AE%D8%B5%D9%8A%D8%B5%20%D8%A7%D9%84%D9%88%D9%8A%D8%AF%D8%AC%D8%AA%20%28Widgets%29%20%D9%81%D9%8A%20MyAds)*
+
+## 🚀 Key Highlights in v4.6.4
+
+* **Universal Customizer Engine (`widget_generic_customizer.blade.php`):** Dedicated configuration forms dynamically rendered for every native widget type.
+* **12 Fully Customizable Native Widgets:** Fine-tune item counts, sort orders, thresholds, visibility toggles, and call-to-action button labels.
+* **Overhauled Landing Footer Widget (`widget_landing_footer`):** Modernized with glassmorphism tokens (`[data-theme="css_d"]`), social media icon bar, Help Center (`/help`) links, and dynamic brand title resolution.
+* **Location Filter Chips & Reordering:** Filter widgets instantly by column position (`sidebar_right`, `sidebar_left`, `footer`, `header`) and rearrange display priority via intuitive drag-and-drop.
+* **Interactive Empty Column Fallback (`<x-widget-column>`):** Visual prompt guiding administrators directly to `/admin/widgets?place={location}` when a theme widget area is unpopulated.
+* **Plugin Extensibility:** Supports dynamic third-party widgets via the `registered_plugin_widgets` hook.
+
+---
+
+## 1. Accessing & Managing Widgets (`/admin/widgets`)
+
+To configure widgets:
+1. Log in to the Admin Dashboard.
+2. From the sidebar, navigate to **Components Management &rarr; Manage Widgets** (or visit `/admin/widgets`).
+3. **Filter by Placement:** Click any placement chip (e.g., `Right Sidebar`, `Left Sidebar`, `Footer`, `Landing Page`) to focus on widgets active in that area.
+4. **Reorder via Drag-and-Drop:** Drag widget rows vertically to change their display sequence on the frontend. The new order is saved automatically via AJAX (`POST /admin/widgets/reorder`).
+5. **Toggle Active Status:** Use the 1-click status switch to enable or disable any widget without deleting its configuration.
+
+---
+
+## 2. Universal Customizer Controls for All 12 Native Widgets
+
+When creating or editing a widget in `/admin/widgets`, the system dynamically renders tailored configuration fields:
+
+### 1. Suggest Members (`widget_members`)
+* **Item Count:** Configurable from 3 to 20 members.
+* **Sorting Criteria:** `Random`, `Popular` (by PTS balance), `Newest`, or `Active` (recently online).
+* **Verified Only:** Filter strictly to verified community members (`is_verified = 1`).
+* **Display Toggles:** Toggle display of stats counters and 1-click Follow button.
+
+### 2. Online Members (`widget_online_members`)
+* **Item Count:** Number of active members displayed (3–25).
+* **Activity Time Window:** Active threshold selector (5, 10, 15, 30, or 60 minutes).
+* **Direct Messaging:** Toggle direct message button on user cards.
+* **Online Stats:** Toggle active count indicator badge.
+
+### 3. Latest Forum Topics (`widget_forum_latest`)
+* **Item Count:** Number of recent topics (3–15).
+* **Category Filter:** Filter to specific forum categories or show all.
+* **Metadata Toggles:** Toggle author avatar, category badge, and relative date timestamps.
+* **Custom CTA:** Configurable "See All Discussions" button label and target URL.
+
+### 4. Latest News (`widget_news_latest`)
+* **Item Count:** Configurable article limit (3–10).
+* **Timestamp Toggle:** Show or hide publication dates.
+* **Custom CTA:** Customizable action button.
+
+### 5. Recent Comments (`widget_recent_comments`)
+* **Item Count:** Number of comments displayed (3–12).
+* **Snippet Length:** Configurable preview character length (25–100 chars).
+* **Commenter Avatar:** Toggle commenter avatar and relative timestamps.
+
+### 6. Platform Stats Box (`widget_stats_box`)
+* **Metrics Selector:** Multi-checkbox toggles for Banners, Text Links, Registered Members, Forum Topics, and Service Orders.
+* **Display Mode:** Toggle between animated counter slider mode and static stat cards.
+
+### 7. Points Leaderboard (`widget_points_leaderboard`)
+* **Item Count:** Top members displayed (3–15).
+* **Ranking Medals:** Toggle #1 Gold, #2 Silver, and #3 Bronze badges.
+* **Points Balance:** Toggle visibility of points total.
+
+### 8. Latest Store Products (`widget_store_latest`)
+* **Item Count:** Number of products showcased (3–12).
+* **Product Details:** Toggle display of PTS price, seller username, and ratings stars.
+
+### 9. Latest Directory Sites (`widget_directory_latest`)
+* **Item Count:** Number of directory submissions (3–10).
+* **Category Filter:** Restrict to specific directory category.
+* **Metadata Toggles:** Show or hide pricing badge, upvotes count, and submission date.
+
+### 10. Latest Service Orders (`widget_orders_latest`)
+* **Item Count:** Active freelance tenders displayed (3–10).
+* **Order Toggles:** Show or hide budget in PTS, active bids count, and expiration date.
+
+### 11. Badges Showcase (`widget_badges_showcase`)
+* **Max Badges Count:** Display between 4 and 24 milestone badges.
+* **Badge Icon Sizing:** Small (32px), Medium (40px), or Large (48px).
+* **Action Links:** Toggle "Manage Badges" button and guest registration CTA.
+
+### 12. Daily Quests (`widget_quests_daily`)
+* **Quest Period Filter:** Show daily quests only or all active quests.
+* **Visual Progress Bar:** Toggle quest completion percentage indicator.
+* **Action Buttons:** Toggle footer "Claim Rewards" button.
+
+---
+
+## 3. Overhauled Landing Footer Widget (`widget_landing_footer`)
+
+The **Landing Footer Widget** provides a complete, modern footer layout for landing and portal pages:
+
+* **Glassmorphic Surface:** Adapts automatically to light and dark theme modes (`[data-theme="css_d"]`).
+* **Dynamic Site Branding:** Automatically renders the current site name from system settings, current year (`:year`), and version (`:version`).
+* **Custom Navigation Toggles:**
+  * Toggle **Help Center** (`/help`)
+  * Toggle **Sitemap** (`/sitemap.xml`)
+  * Toggle **Developer Platform** (`/developer`)
+  * Toggle **Privacy Policy** (`/privacy`)
+  * Toggle **Terms of Service** (`/terms`)
+  * Toggle **Refund Policy** (`/refund`)
+* **Custom Extra Links:** Add multi-line arbitrary links using the simple `Label | URL` syntax.
+* **Branded Social Icons:** Social icon bar supporting Facebook, X (Twitter), LinkedIn, Telegram, YouTube, and GitHub with ambient hover glows and lift micro-animations.
+* **Layout Styles:** Choose between `Centered`, `Columns`, or `Compact` layout alignments.
+
+---
+
+## 4. Technical Architecture & Storage
+
+All widget customizer values are serialized into the `o_valuer` JSON column in the database (`AdminController@formatWidgetConfig`):
+* Booleans are strictly normalized to prevent false positives.
+* Missing configuration keys fall back gracefully to default values, maintaining 100% backward compatibility with uncustomized widgets.
+* Arabic and English translations are synchronized across all 43 widget customization labels and options in `lang/*/messages.php`.

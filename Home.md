@@ -21,6 +21,7 @@ Explore all 10 core documentation categories containing 75+ comprehensive guides
 | Maintenance Mode Management | [Maintenance-Mode-Management](Maintenance-Mode-Management) |
 | Dynamic Robots.txt Management | [Dynamic-Robots-txt-Management](Dynamic-Robots-txt-Management) |
 | Cloud Storage Integration | [Cloud-Storage-Integration](Cloud-Storage-Integration) |
+| Help Center & Member Documentation | [Help-Center-and-Documentation-Guide](Help-Center-and-Documentation-Guide) |
 | Upgrade & Migration Guide | [Upgrade](Upgrade) |
 
 ### 📢 2. Ads, Exchange & Monetization
@@ -70,6 +71,7 @@ Explore all 10 core documentation categories containing 75+ comprehensive guides
 | Reactions System Guide | [Reactions-System-Guide](Reactions-System-Guide) |
 | Content Reporting and Safety | [Content-Reporting-and-Safety](Content-Reporting-and-Safety) |
 | Web Directory Management | [Web-Directory-Management](Web-Directory-Management) |
+| Dedicated Support Forum & Ticket System | [Dedicated-Support-Forum-and-Ticket-System](Dedicated-Support-Forum-and-Ticket-System) |
 
 ### 🔒 5. Security, Privacy & Account
 
@@ -170,10 +172,11 @@ graph TD
 ## 🛠️ Technology Stack Summary
 
 - **Backend Framework:** Laravel 12 (PHP 8.2+)
-- **Database:** MySQL 5.7+ / 8.0+ or MariaDB 10.3+ (InnoDB Engine)
-- **Frontend Stack:** Bootstrap 5, Vanilla JS (AJAX / SSE), Blade Views, FontAwesome 6
+- **Database:** MySQL 5.7+ / 8.0+ or MariaDB 10.3+ (InnoDB Engine, Dynamic Row Format)
+- **Frontend & Asset Pipeline:** Bootstrap 5, Vanilla JS (AJAX / SSE), Blade Views, FontAwesome 6, Vite 8.3.5
 - **Mobile Client:** Flutter 3.27+ (Dart, Riverpod, Dio)
-- **Authentication:** Laravel Auth, Sanctum (Mobile API), OAuth 2.0 (Developer Platform)
+- **Authentication & Security:** Laravel Auth, Sanctum (Mobile API), OAuth 2.1 & PKCE (Developer Platform)
+- **Integration Engine:** Real-Time Webhooks with HMAC-SHA256, OpenAPI 3.1 Specification
 - **Real-time Engine:** Server-Sent Events (SSE) `/live/stream`
 
 ---

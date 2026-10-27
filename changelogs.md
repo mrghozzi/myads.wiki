@@ -1,3 +1,173 @@
+# v4.6.4
+> **In Development / Work in Progress** — Initialized release cycle for MYADS v4.6.4.
+
+### Release Groundwork & Baseline Synchronization
+* **Core Version Synchronization (`app/Support/SystemVersion.php`)**:
+  * Bumped canonical platform version constant (`SystemVersion::CURRENT`) to `4.6.4`.
+  * Synchronized version identifiers across default theme metadata (`theme.json`), system documentation (`README.md`, `README_AR.md`, `Agents.md`, `SECURITY.md`, `API_DOCS.md`, `API_DOCS_AR.md`, `MOBILE_APP_GUIDE.md`), companion mobile app references (`myads_app/README.md`), and fallback strings.
+  * Verified database and options version auto-synchronization pipeline via `CheckSystemVersion` middleware.
+* **Sitemap XSL Stylesheet Modernization & Auto-Synchronization (`public/sitemap.xsl`, `SitemapController.php`, `CheckSystemVersion.php`, `SeoSystemTest.php`)**:
+  * Resolved outdated legacy version tag (`v4.2.0`) hardcoded in `public/sitemap.xsl`, updating it to `v4.6.4`.
+  * Added dynamic `/sitemap.xsl` route and `SitemapController@stylesheet` handler guaranteeing real-time version synchronization via `SystemVersion::tag()`.
+  * Enhanced `CheckSystemVersion` middleware to automatically synchronize the physical `public/sitemap.xsl` file whenever a version bump occurs, preventing future version drift.
+  * Added dedicated automated test coverage in `SeoSystemTest.php` (8 tests, 84 assertions, 100% pass rate).
+
+### Security Hardening & Dependency Updates
+* **Vite Ecosystem Security Remediation & Advisory Elimination (`vite` 8.3.5, `package.json`, `package-lock.json`)**:
+  * Upgraded `vite` from `8.0.16` to `8.3.5` resolving all 5 active GitHub Dependabot security advisories:
+    * **#93 (High)**: Fixed Windows `fs.existsSync()` existence check bypass in `launch-editor`.
+    * **#95 (Moderate)**: Prevented unauthorized file disclosure outside `server.fs.allow` when project paths match system paths on non-Windows machines.
+    * **#94 (Moderate)**: Remediated editor CLI flag misinterpretation preventing arbitrary command execution in `launch-editor`.
+    * **#92 (Moderate)**: Fixed `escapeCmdArgs()` omitting `%` escaping on Windows in `launch-editor`.
+    * **#96 (Low)**: Prevented cross-origin script execution vulnerabilities through Vite custom middleware.
+  * Verified production asset compilation (`npm run build`) and achieved clean zero-vulnerability audit report (`found 0 vulnerabilities`).
+* **Dependency Vulnerability Remediation (`follow-redirects`, PR #141, `package-lock.json`)**:
+  * Upgraded `follow-redirects` from `1.16.0` to `1.16.1` resolving GitHub Dependabot security advisory PR #141.
+  * Mitigated sensitive request header leaks and proxy bypass risks during redirected HTTP requests.
+
+### Complete Developer Platform & Ecosystem Modernization (`/developer`, `/oauth/*`, `/embed/*`)
+* **OAuth 2.1 & PKCE Compliance (RFC 7636, RFC 6749, `OAuthController.php`, `DeveloperOAuthService.php`)**:
+  * Added full Proof Key for Code Exchange (PKCE) with `S256` and `plain` code challenge methods across `/oauth/authorize` and `/oauth/token`.
+  * Implemented public client architecture (`app_type = 'public'`) allowing Single Page Applications (SPAs) and mobile companion applications to authenticate securely without storing or exposing client secrets.
+  * Preserved 100% backward compatibility for confidential server-side clients and existing OAuth 2.0 flows.
+* **RFC 7009 Token Revocation (`POST /oauth/revoke`, `OAuthController.php`, `DeveloperOAuthService.php`, `bootstrap/app.php`)**:
+  * Built standard token revocation endpoint (`POST /oauth/revoke`) accepting `token` and `token_type_hint` (`access_token` or `refresh_token`), supporting both HTTP Basic Auth and JSON payload credentials.
+  * Added route exemption in `bootstrap/app.php` ensuring stateless programmatic token invalidation without CSRF token friction.
+* **Personal Access Tokens Engine (PAT, `/developer/tokens`, `DeveloperTokenController.php`, `DeveloperPersonalToken.php`)**:
+  * Allowed developers and members to generate direct API tokens (`pat_...`) scoped to specific capabilities without setting up an OAuth application or undergoing redirect flows.
+  * Stored tokens securely using SHA-256 hashing (`developer_personal_tokens`), displaying plaintext tokens only once upon generation with 1-click clipboard copy.
+* **Real-Time Webhooks Engine & HMAC-SHA256 Dispatcher (`/developer/apps/{app}/webhooks`, `WebhookDispatcherService.php`, `DeveloperWebhookController.php`)**:
+  * Built complete event-driven webhook architecture with HMAC-SHA256 cryptographic signatures (`X-MYADS-Signature-256: sha256={hmac}`), delivery UUIDs (`X-MYADS-Delivery`), and event headers (`X-MYADS-Event`).
+  * Created endpoint management UI for registering, modifying, testing (`POST .../test` ping), and manually redelivering failed webhook dispatches.
+  * Catalogued 8 major lifecycle events (`user.created`, `content.published`, `status.liked`, `comment.created`, `order.created`, `order.awarded`, `forum.topic_created`, `ping`).
+* **API Telemetry, Standard Rate Limit Headers & Analytics Dashboard (`DeveloperApiController.php`, `DeveloperPlatformController.php`, `developer_api_logs`)**:
+  * Instrumented `/api/developer/v1/*` to emit standard RFC rate limit headers (`X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`).
+  * Added automated request telemetry recording every incoming API call, execution latency (in milliseconds), HTTP status code, client IP, and User-Agent.
+  * Created dedicated Analytics (`/developer/apps/{id}/analytics`) and Live Logs (`/developer/apps/{id}/logs`) dashboards with 4 key KPI cards, 7-day request volume breakdown, and real-time inspector.
+* **Interactive In-Browser API Playground & OpenAPI 3.1 Specification (`/developer/playground`, `/developer/openapi.json`)**:
+  * Built interactive developer playground allowing live testing of API endpoints with automated credential injection, custom PAT entry, and formatted JSON response viewer.
+  * Implemented strictly-typed, machine-readable `GET /developer/openapi.json` specification (OpenAPI 3.1.0) defining all authentication schemes, endpoints, schemas, and responses.
+* **Embed Widgets Fix, HTML Frame Targets & Auto-Resizing Protocol (`DeveloperWidgetController.php`, `DeveloperWidgetService.php`)**:
+  * Resolved critical 404 bug in legacy iframe embeddings by creating real HTML frame endpoints: `/embed/developer/{app}/follow`, `/embed/developer/{app}/profile`, and `/embed/developer/{app}/content`.
+  * Implemented zero-layout-shift responsive auto-resizing protocol via `window.parent.postMessage({ type: 'myads:widget:resize', widget: '...', height: ... }, '*')`.
+  * Added authenticated interactive follow toggle AJAX endpoint (`POST /embed/developer/{app}/follow-toggle`) with live counter updates.
+* **Public App Directory (`/developer/directory`, `DeveloperDirectoryController.php`)**:
+  * Created public discovery portal allowing members to browse verified community integrations filtered by use case category (`Social`, `Productivity`, `Commerce`, etc.).
+  * Added dedicated application showcase view (`/developer/directory/{id}`) with developer attribution and launch links.
+* **Dedicated Migration & High-Coverage Test Suite (`2026_10_23_010000_modernize_developer_platform.php`, `DeveloperModernizationTest.php`)**:
+  * Consolidated all new database tables (`developer_webhooks`, `developer_webhook_deliveries`, `developer_api_logs`, `developer_personal_tokens`) and columns into a structured migration, eliminating runtime DDL overhead.
+  * Created comprehensive feature test suite (`DeveloperModernizationTest.php`, 9 tests, 52 assertions) bringing total developer ecosystem test coverage to 34 tests and 152 assertions with 100% pass rate.
+* **Complete Bilingual Localization & Translation Parity (`lang/en/messages.php`, `lang/ar/messages.php`, Developer Views)**:
+  * Resolved all missing translation terms across the developer platform and telemetry engine, achieving 100% Arabic and English parity (5,354 synchronized keys each).
+  * Added dedicated translations for webhook management, telemetry metrics, PAT expiration durations, eligibility reasons, application categories, and embed widgets.
+  * Localized all developer blade views (`webhooks.blade.php`, `playground.blade.php`, `tokens/index.blade.php`, `directory/index.blade.php`, `directory/show.blade.php`, `analytics.blade.php`, `logs.blade.php`, `widgets/*.blade.php`), eliminating hardcoded English UI strings.
+
+### Comprehensive Help & Documentation Center (`/help`, `HelpController.php`, `HelpContentService.php`, `HelpRating.php`)
+* **Dedicated Help Center Architecture & Dynamic Site Name Resolution**:
+  * Implemented full `/help` knowledge base ecosystem with dedicated routing (`/help`, `/help/{category}`, `/help/{category}/{article}`, `/help/search`, `POST /help/vote`).
+  * Built `HelpContentService` dynamically resolving site title from the database (`Setting::query()->value('titer')`), strictly eliminating hardcoded "myads" branding across all tutorials, titles, summaries, steps, pro-tips, and notes.
+  * Supported the platform's multi-language system (`lang/` directory) with full RTL/LTR directionality across all 14 platform languages (`ar`, `en`, `de`, `es`, `fa`, `fr`, `it`, `ja`, `pt`, `ru`, `sr`, `tr`, `zh_CN`, `zh_TW`).
+* **Comprehensive 10-Category, 27-Tutorial Member Knowledge Base**:
+  * Published 27 in-depth, step-by-step guides covering every aspect of the platform for members:
+    * **Getting Started & Account**: Registration, email verification, 2FA security, profile customization, privacy controls, PTS wallet economy & member transfers, daily quests, and badges.
+    * **Ad Exchange & Campaigns**: Banner advertising (728x90, 300x250, 160x600, 468x60), direct member custom ads, smart ads with geo-targeting and A/B testing, and Anti-Fraud Shield v2 with IAB viewability standards.
+    * **Surf-to-Earn & Video Views**: High-speed traffic exchange, countdown timers, Captcha verification, and YouTube video views exchange.
+    * **Video Hub & Short Clips**: 13-genre video catalog, cinema-style Spotlight Hero, Theater Mode with ambient glow, keyboard shortcuts, Picture-in-Picture, and 9:16 vertical short clips.
+    * **Community & Modern Forums**: Multimedia status updates, photo galleries, link previews, zero-reload AJAX forum streams, multi-editor suite (Markdown, Quill.js, SCEditor), best answers, and pinned comments.
+    * **Digital Store & Freelance**: Software marketplace, downloads & licensing, product wiki documentation, and 5-stage freelance order tenders.
+    * **Directory 2.0**: Website submissions, ownership meta tag verification, community upvoting, and live dynamic SVG embed badges.
+    * **Referrals & Affiliates**: 30-day tracking cookie engine, mutual welcome bonuses (+10 PTS), and 4 milestone ambassador badges.
+    * **Billing & Memberships**: VIP subscription tiers, automatic ad credits, and 8+ payment gateways (Stripe, PayPal, Bank Wire, Tabby, etc.).
+    * **Developer Platform & REST API**: OAuth 2.0 client apps, 27 granular scopes, and REST API v1 endpoints.
+* **Interactive Helpfulness Rating Engine (`POST /help/vote`, `HelpRating.php`, `2026_10_24_190000_create_help_ratings_table.php`)**:
+  * Created database migration and `HelpRating` model tracking member and visitor feedback per article with duplicate vote prevention.
+  * Added asynchronous AJAX voting ("👍 Yes / 👎 No") with instant percentage recalculation, progress bar animation, and feedback confirmation toasts.
+* **Universal Search & Navigation Integration**:
+  * Built real-time autocomplete search with debounce query matching across titles, summaries, and tags.
+  * Integrated `/help` into sidebar menus (`sidemenu.blade.php`, `mobile_sidebar.blade.php`) and site footers (`footer.blade.php`, `_standalone_footer.blade.php`).
+
+### Landing Footer Widget Modernization & Full Admin Customizer (`/admin/widgets`, `widget_landing_footer.blade.php`, `widget_landing_footer_customizer.blade.php`)
+* **Widget Content Refresh & Modernization (`widget_landing_footer.blade.php`)**:
+  * Overhauled `widget_landing_footer` with Superdesign glassmorphism tokens, micro-animations, and dynamic theme switching (`[data-theme="css_d"]`).
+  * Added primary links including the new Help Center (`/help`), Sitemap (`/sitemap.xml`), Developers (`/developer`), Privacy Policy (`/privacy`), Terms & Conditions (`/terms`), and Refund Policy (`/refund`).
+  * Added branded social media icon bar (Facebook, X/Twitter, LinkedIn, Telegram, YouTube, GitHub) with hover glows and lift effects.
+  * Fully replaced hardcoded branding with database dynamic site title (`$site_settings->titer`), current year `:year`, and system version `:version`.
+* **Full In-Admin Customizability (`/admin/widgets`, `AdminController.php`, `widgets_form.blade.php`)**:
+  * Added dedicated `widget_landing_footer_customizer.blade.php` sub-form dynamically rendered when creating or editing a `widget_landing_footer` widget.
+  * Supported toggle switches for all primary navigation links (`show_help`, `show_sitemap`, `show_developer`, `show_privacy`, `show_terms`, `show_refund`).
+  * Supported custom multi-line extra links (`Label | URL` format).
+  * Supported social media URLs with auto-fallback to site settings.
+  * Supported custom copyright notices and customizable "Powered by" tagline.
+  * Added layout style selector (`centered`, `columns`, `compact`) and background surface selector (`card`, `subtle` glassmorphism, `transparent`).
+### Universal Widget Customizer Engine (`/admin/widgets`, `widgets_form.blade.php`, `widget_generic_customizer.blade.php`, `AdminController.php`)
+* **Full In-Admin Customizability Across All 12 Native Widgets**:
+  * Added `widget_generic_customizer.blade.php` to dynamically present tailored configuration controls for each supported widget type when creating or editing in `/admin/widgets`.
+  * **Suggest Members (`widget_members`)**: Configurable item count (3–20), sort order (`random`, `popular` by points, `newest`, `active`), toggle for verified members only, toggle for stats counters, and toggle for follow button.
+  * **Online Members (`widget_online_members`)**: Configurable item count, active time window threshold (5, 10, 15, 30, 60 minutes), toggle for stats counters, and toggle for direct message button.
+  * **Latest Forum Topics (`widget_forum_latest`)**: Configurable item count, category filter (all categories or specific `f_cat`), toggles for author info, category badge, relative date, and customizable "See All" button text.
+  * **Latest News (`widget_news_latest`)**: Configurable item count, toggle for date timestamp, and customizable "See All" button text.
+  * **Recent Comments (`widget_recent_comments`)**: Configurable item count, snippet max length (25–100 chars), toggle for commenter avatar, and toggle for relative timestamp.
+  * **Platform Stats Box (`widget_stats_box`)**: Multi-toggle metrics selector (banners, links, registered members, forum topics, service orders) and slider animation vs static card modes.
+  * **Points Leaderboard (`widget_points_leaderboard`)**: Configurable item count, toggle for ranking badges (#1, #2, #3), toggle for points balance, and customizable action button.
+  * **Latest Store Products (`widget_store_latest`)**: Configurable item count, toggle for price in points, toggle for seller username, and customizable action button.
+  * **Latest Directory Sites (`widget_directory_latest`)**: Configurable item count, category filter (`DirectoryCategory`), toggle for category badge, toggle for date, and customizable action button.
+  * **Latest Service Orders (`widget_orders_latest`)**: Configurable item count, toggle for budget/category, toggle for offers count, toggle for date, and customizable action button.
+  * **Badges Showcase (`widget_badges_showcase`)**: Configurable max badges count (4–24), badge icon sizing (`small` 32px, `medium` 40px, `large` 48px), toggle for manage button, and guest sign-up prompt visibility.
+  * **Daily Quests (`widget_quests_daily`)**: Configurable quest period filter (`daily` vs `all` active), toggle for progress bar visual, and toggle for footer action buttons.
+* **Unified Controller & Storage Layer (`AdminController@formatWidgetConfig`)**:
+  * Unified JSON serialization into `o_valuer` with strict boolean normalization for all checkboxes (`widget_config`), preserving full backward compatibility with uncustomized widgets.
+* **Bilingual Localization (`lang/ar/messages.php`, `lang/en/messages.php`)**:
+  * Added 43 new translation keys covering all widget customization labels, sort orders, thresholds, and element visibility toggles.
+
+### Dedicated Support Forum (`/support`) & Technical Support Tickets System (`/tickets`)
+* **Independent Support Forum Architecture (`/support`, `SupportForumController.php`, `SupportCategory.php`, `SupportTopic.php`, `SupportReply.php`)**:
+  * Implemented an autonomous, dedicated support forum completely decoupled from the general community forum (`/forum`), powered by distinct database tables (`support_categories`, `support_topics`, `support_replies`).
+  * Pre-seeded 5 structured support categories with distinct icons and colors:
+    * **Account & Registration** (`account-registration`, `fa-solid fa-user-shield`, `#615dfa`): Account verification, 2FA, password recovery, profile settings.
+    * **Ads & Promotion Campaigns** (`ads-campaigns`, `fa-solid fa-bullhorn`, `#23d2e2`): Banners, text ads, smart ads, surf-to-earn, and video campaigns.
+    * **Billing, Payments & Withdrawals** (`billing-payments`, `fa-solid fa-credit-card`, `#00c07f`): Points wallet, payment gateway deposits, payout requests.
+    * **Technical Issues & Bug Reports** (`technical-issues`, `fa-solid fa-screwdriver-wrench`, `#ff7360`): Bug tracking, performance, platform errors.
+    * **Suggestions & Platform Development** (`suggestions`, `fa-solid fa-lightbulb`, `#ffbc00`): Community proposals and feature requests.
+  * Built complete forum features:
+    * **Homepage (`/support`)**: Platform support stats (total questions, solved ratio, category count), category showcase cards, live status filter tabs (`All`, `Solved`, `Unsolved`), debounced real-time keyword search, and responsive topic stream.
+    * **Category View (`/support/category/{slug}`)**: Dedicated category feed with filter tabs and pagination.
+    * **Ask Question Flow (`/support/ask`)**: Question composer with category selector, dynamic guidance sidebar, and community etiquette rules.
+    * **Question Thread (`/support/topic/{id}/{slug}`)**: Discussion thread with verified staff badge (`is_staff`), official solution badge (`is_solution`), and member/staff 1-click "Mark as Solution" action.
+* **Direct Technical Support Ticket System (`/tickets`, `SupportTicketController.php`, `SupportTicket.php`, `SupportTicketMessage.php`)**:
+  * Built a private, direct-to-staff technical ticketing engine with dedicated database tables (`support_tickets`, `support_ticket_messages`).
+  * Features standardized ticket numbering with auto-generated collision-free reference codes (`TKT-YYYYMMDD-XXXX`).
+  * Supported 4 specialized departments: Technical Support (`technical`), Billing & Accounting (`billing`), Account Services (`account`), and General Inquiries (`general`).
+  * Supported 4 urgency priority levels: Low (`low`), Medium (`medium`), High (`high`), and Urgent (`urgent`).
+  * Supported secure file attachments up to 5MB (JPG, PNG, PDF, ZIP) with protected storage in `storage/app/public/support_attachments/`.
+  * **Member Tickets Dashboard (`/tickets`)**: Real-time status cards (Total, Open & In Progress, Answered, Closed & Resolved), status filter tabs, and responsive ticket table with department and priority pills.
+  * **Ticket Conversation View (`/tickets/{ticketNumber}`)**: Sequential message timeline with staff vs member badges, attachment preview/download links, reply composer, and self-service ticket closure.
+* **Help Center Integration (`/help`, `themes/default/views/help/*`, `lang/*/help.php`)**:
+  * Updated `/help` and `/help/{category}/{article}` support callout widgets:
+    * Re-routed **"Ask in Support Forum"** from generic `/forum` to dedicated `/support`.
+    * Re-routed **"Contact Support"** from internal messaging (`/messages`) to technical support tickets (`/tickets` and `/tickets/create`).
+  * Synchronized Arabic and English translations in `lang/ar/help.php` and `lang/en/help.php`.
+* **Administrative Support & Moderation Suite (`/admin/tickets`, `/admin/support/*`, `AdminSupportController.php`)**:
+  * Added dedicated **Support & Tickets** navigation dropdown in the Duralux Admin sidebar (`admin.blade.php`).
+  * **Ticket Management Hub (`/admin/tickets`)**: 4-KPI statistics strip (Total, Open, In Progress, Answered, Closed), multi-criteria filters (Status, Department, Priority), and keyword search.
+  * **Ticket Moderator & Inspection (`/admin/tickets/{id}`)**: Full conversation history, member dossier card, 1-click status & priority changer, and official staff reply composer with file attachments.
+  * **Support Forum Category Manager (`/admin/support/categories`)**: Create, edit, reorder, and delete categories with color pickers and icon selectors. Resolved Bootstrap 5 modal backdrop stacking context issue by cleanly hoisting all modals into `@section('modals')` at root layout level.
+  * **Support Forum Topic Moderation (`/admin/support/topics`)**: Moderate topics with 1-click Pin/Unpin, Lock/Unlock, and Delete actions.
+* **Real-Time Notification Integration (`NotificationService`)**:
+  * Automated real-time notifications for:
+    * New ticket opened &rarr; alerts all active administrators and super-admins with direct ticket link.
+    * Staff reply posted &rarr; alerts ticket author with link to conversation.
+    * Ticket status updated &rarr; alerts member of status change (Open, In Progress, Answered, Resolved, Closed).
+    * Forum reply added &rarr; alerts topic author when receiving new community or staff replies.
+    * Reply marked as solution &rarr; alerts reply author with achievement notification.
+* **Full 14-Language Parity Across All 8 Localization Catalogs (`lang/*`, `AllLanguagesCompatibilityTest.php`)**:
+  * Achieved 100% key parity across all 14 supported locales (`ar`, `de`, `en`, `es`, `fa`, `fr`, `it`, `ja`, `pt`, `ru`, `sr`, `tr`, `zh_CN`, `zh_TW`) for all 8 application language files:
+    * **`about.php`**: 68 keys synchronized across all 14 languages.
+    * **`help.php`**: 345 keys synchronized across all 14 languages (aligned 5-step best answer guide).
+    * **`support.php`**: 191 keys generated and translated for all remaining 12 locales, giving full native coverage for the dedicated Support Forum and Ticket System.
+    * **`messages.php`**: 5,428 keys synchronized across all 14 languages, eliminating over 1,150 missing keys in each non-English/non-Arabic locale for developer apps, profile verification, FFmpeg, billing, and widgets.
+    * **`auth.php`**, **`pagination.php`**, **`passwords.php`**, **`validation.php`**: Integrated standard translated catalogs into all locales previously lacking them.
+  * Added automated regression test `AllLanguagesCompatibilityTest.php` enforcing 100% file presence, exact key counts, non-empty values, and array structure (161,736 assertions, 100% pass rate).
+
 # v4.6.3
 > **Major Ecosystem, Modern Discussion, Directory 2.0, Referral Growth & Store Knowledge Base Release** — Rebuilt and modernized the MYADS Community Forum (`/forum`, `/f{id}`, `/t{id}`) with proprietary high-performance modern discussion architecture, multi-editor suite (MyAds Markdown, Quill.js, SCEditor), and cinema-grade video watch pages; transformed the Web & Tools Directory (`/directory`) into an interactive Product Hunt-grade discovery platform with community upvoting and SVG embed badges; completely overhauled the Referral & Affiliate Growth Engine (`/ads/referrals`, `/referral`, `/badges`) with 30-day cookie tracking middleware, two-sided welcome bonuses, anti-fraud self-referral protections, and 4 tiered community milestone badges; and upgraded the Store Product Knowledge Base (`/kb`) with dynamic StackEdit toolbar positioning, compact code/diagram snippet toolbars, and Font Awesome Brands compatibility.
 
@@ -272,6 +442,8 @@
   * Added automated test suite assertions verifying StackEdit header offset adjusters, compact snippets toolbar DOM and CSS rules, and brand icon classes/shims.
   * 100% test pass rate across all 23 tests (163 assertions) in `StoreProductKnowledgebaseUiTest.php`.
 
+---
+
 
 # v4.6.2
 > **Major Release (Stable)** — Member Profile About Dossier & 3-Tier Privacy Architecture, Store Customer Reviews & Buyer Library, World-Class Marketplace Redesign with High-Speed Ajax Engine, Service Orders Marketplace Overhaul, Professional Social Moderation & Automated Content Quarantine, Threaded Nested Comments, and Resilient Portal Live Search with Member Avatars & Comment Deep-Linking.
@@ -357,7 +529,7 @@
   * Upgraded comments architecture to support infinite/multi-level nested replies through `parent_id` foreign key on `forum_comments` table.
   * Eager-loads `replies.user` relations for root comments while keeping parent comments cleanly organized.
 * **Contextual Reply UI & Indented Hierarchy**:
-  * Rendered indented visual reply trees in default and sample themes (`post-comment-replies`) with dedicated reply markers and action controls.
+  * Rendered indented visual reply trees (`post-comment-replies`) with dedicated reply markers and action controls.
   * Added visual "Replying to @user" contextual indicator banner with 1-click cancel button (`cancelReply`) and hidden `parent_id` parameter input.
 * **Parent Author Reply Notifications**:
   * Automatically dispatches notification to the author of the parent comment when a reply is posted (`messages.user_replied_to_your_comment`).
@@ -556,6 +728,8 @@
 * **100% Pass on Store Enhancements Feature Tests**: All 5 feature tests (41 assertions) passed seamlessly in `tests/Feature/StoreEnhancementsFeatureTest.php` covering search, sorting, visibility scopes, buyer library, admin moderation, and sales monitoring.
 * **100% Pass on Portal AJAX & Search Feature Tests**: All 10 feature tests (62 assertions) passed seamlessly in `tests/Feature/PortalAjaxRedesignTest.php` verifying search query execution, member avatar rendering, and clickable comment deep-links with anchors.
 
+---
+
 # v4.6.1
 > **Standalone Photo/Image Post Overhaul & Hexagonal Avatar Aesthetic, Administrative Global Notification Resilience & Engine Fault-Tolerance, Administrative User Management Schema Fault-Tolerance, Mobile Navigation Overhaul & Legacy Floaty Bar Removal, Context-Aware Quick Post Routing, Multi-Language Add Post Localization, Knowledge Base (/kb/*) & Administrative Moderation Modernization Suite, Extension Update Timeout Protection & Security Vulnerability Remediation Release** — Overhauled dedicated standalone photo/image posts (`s_type=4`, `themes/default/views/forum/image.blade.php`) with modern social-media aesthetics, glassmorphic layout, zero-reload AJAX interactions (reactions, comments, bookmarks, sharing), platform-signature hexagonal author avatar styling, SEO meta tags, and full bilingual localization. Resolved platform-wide administrative HTTP 500 error by repairing MySQL InnoDB tablespace desynchronization (errors 1932/1813) on `profile_verification_requests` and hardening `AdminNotificationService` with defensive `try/catch` fault-tolerance to protect the administrative shell against database engine failures. Critical hotfix addressing HTTP 500 error on `/admin/users` caused by missing `is_active` column in legacy or incomplete `site_admins` database tables. Added `FEATURE_COLUMNS` verification, automatic on-the-fly table schema repair, defensive try/catch query execution with super-admin fallback, dedicated schema repair migration `2026_09_27_020000_repair_site_admins_table_schema.php`, recursive loopback self-call timeout protection in `PluginManager`, complete removal and CSS suppression of legacy `.floaty-bar` in favor of `.myads-mobile-bottom-nav`, context-aware quick-post FAB navigation (`#quick-post-box` on `/portal` and own member profile `/u/{auth_username}` with smooth focus scrolling, and fallback to `/share` elsewhere), comprehensive 14-language dictionary additions for `messages.add_post`, and patched Dependabot security advisory #71 by upgrading `phpseclib/phpseclib` to `3.0.57`.
 
@@ -658,6 +832,8 @@
   * **`laravel/framework` (12.61.1 => 12.69.3)**: Resolved security advisory #73 addressing XSS exposure vectors in debug page error renderer information.
   * **`phpseclib/phpseclib` (3.0.55 => 3.0.57)**: Resolved security advisory #71 (*non-constant-time X25519 scalar multiplication permits full private-key recovery*), guaranteeing constant-time execution during pure-PHP elliptic-curve operations.
 * **Compatibility & Quality Assurance**: Verified complete asset compilation (`vite build`), system diagnostics (`php artisan about`), and regression-free compatibility across all application endpoints and Laravel 12 core.
+
+
 
 # v4.6.0
 > **Modern Visual Design System, Mobile Navigation Hub, Advanced File & Plugin Security Hardening, Private Messages Encryption & Key Invariant Hardening, Symmetric Route Keys & Account Switching Resilience, Security Member Session Expiration & False Revocation Fix, Member Security Sessions & Points History Ledger Superdesign Suite & Zero-Reload AJAX Overhaul, Isolated Plugin Boot Engine & Lifecycle Hooks, Dual Version Bounding & Compatibility Badges, Guest Page Micro-Caching with ETag 304 Optimization, Instantaneous Admin Dashboard Launch & Sequential AJAX Data Loading Pipeline, Points Ledger & Member History Resilience, Google Sitelinks Search Schema, Administrative Billing Suite Modernization, Administrative Member & User Management Superdesign Suite & Zero-Reload AJAX Overhaul, User Dashboard (/home) Superdesign Suite & Zero-Reload AJAX Operations Overhaul, Dual Banner Image Upload & Core English Standardization Release** — Comprehensive Modernization of User Interface and Architecture for MYADS v4.6.0: CSS Design Tokens & Semantic Variables (`theme-tokens.css`), Glassmorphism 2.0 Surfaces & Shimmering Skeleton Loaders, Ergonomic Mobile Bottom Navigation Bar with Quick-Post FAB (`mobile_bottom_nav.blade.php`), Binary Magic Bytes & Header MIME Verification (`FileUploadSecurityService`), Native SVG Stored-XSS Sanitizer, Plugin ZIP Archive Directory Traversal & Dangerous Script Inspector, Private Messages End-to-End Encryption Key Integrity Protection (`bootstrap/app.php`, `Message.php`), Undecryptable Ciphertext Leak Shielding (`messages.encrypted_message_unavailable`), Symmetric Conversation Route Keys (`user_a` & `user_b`), Security Member Session Lifetime Scoping (`SecurityMemberSession::scopeActive`) Preventing Accidental Logout on Reply, Enhanced HTTP Security Headers (`Permissions-Policy`, `COOP`, `HSTS preload`), Isolated Plugin Safe Boot Engine (`PluginServiceProvider`) Preventing 500 Crashes from Third-Party Errors, Automated Plugin Translation Namespacing, Plugin Lifecycle Hooks (`plugin_activated`, `plugin_deactivated`, `plugin_deleted`), Extension Dual Version Compatibility Bounding (`min_myads` & `max_myads`) with Visual Notice Badges across `/admin/plugins` and `/admin/themes`, Extension Hub UI Direct Settings Action (`settings_url`) & Boot Diagnostics, Guest Page Micro-Caching (`GuestPageCacheMiddleware`) with Instant Version Invalidation (`CacheWarmupService`), Conditional ETag HTTP 304 Not Modified Responses, Instantaneous Admin Dashboard Launch (<30ms) with Chained Sequential AJAX Data Loading (`/admin`, `loadDashboardSequentially`, `ajaxDashboardKpis`, `ajaxDashboardReactions`, `ajaxDashboardActivity`, `ajaxDashboardAdCharts`, `ajaxDashboardCommunityCharts`, `ajaxDashboardVersionCheck`), Points Ledger & Member History Resilience (`ProfileController::history`, `PointTransaction` schema repair, `toBase` collection safety, `PointHistoryTest.php`), Google Sitelinks Search Schema.org Integration (`SeoManager`), Cached XML Sitemap Indexing, Full Administrative Billing Superdesign Modernization across 8 views & partials (`admin_themes/default/views/admin/billing/`), Full Administrative Member & User Management Superdesign Suite & Zero-Reload AJAX Overhaul across `/admin/users/*` (`users.blade.php`, `users_table.blade.php`, `user_edit.blade.php`, `AdminController.php`), Complete User Dashboard (`/home`) Modernization following `.superdesign` design tokens with Zero-Reload AJAX Points Converter (Live Preview Calculator), Direct PTS Transfer, Voucher Generation with 1-Click Code Copy & Voucher Redemption, Unified Banner Image Resolution & Upload Service (`BannerImageUploadService`), 100% Core English Source Code Standardization with Zero Hardcoded Arabic Fallbacks, Parameterized Pluralization (`messages.billing_duration_days_value`), and 100% Automated Feature Test Suite Verification (`SecuritySuiteFeatureTest.php`, `MessagesRealtimeFeatureTest.php`, `V460SecurityHardeningTest.php`, `V460PluginSystemLifecycleTest.php`, `V460PerformanceAndSeoTest.php`, `V460VersionCompatibilityTest.php`, `PointHistoryTest.php`, `HomeDashboardModernizationTest.php`).
@@ -765,7 +941,7 @@
   * Updated `/admin/plugins` and `/admin/themes` cards to calculate real-time compatibility states (`is_compatible`, `compatibility_status`, `compatibility_message`).
   * Cards render vibrant status badges: green compatibility pills (`Compatible with this version`) or red incompatibility warnings (`Incompatible with this version - requires a newer or older release`) along with explicit version badges (`min_myads` & `max_myads`).
 * **Comprehensive Programmatic Compatibility Audit Across All Plugins & Themes:**
-  * Audited all 22 plugins and 2 themes (`default` and `bootstrap-sample`) based on their real programmatic dependencies (core hooks, database migrations, asset tokens, and modern layouts) rather than arbitrary manifest strings.
+  * Audited all plugins and active themes based on their real programmatic dependencies (core hooks, database migrations, asset tokens, and modern layouts) rather than arbitrary manifest strings.
   * Synchronized manifests with exact minimum versions (`min_myads: 4.5.0` for hook consumers, `4.5.6` for auto-migration extensions, `4.6.0` for theme token consumers) and set semantic upper bound `max_myads: 4.6.x` (with automatic resolution for `4.6`, `4.6.x`, and `4.6.*`).
 * **Direct Settings Action & Diagnostic UI (`admin_themes/default/views/admin/plugins.blade.php`):**
   * Exposed `settings_url` in plugin manifest allowing active cards to render a direct **Settings** button linking to their management dashboard.
@@ -1027,8 +1203,6 @@
   * `SeoHeadSanitizerTest.php`: 9 passed, 18 assertions (100% pass rate).
   * `SeoSystemTest.php`: 100% test pass rate for SEO schemas and head snippets.
   * 100% test pass rate with zero regressions across core subsystems.
-
----
 
 # v4.5.6 
 > **Platform-Wide Performance Overhaul, TTFB Optimization & N+1 Query Elimination, Asynchronous Queue Engine & Dedicated Priority Channels, Developer Platform API Authorization Resilience, Extension Hub AJAX & Theme Management, Plugin Automatic Migrations, Admin Updates Engine Hardening & Superdesign Overhaul Release** — Comprehensive Server Response (TTFB) and Page Load Acceleration, In-Memory Static Memoization (`theme_asset`, `admin_asset`, `ads_site`), Bulk Batch Preloading & N+1 Query Elimination in Community Feed Activity (`StatusActivityService::decorateMany`), Eager Loading `user.siteAdminEntry`, Grouped Batch Preloading of Post Comments, Reactions & Reposts, Caching of Service Providers & Bootstrap Lifecycle (`available_languages` directory scanning cache, `active_plugin_dirs` cache with invalidation in `PluginManager`, `MailSetting` config cache, and 5-minute cache on `BlockBannedIp` checks), Skipping Redundant Disk `.env` Reads, Elimination of Frontend Render-Blocking Bottlenecks in `master.blade.php` (Removed FOUC body opacity hiding rules, Streamlined bloated 7-font Google Fonts to Inter & Outfit, Deferred `plyr.js`), Fixed 500 error on `/video`, Apache Server-Level GZIP Compression (`mod_deflate`) and 1-Year Browser Caching (`mod_expires`) across `.htaccess` and `public/.htaccess`, Universal Bearer Token Resolution (`DeveloperApiController::validateToken`), Reverse Proxy & FastCGI / Apache Environment Authorization Fallbacks (`HTTP_AUTHORIZATION`, `REDIRECT_HTTP_AUTHORIZATION`, `REDIRECT_REDIRECT_HTTP_AUTHORIZATION`, `apache_request_headers`), Case-Insensitive & Flexible Regex Token Scheme Matching (`Bearer\s+(\S+)`), Query & POST Payload Access Token Fallback (`access_token`), Multi-Delimiter Scope Normalization & Cast Handling (`DeveloperAccessToken::$casts`, `getScopesAttribute`, `setScopesAttribute`), Automatic Database Migration Execution on Plugin Activation & Upgrades (`PluginManager::activate`, `PluginManager::runMigrations`), Zero-Reload AJAX Extension Toggles & Instant Category Filtering across Plugins (`/admin/plugins`) and Themes (`/admin/themes`), Admin Updates Staged AJAX Engine Hardening & Superdesign Overhaul (`/admin/updates`, `UpdateSafetyService`, `ReleaseUpdateService`), Pre-Update Snapshot File Backups, OPcache Invalidation, Disk Space & Runtime Preflight Checks, Comprehensive Exception Safety & Diagnostic Logging across all Developer API v1 Endpoints (`try/catch \Throwable`, `Log::error`), Forum-Topic-First Status Creation Architecture (`DeveloperApiController::meContent`), Asynchronous Queue Engine with Dedicated Priority Channels (`high`, `default`, `media`, `maintenance` via `config/queue.php`), Standardized Transactional Email Job (`SendTransactionalEmailJob`), Non-Blocking Community Notifications (`NotificationService::send`), Asynchronous 2FA Email Dispatch (`TwoFactorController::sendEmailCode`), System Monitor Queue Diagnostics & 1-Click Failed Jobs Recovery Hub (`/admin/system-monitor`, `AdminController::retryFailedJobs`, `flushFailedJobs`), and Automated Feature Test Suites (`DeveloperApiTest.php`, `OAuthFlowTest.php`, `PluginMigrationActivationTest.php`, `ThemeAjaxActivationTest.php`, `UpdateSafetyFeatureTest.php` & `AsyncQueueSystemTest.php`).
@@ -1479,7 +1653,8 @@
 
 ### Dependencies
 * **chore(deps)**: bump guzzlehttp/guzzle from 7.12.1 to 7.15.1 in the composer group across 1 directory.
-* **chore(deps-dev)**: bump shell-quote from 1.8.4 to 1.9.0 in the npm_and_yarn group across 1 directory.
+* **chore(deps-dev)**: bump shell-quote from 1.10.0 to 1.12.0 in the npm_and_yarn group across 1 directory.
+* **chore(deps-dev)**: bump source-map-js from 1.2.1 to 1.2.2 in the npm_and_yarn group across 1 directory (resolves Dependabot alert #89 / event-loop DoS).
 
 # v4.4.5
 > **Stable Release** — Mobile API Community Feed Enhancements & Authorization Fixes.

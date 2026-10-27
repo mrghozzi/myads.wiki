@@ -6,7 +6,7 @@ To run **MYADS** efficiently, your server environment must meet the following ha
 
 ## 1. Core Software Environment
 
-MYADS v4.5.5 is engineered on **Laravel 12** and requires a modern PHP runtime environment.
+MYADS v4.6.4 is engineered on **Laravel 12** and requires a modern PHP runtime environment.
 
 ### 1.1 PHP Version
 - **PHP 8.2.0 or higher** (Fully compatible with PHP 8.2, 8.3, and 8.4).
@@ -21,6 +21,12 @@ MYADS v4.5.5 is engineered on **Laravel 12** and requires a modern PHP runtime e
 - **MySQL 5.7+ / 8.0+** OR **MariaDB 10.3+**.
 - **Database Engine:** `InnoDB` with `ROW_FORMAT=DYNAMIC`.
 - **Character Set & Collation:** `utf8mb4` with `utf8mb4_unicode_ci` (required for emoji support and high-traffic compound indexes).
+
+### 1.4 Node.js & Asset Compilation (For Developers & Builds)
+- **Node.js:** v18.x or v20.x+ LTS.
+- **npm:** v9.x or higher.
+- **Vite:** 8.3.5+ (remediated against all Dependabot security advisories, clean zero-vulnerability build).
+- Required command: `npm run build` to compile frontend assets into `public/build/`.
 
 ---
 

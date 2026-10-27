@@ -1,88 +1,255 @@
-# Developer Platform OAuth 2.0
+# Developer Platform, OAuth 2.1 & Ecosystem Guide (v4.6.4)
 
-The MyAds developer platform offers extensive opportunities to build innovative apps and services that seamlessly integrate with user data and rich content on our platform.Using the leading security standard **OAuth 2.0**, this guide aims to walk you through the essential steps to build and manage your own applications and make the most of our ecosystem.
+### Introduction
 
-### 1. What is the MyAds developer platform?
+The **MYADS Developer Platform** (`/developer`) is an enterprise-grade integration ecosystem enabling external developers, partner platforms, and third-party applications to securely connect with user accounts, social interactions, community feeds, and advertising services.
 
-The developer platform is an integrated environment specifically designed to empower external developers.The platform allows you to register your applications, obtain API Keys such as **Client ID** and **Client Secret**, and request specific permissions for secure and authorized access to user data.Whether you're planning to develop a mobile app, web plugin, or advanced analytics service, our developer platform provides you with the necessary tools to effectively integrate your services with MyAds and scale them within our ecosystem.
+In **MYADS v4.6.4**, the developer platform was completely modernized to adhere to modern internet standards: **OAuth 2.1 with Proof Key for Code Exchange (PKCE)**, RFC 7009 Token Revocation, Personal Access Tokens (PAT), an event-driven Webhooks Engine with cryptographic HMAC-SHA256 signatures, API Telemetry Analytics, an interactive in-browser API Playground, and machine-readable OpenAPI 3.1 specifications.
 
-### 2. Access the developer platform and register a new application
-
-To access the developer platform, you can visit the dedicated link on the MyAds website, which is usually `/developer`.To create a new application, you will need to provide the following information:
-
-* **Application Name:** The name users will see when they grant permissions to your app.
-* **Application Description:** A brief explanation of the function and purpose of your application.
-* **Homepage URL:** The link to your app's website or information page.
-* **Redirect URIs:** This field is one of the most important fields.These addresses should be the links that MyAds will take the user back to after granting permissions to your app.It must be completely accurate and match the links you use in the authentication process.You can add more than one link (such as `https://your-app.com/callback` or `http://localhost:3000/auth`), emphasizing the importance of using **HTTPS** in production environments to ensure security.
-
-After you provide this information, your app will be created and may undergo a review process (Review Workflow) if necessary.After approval, you will get:
-
-* **Client ID:** A unique public identifier for your application used to identify it in authentication requests.
-* **Client Secret:** A secret key that must be kept completely secure and not shared publicly. It is used for authentication between your application server and the MyAds platform.Treat it as a very sensitive password.
-
-### 3. Understanding OAuth 2.0 and permissions (Scopes)
-
-MyAds relies on the world-leading **OAuth 2.0** protocol to provide secure and controlled access to user data.This protocol allows applications to act on behalf of the user after obtaining their explicit consent, rather than sharing their credentials directly, which greatly enhances security and privacy levels.**How the authentication flow works (**Authorization Code Grant**):**
-1. Your app directs the user to the MyAds authentication page, along with their client ID (**Client ID**), redirect URIs (**Redirect URI**), and required permissions (**Scopes**).
-2. MyAds shows the user a list of permissions requested by your app, and asks them to agree.
-3. If the user agrees, MyAds redirects the user to the **Redirect URI** of your app, attaching a temporary “Authorization Code**.”
-4. Your application (server-side **Backend**) uses this token and the Client Secret** to request an Access Token from MyAds.
-5. This access token is what your app uses to make requests to the **Developer API** on behalf of the user, has a limited validity (usually 1 hour) and can be refreshed using a Refresh Token if allowed within permissions.
-
-**Permissions (Scopes):**
-**Scopes** define the type of data or actions your application can access or perform.MyAds offers an extensive catalog of **27 scopes** distributed across **7 main categories**, giving you fine-grained permission control:
-
-* **Identity & Profile:** To access the user's basic profile information.
-* **Content & Interactions:** To manage posts, comments, and interactions.
-* **Messages & Notifications:** To access private messages and notifications.
-* **Wallet & Rewards:** To access **PTS** points and user balance.
-* **Community & Media:** To manage social and multimedia links.
-* **Store & Advertising:** To access store data and advertisements.
-* **App Owner Integrations:** Special permissions for deeper operations that require broad permissions.
-
-You should always request only the minimum permissions (**Scopes**) that your app needs to ensure your users' privacy and security, and avoid requesting unnecessary permissions.
-
-### 4. Manage your applications
-
-With the MyAds developer dashboard (available from `/developer/apps`), you can effectively manage your apps:
-
-* **View Apps:** View a list of all your registered apps and their status (draft, active, rejected).
-* **Edit details:** Update app name, description, **URLs**, or add/delete **Redirect URIs**.
-* **Delete apps:** If you no longer need an app (whether it's draft, active, or rejected), you can delete it.When an application is deleted, all user permissions, access tokens and update tokens associated with it are automatically and securely revoked from the database, ensuring complete security and data privacy.
-
-### 5. Use Developer API v1
-
-Once you have successfully obtained the **Access Token**, you can start using the **Developer API v1** (available via `/api/developer/v1/*`) to programmatically interact with the MyAds platform.The resources and actions your app can access or perform depend entirely on the permissions (**Scopes**) the user has agreed to.For comprehensive details on all available endpoints and usage methods, please review the detailed **API** documentation available in the Developer section.**Important tips for developers:**
-* **Client Secret Protection:** Do not include the client secret in your application's frontend code or share it publicly.Only use it in your backend server (**Backend**) or secure environments.
-* **Verifying Redirect URIs:** Always ensure that your application's **Redirect URIs** are accurate and up-to-date to avoid potential security issues such as **Open Redirect** attacks.
-* **Request only necessary permissions:** To maintain users' trust and reduce security risks, only request the permissions your app needs to perform its core function.
-* **Error Handling:** Implement robust error handling mechanisms in your application, especially those related to authentication and **API requests**.
-* **Monitoring system logs:** Monitor the system logs of your application to identify any security issues or integration errors.
-
-### 6. Universal Bearer Authorization & Server Compatibility (v4.5.6)
-
-In **MyAds v4.5.6**, the Developer Platform API was substantially hardened to guarantee seamless authorization across diverse web servers, reverse proxies, and FastCGI environments:
-
-* **Multi-Tier Token Extraction (Eliminating 401 Errors):**
-  Certain hosting environments (such as Apache with FastCGI or NGINX reverse proxies) strip or rename the standard HTTP `Authorization` header. `DeveloperApiController::validateToken()` now resolves tokens across multiple fallbacks:
-  1. Standard `Authorization: Bearer <token>` header.
-  2. `HTTP_AUTHORIZATION` server superglobal.
-  3. `REDIRECT_HTTP_AUTHORIZATION` (rewritten by Apache `mod_rewrite`).
-  4. `REDIRECT_REDIRECT_HTTP_AUTHORIZATION` (nested rewrites).
-  5. Native `apache_request_headers()` resolution.
-  6. Query parameter fallback: `?access_token=<token>` (GET requests).
-  7. Form payload fallback: `access_token` (POST/PUT requests).
-
-* **Case-Insensitive & Whitespace-Resilient Matching:**
-  The token scheme matching uses regex `^Bearer\s+(\S+)$/i`, gracefully handling mixed casing (`bearer`, `Bearer`) or multiple spaces.
-
-* **Dynamic Scope Auto-Granting & Alias Normalization:**
-  Developers can use industry-standard scope aliases seamlessly. Aliases such as `content.write`, `posts.write`, `publish_posts`, `posts.create`, and `content.create` are transparently normalized to the canonical scope required by endpoints.
-
-* **Forum-Topic-First Status Creation (`/api/developer/v1/me/content`):**
-  When external apps publish content to the community feed via the API, the system automatically creates an underlying `ForumTopic` record before creating the `Status` record. This guarantees database relational consistency and prevents orphaned feed items.
-
-The MyAds developer platform is designed to enable you to innovate and deliver unique, integrated experiences for our users. We invite you to start exploring its limitless possibilities today and contribute to enriching our growing ecosystem!
+```mermaid
+graph TD
+    Dev([External Developer / Client]) --> DevPortal["Developer Portal (/developer)"]
+    DevPortal --> AppReg["Application Registration (/developer/apps)"]
+    DevPortal --> PAT["Personal Access Tokens (/developer/tokens)"]
+    DevPortal --> Webhooks["Real-Time Webhooks (/developer/apps/{id}/webhooks)"]
+    DevPortal --> Playground["API Playground (/developer/playground)"]
+    DevPortal --> Analytics["API Telemetry & Logs (/developer/apps/{id}/analytics)"]
+    
+    AppReg --> OAuth["OAuth 2.1 Engine (PKCE S256 / RFC 7636)"]
+    OAuth --> API["Developer REST API v1 (/api/developer/v1/*)"]
+    PAT --> API
+    
+    API --> RateLimit["RFC Rate Limit Headers & Telemetry"]
+    Webhooks --> HMAC["HMAC-SHA256 Dispatcher & Delivery Retries"]
+```
 
 ---
-*Original Knowledge Base Source: [دليل منصة المطورين ونظام OAuth 2.0 في MyAds: بناء تطبيقاتك الخاصة](https://www.adstn.ovh/kb/myads:%D8%AF%D9%84%D9%8A%D9%84%20%D9%85%D9%86%D8%B5%D8%A9%20%D8%A7%D9%84%D9%85%D8%B7%D9%88%D8%B1%D9%8A%D9%86%20%D9%88%D9%86%D8%B8%D8%A7%D9%85%20OAuth%202.0%20%D9%81%D9%8A%20MyAds:%20%D8%A8%D9%86%D8%A7%D8%A1%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%D8%A7%D8%AA%D9%83%20%D8%A7%D9%84%D8%AE%D8%A7%D8%B5%D8%A9)*
+
+## 🚀 Key Highlights in v4.6.4
+
+* **OAuth 2.1 & PKCE Support (RFC 7636, RFC 6749):** Mandatory or optional Proof Key for Code Exchange supporting `S256` and `plain` code challenge methods across `/oauth/authorize` and `/oauth/token`.
+* **Public Client Architecture (`app_type = 'public'`):** Single Page Applications (SPAs) and mobile apps can authenticate securely without exposing client secrets.
+* **RFC 7009 Token Revocation (`POST /oauth/revoke`):** Standard endpoint for instant revocation of access tokens and refresh tokens.
+* **Personal Access Tokens (PAT, `/developer/tokens`):** Generate scoped API tokens (`pat_...`) stored securely with SHA-256 hashing for direct script automation.
+* **Real-Time Webhooks Engine & Dispatcher:** Event-driven architecture with cryptographic HMAC-SHA256 signatures (`X-MYADS-Signature-256`), delivery UUIDs (`X-MYADS-Delivery`), test pings, and delivery logs.
+* **API Telemetry & Analytics Dashboard:** Standard rate limit headers (`X-RateLimit-*`), millisecond execution latency tracking, status code monitoring, and live request logs.
+* **Interactive API Playground (`/developer/playground`):** Live in-browser testing console with auto-credential injection and formatted JSON responses.
+* **OpenAPI 3.1.0 Specification (`GET /developer/openapi.json`):** Strictly-typed, machine-readable API contract.
+* **Public App Directory (`/developer/directory`):** Discover verified community integrations categorized by use case.
+* **Embed Widgets with Auto-Resizing:** Responsive HTML frame targets (`/embed/developer/{app}/*`) with zero-layout-shift `postMessage` protocol.
+
+---
+
+## 1. OAuth 2.1 & PKCE Authentication
+
+MYADS implements modern OAuth 2.1 authorization flows to safeguard user credentials.
+
+### 1.1 Client Types: Public vs. Confidential
+* **Confidential Clients (`app_type = 'confidential'`):** Traditional server-side web applications capable of securely storing a `client_secret`.
+* **Public Clients (`app_type = 'public'`):** Mobile applications (iOS, Android/Flutter) and Single Page Applications (Vue, React) that cannot keep secrets confidential. These clients use PKCE without client secrets.
+
+### 1.2 The PKCE Authorization Flow (RFC 7636)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as User
+    participant App as Client Application (SPA / Mobile)
+    participant Auth as MYADS OAuth (/oauth/authorize)
+    participant Token as MYADS Token Endpoint (/oauth/token)
+
+    App->>App: Generate code_verifier & calculate code_challenge (S256)
+    App->>Auth: Redirect with client_id, redirect_uri, scope, code_challenge, code_challenge_method=S256
+    Auth->>User: Prompts consent screen for requested scopes
+    User->>Auth: Approves permissions
+    Auth-->>App: Redirects with temporary authorization code
+    App->>Token: POST /oauth/token with code, client_id, and original code_verifier
+    Token->>Token: Verifies SHA256(code_verifier) == code_challenge
+    Token-->>App: Returns access_token, expires_in, and refresh_token
+```
+
+#### Step 1: Redirect to Authorization Endpoint
+```http
+GET /oauth/authorize?
+    client_id=9d8e7f6a...
+    &redirect_uri=https%3A%2F%2Fmyapp.com%2Fcallback
+    &response_type=code
+    &scope=identity.read+content.read+content.write
+    &state=xyz123
+    &code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM
+    &code_challenge_method=S256
+```
+
+#### Step 2: Exchange Code for Access Token
+```http
+POST /oauth/token HTTP/1.1
+Host: yourdomain.com
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=authorization_code
+&client_id=9d8e7f6a...
+&client_secret=secret_if_confidential
+&redirect_uri=https%3A%2F%2Fmyapp.com%2Fcallback
+&code=AUTHORIZATION_CODE
+&code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+```
+
+**Token Response:**
+```json
+{
+    "token_type": "Bearer",
+    "expires_in": 3600,
+    "access_token": "dev_acc_...",
+    "refresh_token": "dev_ref_...",
+    "scope": "identity.read content.read content.write"
+}
+```
+
+---
+
+## 2. RFC 7009 Token Revocation (`POST /oauth/revoke`)
+
+Applications can programmatically revoke active access or refresh tokens when a user logs out:
+
+```http
+POST /oauth/revoke HTTP/1.1
+Host: yourdomain.com
+Content-Type: application/x-www-form-urlencoded
+
+token=dev_acc_your_token_here
+&token_type_hint=access_token
+&client_id=9d8e7f6a...
+&client_secret=your_secret_here
+```
+
+Returns HTTP `200 OK` on successful revocation.
+
+---
+
+## 3. Personal Access Tokens (PAT, `/developer/tokens`)
+
+Developers and power users who wish to automate personal scripts, CLI tools, or Cron jobs can generate direct API tokens without creating an OAuth application or undergoing redirect flows:
+
+1. Navigate to `/developer/tokens`.
+2. Click **Generate New Token**.
+3. Choose a token label, expiration duration (30 days, 90 days, 1 year, or Never), and assign granular scopes.
+4. **Copy Plaintext Token:** The token (`pat_...`) is displayed **only once** upon generation and is hashed in the database with SHA-256 (`developer_personal_tokens`).
+5. **Usage:** Pass the token in the standard HTTP header:
+   ```http
+   Authorization: Bearer pat_9f8e7d6c5b4a...
+   ```
+
+---
+
+## 4. Real-Time Webhooks Engine & HMAC-SHA256 Signatures
+
+The Webhooks Engine delivers asynchronous, event-driven HTTP push notifications to external endpoints when specific actions occur on MYADS.
+
+### 4.1 Supported Lifecycle Events
+* `user.created`: Fired when a new member registers and activates their account.
+* `content.published`: Fired when a new status post, video reel, or article is published.
+* `status.liked`: Fired when a member reacts to a post.
+* `comment.created`: Fired when a new reply or comment is posted.
+* `order.created`: Fired when a new freelance service tender is posted.
+* `order.awarded`: Fired when a buyer awards a contract to a provider.
+* `forum.topic_created`: Fired when a new discussion topic is initiated.
+* `ping`: Test event dispatched when clicking **Ping Test Endpoint** in the developer console.
+
+### 4.2 Webhook Request Headers
+Every webhook dispatch includes cryptographic signature headers:
+```http
+POST /your-webhook-handler HTTP/1.1
+Host: external-app.com
+Content-Type: application/json
+X-MYADS-Delivery: 8f6b47c2-9e12-4d2a-8742-fa32d6589e1a
+X-MYADS-Event: content.published
+X-MYADS-Timestamp: 1729998120
+X-MYADS-Signature-256: sha256=4f2a7e9b8c1d3e5f...
+```
+
+### 4.3 Verifying Signatures in Your Application (PHP Example)
+```php
+$payload = file_get_contents('php://input');
+$signatureHeader = $_SERVER['HTTP_X_MYADS_SIGNATURE_256'] ?? '';
+$webhookSecret = 'whsec_your_configured_secret';
+
+$expectedSignature = 'sha256=' . hash_hmac('sha256', $payload, $webhookSecret);
+
+if (!hash_equals($expectedSignature, $signatureHeader)) {
+    http_response_code(401);
+    exit('Invalid signature.');
+}
+
+// Process valid webhook payload
+$event = json_decode($payload, true);
+```
+
+---
+
+## 5. API Telemetry, Rate Limits & Analytics Dashboard
+
+All developer API requests are monitored and logged to provide full visibility into traffic and performance:
+
+* **Standard RFC Rate Limit Headers:**
+  * `X-RateLimit-Limit`: Maximum requests permitted per sliding window (default: 60/min).
+  * `X-RateLimit-Remaining`: Remaining request quota.
+  * `X-RateLimit-Reset`: Unix timestamp when the quota resets.
+* **Live Analytics (`/developer/apps/{id}/analytics`):**
+  * 4 KPI cards: Total Requests (30d), Average Latency (ms), Error Rate (%), Success Rate (%).
+  * Interactive 7-day request volume breakdown chart.
+* **Request Inspector (`/developer/apps/{id}/logs`):**
+  * Real-time inspection log displaying HTTP method, endpoint path, status code, latency, client IP, and User-Agent.
+
+---
+
+## 6. Interactive API Playground & OpenAPI 3.1 Spec
+
+* **In-Browser Playground (`/developer/playground`):** Test any Developer API endpoint directly from the browser. Supports automatic credential injection from your active apps or custom Personal Access Tokens, payload JSON editors, and syntax-highlighted JSON responses.
+* **OpenAPI 3.1 Specification (`GET /developer/openapi.json`):** Fully typed, machine-readable specification compliant with Swagger, Postman, and automated SDK code generators.
+
+---
+
+## 7. Granular Permissions Catalog (27 Scopes)
+
+Scopes are distributed across 7 logical categories:
+
+| Category | Canonical Scope | Description |
+|:---|:---|:---|
+| **Identity & Profile** | `identity.read` | View basic profile, username, avatar, join date |
+| | `identity.email` | Access verified email address |
+| **Content & Timeline** | `content.read` | Read published feed updates, statuses, clips |
+| | `content.write` | Publish new posts, videos, or forum topics on user's behalf |
+| | `content.delete` | Delete posts published by this app |
+| **Interactions** | `interactions.like` | Submit likes, hearts, and emoji reactions |
+| | `interactions.comment`| Post comments and replies |
+| **Messages & Alerts** | `messages.read` | View private chat conversations |
+| | `messages.send` | Send direct messages |
+| | `notifications.read` | Access unread notifications |
+| **PTS Wallet** | `wallet.balance` | View PTS points balance and ledger |
+| | `wallet.transfer` | Transfer points between members |
+| **Store & Marketplace**| `store.read` | Access purchased downloads and licenses |
+| | `orders.read` | View freelance tenders and proposals |
+| | `orders.bid` | Submit proposals on active orders |
+| **Advertising** | `ads.read` | View campaign statistics and impressions |
+| | `ads.manage` | Create, pause, and edit banner/text ads |
+
+---
+
+## 8. Embed Widgets & Auto-Resizing Protocol
+
+MYADS provides embeddable interactive HTML frames for third-party websites:
+* **Follow Button:** `/embed/developer/{app}/follow`
+* **Profile Card:** `/embed/developer/{app}/profile`
+* **Content Card:** `/embed/developer/{app}/content`
+
+These widgets automatically communicate their rendered height to the host page using `window.postMessage`, completely eliminating iframe scrollbars and layout shifts:
+```javascript
+window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'myads:widget:resize') {
+        var frame = document.getElementById(event.data.widget);
+        if (frame) {
+            frame.style.height = event.data.height + 'px';
+        }
+    }
+});
+```

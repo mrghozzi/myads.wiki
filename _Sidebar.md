@@ -10,6 +10,7 @@
 * [Maintenance Mode Management](Maintenance-Mode-Management)
 * [Dynamic Robots.txt Management](Dynamic-Robots-txt-Management)
 * [Cloud Storage Integration](Cloud-Storage-Integration)
+* [Help Center & Member Documentation](Help-Center-and-Documentation-Guide)
 * [Upgrade & Migration Guide](Upgrade)
 
 #### 📢 2. Ads, Exchange & Monetization
@@ -50,6 +51,7 @@
 * [Reactions System Guide](Reactions-System-Guide)
 * [Content Reporting and Safety](Content-Reporting-and-Safety)
 * [Web Directory Management](Web-Directory-Management)
+* [Dedicated Support Forum & Ticket System](Dedicated-Support-Forum-and-Ticket-System)
 
 #### 🔒 5. Security, Privacy & Account
 * [Security and Protection Management](Security-and-Protection-Management)
@@ -87,7 +89,7 @@
 * [Live Global Search Guide](Live-Global-Search-Guide)
 
 #### 💻 9. Developers & APIs
-* [Developer Platform & OAuth 2.0](Developer-Platform-OAuth-2.0)
+* [Developer Platform, OAuth 2.1 & Webhooks](Developer-Platform-OAuth-2.0)
 * [REST API Documentation](API_DOCS)
 * [Extension Hub & Plugin Migrations](Extension-Hub-and-Plugin-Migrations)
 * [External Web Share API](External-Share-API)
