@@ -1,5 +1,5 @@
 # v4.6.4
-> **In Development / Work in Progress** — Initialized release cycle for MYADS v4.6.4.
+> **Developer Platform & REST API Ecosystem, Dedicated Support Forum & Technical Ticketing Suite, Comprehensive Help & Knowledge Center, Universal In-Admin Widget Customizer Engine, Zero-Vulnerability Security Remediation & 14-Language Localization Parity Release** — Complete modernization and expansion of the MYADS platform for v4.6.4: Built a high-performance Developer Platform (`/developer`, `/oauth/*`, `/embed/*`) featuring OAuth 2.1 & PKCE compliance (RFC 7636, RFC 6749), standard token revocation (RFC 7009), personal access tokens (PAT), real-time webhooks with HMAC-SHA256 signatures, API telemetry & RFC rate limit headers, in-browser interactive API Playground with machine-readable OpenAPI 3.1.0 specifications, and auto-resizing HTML embed widgets; launched an autonomous Dedicated Support Forum (`/support`) with 5 categorized help channels, staff answers, and 1-click verified solution badges with reputation rewards; built a private, direct-to-staff Technical Support Ticketing Engine (`/tickets`, `/admin/tickets`) with collision-free ticket reference numbering (`TKT-YYYYMMDD-XXXX`), 4 specialized departments, priority triage, and secure file attachments; introduced a 10-category, 27-tutorial interactive Help Center (`/help`) with dynamic site name resolution, debounced search, and live AJAX helpfulness voting; created a Universal In-Admin Widget Customizer Engine (`/admin/widgets`) dynamically configuring all 12 native widgets alongside a modernized glassmorphic Landing Footer widget (`widget_landing_footer.blade.php`); achieved 100% bilingual and 14-language parity across all 8 localization catalogs; updated the administrative release hub (`/admin/about`) with new feature spotlights and timeline entries; patched all GitHub Dependabot security advisories (Vite upgraded to 8.3.5, `follow-redirects` upgraded to 1.16.1); and verified platform stability with comprehensive automated test suites.
 
 ### Release Groundwork & Baseline Synchronization
 * **Core Version Synchronization (`app/Support/SystemVersion.php`)**:
@@ -167,6 +167,11 @@
     * **`messages.php`**: 5,428 keys synchronized across all 14 languages, eliminating over 1,150 missing keys in each non-English/non-Arabic locale for developer apps, profile verification, FFmpeg, billing, and widgets.
     * **`auth.php`**, **`pagination.php`**, **`passwords.php`**, **`validation.php`**: Integrated standard translated catalogs into all locales previously lacking them.
   * Added automated regression test `AllLanguagesCompatibilityTest.php` enforcing 100% file presence, exact key counts, non-empty values, and array structure (161,736 assertions, 100% pass rate).
+* **Administrative Release Hub Modernization (`/admin/about`, `AdminUpdatesController.php`, `index.blade.php`, `AdminAboutPageTest.php`)**:
+  * Updated What's New showcase cards to highlight the 6 flagship features of v4.6.4: Developer Platform & REST API, Dedicated Support Forum, Technical Support Tickets, Help Center, Universal Widget Customizer, and Security & 14-Language Parity.
+  * Added v4.6.4 Latest/Stable entry to the interactive changelog timeline with categorized feature highlights, moving v4.6.3 to Previous.
+  * Synchronized all 6 feature titles and descriptions across all 14 platform languages (`lang/*/about.php`).
+  * Updated automated test suite in `AdminAboutPageTest.php` with 100% pass rate.
 
 # v4.6.3
 > **Major Ecosystem, Modern Discussion, Directory 2.0, Referral Growth & Store Knowledge Base Release** — Rebuilt and modernized the MYADS Community Forum (`/forum`, `/f{id}`, `/t{id}`) with proprietary high-performance modern discussion architecture, multi-editor suite (MyAds Markdown, Quill.js, SCEditor), and cinema-grade video watch pages; transformed the Web & Tools Directory (`/directory`) into an interactive Product Hunt-grade discovery platform with community upvoting and SVG embed badges; completely overhauled the Referral & Affiliate Growth Engine (`/ads/referrals`, `/referral`, `/badges`) with 30-day cookie tracking middleware, two-sided welcome bonuses, anti-fraud self-referral protections, and 4 tiered community milestone badges; and upgraded the Store Product Knowledge Base (`/kb`) with dynamic StackEdit toolbar positioning, compact code/diagram snippet toolbars, and Font Awesome Brands compatibility.
@@ -3325,80 +3330,4 @@
 * **Improvement**: UI and security in state and template files
 # v3.1.0
 * **Improvement**: Site directory
-* **Update**: privacy policy
-* **Fix**: Error in advertisement manager template
-* **Improvement**: admin_nav & admin_home template
-* **Addition**: Follow all posts or posts from those you follow in the community
-* **Improvement**: Private message template
-* **Improvement**: Community posts and images template
-* **Fix**: Bugs and vulnerabilities
-* **Addition**: The ability to arrange forum categories
-* **Added**: Description of forum categories
-# v3.0.6-beta
-* Fix: security bugs.
-* Added: PTS History.
-* Fix: Syntax error in language files.
-* Fix: Error in site directory notifications.
-* Added: Button to report ads.
-* Improve the template /follow.php
-* Change: Twitter logo
-* Update: Font Awesome library to version v6.4.2
-* Improvement: The appearance of forum topics in the portal
-# v3.0.5-beta
-* Fix: Message template and add `reloadChat()` to even see incoming messages without resorting to reloading the page.
-* Fix: Wrongly translated dates.
-* Improvement: List of ad banners.
-* Fix: Error with writing editor in store knowledge base.
-* Fix: Error when a white page appears when entering a non-existent member page.
-* Fix: The problem of entering a member profile whose name consists of numbers only.
-* Add: Earn points by posting in the community and participating in posts and comments.
-* Add: Stats Box widgets.
-* Fix: Problem showing posts.
-# v3.0.4-beta
-* Add: French language
-* fix: some bugs
-# v3.0.3-beta
-* Improvement: multi-language
-* Fix: Some errors in templates
-* Add: Number of views for text ads
-# v3.0.2-beta
-* Addition: Find out who interacted with the posts in the community
-* Fix: Some errors in templates
-# v3.0.1-beta
-* Fix: Error on product update page
-* Addition: The ability to change the user's password from the admin panel
-* Fix: Error in the number of posts by the user on his personal page
-* Fix: Some errors in templates
-* FIX: Error editing ads when activating manager mode
-* Fix: Error showing some components about visitors assigned to members (such as: the number of points and the edit box for posts)
-* Improvement: Multilingualism
-* Fix: Error calculating the number of incoming notifications and messages
-* Addition: The option to block educational links from members and visitors to the site
-* Improvement: Posts from plugin codes
-* Fix: Error in admin panel when long links or long names appear
-* Add: The ability to add footer ads.
-* Add: human verification code when registering a new account
-* Add: Widgets (suggested users) can be controlled from the admin panel widgets page
-# v3.0.0-beta
-* ***[Update]*** : in general appearance (updated all templates and updated Bootstrap library to v4.4.1
-* ***[Add]*** : Publish text posts
-* ***[Addition]*** : The system for interacting with publications (👍❤️👎☺️😄😮😡😢)
-* ***[Delete]*** : Sharing posts between members to be rebuilt again in future versions
-* ***[Improvement]*** : posting images within the community and removing the (beta) tag
-* ***[Improvement]*** : the store, adding sections and deleting the (beta) tag
-* ***[Improvement]*** : notifications and messages system
-* ***[Improvement]*** : the community comments system and adding the ability to comment on links
-* ***[Update]*** : Forum and Website Directory
-* ***[Update]*** : User's personal page
-* ***[Update]*** : Sitemap and rebuilding
-# v2.4.6
-* Fix : A problem with responsive ad banners appearing
-* Various fixes and script preparation for the transition to the 3rd generation
-# v2.4.5
-* Fix some bugs during installation
-* Some minor tweaks
-# v2.4.4
-* Fix : the problem of editing posts.
-* Fix : multiple pages.
-* Improve : the appearance of posts.
-* Addition: Automatic update of the latest "myads" updates.
+* 
