@@ -1,4 +1,4 @@
-# Services Marketplace Guide (v4.6.4)
+# Services Marketplace Guide (v4.7.0)
 
 ### Introduction
 

@@ -1,8 +1,8 @@
-# Dedicated Support Forum & Technical Support Tickets System (v4.6.4)
+# Dedicated Support Forum & Technical Support Tickets System (v4.7.0)
 
 ### Introduction
 
-In **MYADS v4.6.4**, an enterprise-grade customer service architecture was introduced: the **Dedicated Support Forum** (`/support`) and the **Technical Support Tickets System** (`/tickets`).
+In **MYADS v4.7.0**, an enterprise-grade customer service architecture was introduced: the **Dedicated Support Forum** (`/support`) and the **Technical Support Tickets System** (`/tickets`).
 
 Prior to v4.6.4, support discussions were mixed with general community threads in `/forum` or handled via direct peer-to-peer chat (`/messages`). The v4.6.4 release decouples customer assistance completely into an autonomous support ecosystem with structured categories, verified staff resolutions, official solution badges, direct-to-staff ticketing, collision-free reference codes, and multi-department workflows.
 

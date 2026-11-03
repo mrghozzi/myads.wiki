@@ -6,7 +6,7 @@ To run **MYADS** efficiently, your server environment must meet the following ha
 
 ## 1. Core Software Environment
 
-MYADS v4.6.4 is engineered on **Laravel 12** and requires a modern PHP runtime environment.
+MYADS v4.7.0 is engineered on **Laravel 12** and requires a modern PHP runtime environment.
 
 ### 1.1 PHP Version
 - **PHP 8.2.0 or higher** (Fully compatible with PHP 8.2, 8.3, and 8.4).

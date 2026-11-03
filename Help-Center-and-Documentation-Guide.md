@@ -1,8 +1,8 @@
-# Help Center & Member Documentation Guide (v4.6.4)
+# Help Center & Member Documentation Guide (v4.7.0)
 
 ### Introduction
 
-Introduced in **MYADS v4.6.4**, the **Help & Documentation Center** (`/help`) provides a comprehensive, localized self-service knowledge base for platform members, advertisers, publishers, and developers.
+Introduced in **MYADS v4.7.0**, the **Help & Documentation Center** (`/help`) provides a comprehensive, localized self-service knowledge base for platform members, advertisers, publishers, and developers.
 
 Unlike product-specific software documentation (which is handled by `/kb` for digital store downloads), the Help Center serves as the central guidance portal for all platform capabilities—from registration and 2FA security to advertising campaigns, video shorts, freelance orders, directory listings, and developer APIs.
 

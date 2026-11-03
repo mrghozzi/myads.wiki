@@ -1,8 +1,8 @@
-# Cloud Storage Integration Guide (v4.6.4)
+# Cloud Storage Integration Guide (v4.7.0)
 
 ### Introduction
 
-**MYADS v4.6.4** provides an enterprise cloud storage layer built on **Laravel 12**'s file system abstraction (`Flysystem`). It allows platform administrators to offload user uploads, rich media, video reels, avatars, and digital store deliverables to high-durability, cost-effective object storage providers.
+**MYADS v4.7.0** provides an enterprise cloud storage layer built on **Laravel 12**'s file system abstraction (`Flysystem`). It allows platform administrators to offload user uploads, rich media, video reels, avatars, and digital store deliverables to high-durability, cost-effective object storage providers.
 
 Whether your deployment serves thousands of daily banner impressions or hosts gigabytes of 9:16 short video clips, configuring external cloud storage prevents local disk bloat, accelerates global delivery via CDNs, and simplifies server backups.
 

@@ -1,10 +1,10 @@
-# Developer Platform, OAuth 2.1 & Ecosystem Guide (v4.6.4)
+# Developer Platform, OAuth 2.1 & Ecosystem Guide (v4.7.0)
 
 ### Introduction
 
 The **MYADS Developer Platform** (`/developer`) is an enterprise-grade integration ecosystem enabling external developers, partner platforms, and third-party applications to securely connect with user accounts, social interactions, community feeds, and advertising services.
 
-In **MYADS v4.6.4**, the developer platform was completely modernized to adhere to modern internet standards: **OAuth 2.1 with Proof Key for Code Exchange (PKCE)**, RFC 7009 Token Revocation, Personal Access Tokens (PAT), an event-driven Webhooks Engine with cryptographic HMAC-SHA256 signatures, API Telemetry Analytics, an interactive in-browser API Playground, and machine-readable OpenAPI 3.1 specifications.
+In **MYADS v4.7.0**, the developer platform was completely modernized to adhere to modern internet standards: **OAuth 2.1 with Proof Key for Code Exchange (PKCE)**, RFC 7009 Token Revocation, Personal Access Tokens (PAT), an event-driven Webhooks Engine with cryptographic HMAC-SHA256 signatures, API Telemetry Analytics, an interactive in-browser API Playground, and machine-readable OpenAPI 3.1 specifications.
 
 ```mermaid
 graph TD

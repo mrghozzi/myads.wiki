@@ -1,10 +1,10 @@
-# Widgets Management and Customization Guide (v4.6.4)
+# Widgets Management and Customization Guide (v4.7.0)
 
 ### Introduction
 
 Widgets are modular content blocks in **MYADS** that allow platform administrators to customize the layout, visual dynamics, advertising units, and community feeds across sidebars, footers, headers, and landing pages without editing Blade template code directly.
 
-In **MYADS v4.6.4**, the widget system received a major architectural upgrade: the **Universal Widget Customizer Engine** (`/admin/widgets`), providing tailored, granular visual configuration controls across all 12 native widgets, alongside a fully customizable **Landing Footer Widget** featuring modern glassmorphism tokens, dark/light theme switching, and dynamic link management.
+In **MYADS v4.7.0**, the widget system received a major architectural upgrade: the **Universal Widget Customizer Engine** (`/admin/widgets`), providing tailored, granular visual configuration controls across all 12 native widgets, alongside a fully customizable **Landing Footer Widget** featuring modern glassmorphism tokens, dark/light theme switching, and dynamic link management.
 
 ```mermaid
 graph TD
