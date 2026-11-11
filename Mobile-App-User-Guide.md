@@ -29,9 +29,15 @@ MyAds application is your perfect companion to access the ADStn platform whereve
 5. **Profile Management & Social Navigation:**
 * **Your profile:** View your profile in a modern design, edit your information, and your avatar (hexagonal avatar).
 * **Follow and Unfollowers:** Follow other users and see who is following you, strengthening your social network within the platform.
-* **Social Links:** Add links to your social accounts to enhance your digital presence.6. **Messaging & Notifications:**
-* **Private Communication:** Send and receive private messages with friends or business partners within the app, with support for multimedia messaging.
-* **Stay Informed:** Receive instant notifications about interactions, new messages, and system updates right on your phone, ensuring you don't miss anything important.
+* **Social Links:** Add links to your social accounts to enhance your digital presence.
+
+6. **Messaging & Notifications Hub:**
+* **Categorized Notification Stream:** Browse notifications sorted cleanly into tabs: **All**, **Mentions**, **Reactions**, **Comments**, and **System**, with dynamic unread count badges.
+* **Hexagonal Avatars & Action Badges:** Identify who interacted with you immediately through creator hexagonal avatars accented with colored action icons (heart for reactions, chat bubble for comments, at-sign for mentions, bell for system announcements).
+* **Swipe-to-Dismiss:** Clean up your notification feed effortlessly with swipe-to-delete gestures, backed by an instant undo option and server-side synchronization.
+* **Smart Deep Linking:** Tapping any notification or push alert instantly navigates directly to the relevant content — post details, comments thread, member profile, or service contract.
+* **Push Notification Preferences:** Choose exactly which events trigger push notifications on your phone (Comments, Reactions, Mentions, Follows, Private Messages, System Announcements) via **Settings -> Notifications**.
+* **Private Communication:** Send and receive private messages with friends or business partners within the app, with support for multimedia messaging and real-time indicators.
 
 7. **Ad Exchange Interaction:**
 * While ad management and campaign creation mainly focus on the web interface for easy control and advanced settings, the app provides you with a browsing experience for content that includes MyAds ads, which indirectly contributes to the exchange cycle and allows you to view smart ads and banners.

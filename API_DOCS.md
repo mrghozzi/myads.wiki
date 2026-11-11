@@ -2,7 +2,7 @@
 > **Specification Version:** `v4.7.0` (Active Development / Current Release)  
 > **Target Framework:** Laravel 12 (PHP 8.2+)  
 > **Authentication Engines:** Laravel Sanctum (Mobile & Web API), OAuth 2.0 (Developer Platform), and Server-Sent Events (SSE Live Stream).  
-> **Mobile Companion Client:** `myads_app` (v1.8.5+27)  
+> **Mobile Companion Client:** `myads_app` (v1.8.9+31)  
 > **Last Updated:** October 2026  
 
 ---
@@ -12,7 +12,7 @@
 The MYADS v4.7.0 API ecosystem delivers high-performance, secure, and extensible interfaces connecting web clients, companion mobile applications (Flutter), and third-party developer integrations.
 
 ### Primary API Subsystems
-1. **Internal Mobile & Web API (`/api/*`):** Powered by Laravel Sanctum for mobile app companion clients (`myads_app` v1.8.5+27) and web AJAX workflows.
+1. **Internal Mobile & Web API (`/api/*`):** Powered by Laravel Sanctum for mobile app companion clients (`myads_app` v1.8.9+31) and web AJAX workflows.
 2. **Video Hub & Cinema Watch Engine (`/api/video/*`, `/video/watch/{id}`, `/video/{id}`):** Dedicated video endpoints providing content-isolated feeds, dynamic categories, multi-criteria sorting, and cinema watch pages with suggested videos collections.
 3. **Modern Community Forum & Moderation API (`/api/forums/*`, `/forum/*`):** Hierarchical category discovery with custom colors, real-time filtered topic streams, threaded 2-level comment trees, pinned comments, best answer resolution, and topic lock/pin controls.
 4. **Real-Time Events Engine (`/live/stream` & `/api/live/stream` — RT-04):** Zero-overhead Server-Sent Events (SSE) streaming engine delivering instant unread counters (synchronized with `MessageConversationService`), live toasts, and feed updates.
@@ -30,6 +30,7 @@ The MYADS v4.7.0 API ecosystem delivers high-performance, secure, and extensible
 16. **Clips 2.0 Short-Form Vertical Video Engine (`/api/clips/*`, `/clips/*`):** TikTok/Reels-style vertical video discovery with feed tabs (`latest`, `trending`, `following`), deep-link targeting, continuous watch view recording (`POST /api/clips/view`), double-tap heart pops, and saved clips collections.
 17. **Directory 2.0 & Developer Upvoting Platform (`/directory/*`, `/api/directory/*`):** Web discovery and curation suite featuring community upvoting (`POST /directory/{id}/upvote`), dynamic SVG badges (`/directory/{id}/badge`), ownership claim verification (`POST /directory/{id}/claim`), and Schema.org JSON-LD structured data.
 18. **Dedicated Support Forum & Technical Support Tickets System (`/support/*`, `/tickets/*`, `/admin/tickets/*`, `/admin/support/*`):** Autonomous, enterprise support ecosystem separating public community discussions from direct technical tickets. Features dedicated support categories, solution marking (`is_solution`), collision-free ticket reference codes (`TKT-YYYYMMDD-XXXX`), 4-department/priority workflows, secure file attachments, and notification webhooks.
+19. **Next-Gen Community Groups & Moderation Suite (`/api/groups/*`, `/groups/*`):** Full-featured social groups ecosystem with categories, public and request-based private groups, VIP paid entry fees in PTS, posting permission policies, pinned announcements, member moderation (join, leave, approve, reject, role changes, kick, ban/unban), and post moderation.
 
 ---
 
@@ -361,30 +362,42 @@ Developers can generate personal API tokens directly via `/developer/tokens` wit
   ```
 - **Granular Scopes:** Scoped during creation (e.g., `user.profile.read`, `user.content.write`).
 
-#### 6. Webhooks Engine & Event Dispatcher (HMAC-SHA256)
+#### 6. Webhooks Engine & Event Dispatcher (HMAC-SHA256 & Replay Defense v2)
 External applications can register webhook endpoints at `/developer/apps/{id}/webhooks` to receive real-time HTTP POST notifications.
 
-**Signature Verification:**
-Every outgoing webhook request includes a cryptographic HMAC-SHA256 signature in the `X-MYADS-Signature-256` header calculated using the webhook's secret key:
+**Headers & Signature Verification:**
+Every outgoing webhook request includes cryptographic HMAC-SHA256 signatures with replay-attack protection (`X-MYADS-Timestamp` & `X-MYADS-Signature`) alongside backward-compatible `X-MYADS-Signature-256`:
 ```text
+X-MYADS-Timestamp: 1730682000
+X-MYADS-Signature: t=1730682000,v1=9c4a8f...
 X-MYADS-Signature-256: sha256=d58d9e6...
-X-MYADS-Delivery: a73f4e1b-8210-482a-921c-5296e812d1c9
+X-MYADS-Delivery: evt_7f2b9a81c0d4...
 X-MYADS-Event: user.created
 Content-Type: application/json
 ```
 
-**PHP Signature Verification Example:**
+**PHP Signature Verification Example (v2 with Replay Attack Defense):**
 ```php
-$signature = $_SERVER['HTTP_X_MYADS_SIGNATURE_256'] ?? '';
-$payload = file_get_contents('php://input');
-$expectedSignature = 'sha256=' . hash_hmac('sha256', $payload, $webhookSecret);
+$signatureHeader = $_SERVER['HTTP_X_MYADS_SIGNATURE'] ?? '';
+$rawPayload = file_get_contents('php://input');
 
-if (hash_equals($expectedSignature, $signature)) {
-    // Signature verified! Process event payload...
-    $event = json_decode($payload, true);
-} else {
-    http_response_code(401);
-    exit('Invalid signature');
+// Verify with 300s replay tolerance using built-in verification logic:
+// parse t={timestamp},v1={hash}
+if (preg_match('/t=(\d+),v1=([a-f0-9]+)/', $signatureHeader, $matches)) {
+    $timestamp = (int) $matches[1];
+    $receivedHash = $matches[2];
+
+    // Reject replays older than 5 minutes (300 seconds)
+    if (abs(time() - $timestamp) > 300) {
+        http_response_code(401);
+        exit('Webhook timestamp expired (replay detected)');
+    }
+
+    $expectedHash = hash_hmac('sha256', "{$timestamp}.{$rawPayload}", $webhookSecret);
+    if (!hash_equals($expectedHash, $receivedHash)) {
+        http_response_code(401);
+        exit('Invalid signature');
+    }
 }
 ```
 
@@ -575,7 +588,69 @@ All settings mutation endpoints accept `POST`, `PUT`, and `PATCH` HTTP verbs for
 ### B. Community Feed, Media Posts & Video Hub
 
 - `GET /api/portal/feed`: Retrieve the community feed (paginated).
-  - *Attributes:* `user` (with `profile_badge_color`), `display_content`, `display_title`, `video_title`, `video_thumbnail`, `media`, `gallery`, `attachments`, `repost_record`, `grouped_reactions`, `has_liked`, `user_reaction`, `is_promoted_ad`, `s_type`.
+  - *Query Parameters:*
+    - `filter`: Feed filter category (`all` [ranked algorithm], `trending` [global hot posts], `me` [following + self], `groups` [joined group posts], `media` [video/audio/clips/galleries], `saved` [bookmarked posts], `my_posts` [authenticated user posts]). Defaults to `all`.
+    - `per_page`: Number of activity records per page (default: 20).
+    - `page`: Page number for pagination (default: 1).
+  - *Attributes:* `user` (with `profile_badge_color`), `display_content`, `display_title`, `video_title`, `video_thumbnail`, `media`, `gallery`, `attachments`, `poll`, `repost_record`, `grouped_reactions`, `has_liked`, `user_reaction`, `is_promoted_ad`, `s_type`.
+  - *Poll Object Schema (`s_type = 15`):*
+    ```json
+    {
+        "id": 14,
+        "question": "What is your primary programming language for web apps?",
+        "total_votes": 42,
+        "is_expired": false,
+        "expires_at": "2026-11-14T12:00:00.000000Z",
+        "has_voted": true,
+        "user_voted_option_id": 52,
+        "options": [
+            {
+                "id": 51,
+                "option_text": "PHP / Laravel",
+                "votes_count": 26,
+                "percentage": 61.9
+            },
+            {
+                "id": 52,
+                "option_text": "Python / Django",
+                "votes_count": 16,
+                "percentage": 38.1
+            }
+        ]
+    }
+    ```
+- `POST /api/polls/{poll}/vote`: Cast a vote on an active community poll option (`s_type = 15`).
+  - *Headers:* `Authorization: Bearer {token}`, `Accept: application/json`
+  - *Payload Parameters:*
+    | Parameter | Type | Required | Description |
+    |---|---|---|---|
+    | `poll_option_id` | integer | **Yes** | The numeric ID of the selected `PollOption` belonging to this poll. |
+  - *Response (HTTP 200):*
+    ```json
+    {
+        "success": true,
+        "message": "Your vote has been recorded!",
+        "total_votes": 43,
+        "user_voted_option_id": 52,
+        "options": [
+            {
+                "id": 51,
+                "option_text": "PHP / Laravel",
+                "votes_count": 26,
+                "percentage": 60.5
+            },
+            {
+                "id": 52,
+                "option_text": "Python / Django",
+                "votes_count": 17,
+                "percentage": 39.5
+            }
+        ]
+    }
+    ```
+  - *Errors:*
+    - `401 Unauthorized`: Member authentication required.
+    - `422 Unprocessable Entity`: Poll expired (`poll_ended`) or member has already voted (`poll_already_voted`).
 - `GET /api/video/feed`: Retrieve Video Hub discovery feed strictly isolated to video content (`s_type` 10, 2, 4, 100 with video attachments/embeds, and 14 for clips).
   - *Query Parameters:*
     - `filter`: Feed filter category (`all`, `trending`, `latest`, `videos`, `clips`, `shorts`). Defaults to `all`.
@@ -650,9 +725,50 @@ All settings mutation endpoints accept `POST`, `PUT`, and `PATCH` HTTP verbs for
 - `GET /api/tags/suggest`: Query hashtag autocomplete suggestions (`?q=tag_keyword`).
 - `GET /api/mentions/users`: Query user mention autocomplete suggestions (`?q=username_keyword`). Returns user avatar, username, and name.
 - `GET /api/statuses/{id}`: Retrieve detailed post payload. For video posts, includes `suggested_videos` collection, `is_following`, and `is_saved`.
-- `GET /api/composer/options`: Retrieve post composer options (`groups`, `directory_categories`, `supported_kinds`).
+- `GET /api/composer/options`: Retrieve post composer options and authorized publishing targets for the authenticated member.
+  - *Headers:* `X-API-KEY: {key}`, `Authorization: Bearer {token}`
+  - *Response Schema (HTTP 200):*
+    ```json
+    {
+        "groups": [
+            {
+                "id": 12,
+                "name": "Full-Stack Webmasters",
+                "slug": "full-stack-webmasters",
+                "image_url": "https://domain.com/upload/groups/avatar_xxx.webp",
+                "avatar_url": "https://domain.com/upload/groups/avatar_xxx.webp",
+                "category": "technology",
+                "category_name": "Technology & Dev",
+                "posting_permission": "all_members"
+            }
+        ],
+        "directory_categories": [
+            { "id": 1, "name": "Software & Tools" }
+        ],
+        "supported_kinds": ["text", "gallery", "link", "repost", "video", "audio", "file", "music", "clips"]
+    }
+    ```
+- `StatusResource` **Group Metadata Payload (`group`):**
+  When a status post belongs to a community group (`group_id != null`), the API transforms and embeds the target group object:
+  ```json
+  {
+      "group_id": 12,
+      "group": {
+          "id": 12,
+          "name": "Full-Stack Webmasters",
+          "slug": "full-stack-webmasters",
+          "category": "technology",
+          "category_name": "Technology & Dev",
+          "avatar_url": "https://domain.com/upload/groups/avatar_xxx.webp"
+      }
+  }
+  ```
 - `POST /api/statuses/link-preview`: Generate live metadata preview for a target URL (`{"link_url": "..."}`).
-- `POST /api/statuses`: Publish a new post (Multipart Form-Data supporting `text`, `post_kind`, `video_title`, `video_thumbnail`, `images[]`, `videos[]`, `audios[]`, `files[]`, `link_url`, `group_id`).
+- `POST /api/statuses`: Publish a new post (Multipart Form-Data supporting `text`, `post_kind`, `video_title`, `video_thumbnail`, `images[]`, `videos[]`, `audios[]`, `files[]`, `link_url`, `group_id`, `poll_question`, `poll_options[]`, `poll_duration_days`).
+  - *Poll Parameters (when `post_kind` is `"poll"`):*
+    - `poll_question`: Question string (required).
+    - `poll_options`: Array of option strings (minimum 2, maximum 10).
+    - `poll_duration_days`: Expiration days (`1`, `3`, `7`, `14`, `30`, default: `7`). Sets `s_type = 15`.
 - `POST /api/statuses/{id}/update`: Update an existing status (requires post ownership).
 - `DELETE /api/statuses/{id}`: Delete a status (requires post ownership or admin permissions).
 - `POST /api/statuses/{id}/report`: Report a status post to the platform moderation suite (`/admin/reports`).
@@ -790,10 +906,141 @@ MYADS v4.6.2 introduces true threaded comments supporting recursive parent-child
 
 ### F. Notifications & Gamification
 
-- `GET /api/notifications`: Retrieve user notifications (paginated).
-- `GET /api/notifications/unread-count`: Get integer count of unread notifications.
-- `POST|GET /api/notifications/{id}/read` & `POST|GET /api/notifications/{id}/mark-read`: Mark specific notification as read.
-- `POST|GET /api/notifications/read-all` & `POST|GET /api/notifications/mark-all-read`: Mark all notifications as read.
+#### 1. Notifications Stream (`GET /api/notifications`)
+Retrieves paginated notifications for the authenticated user, supporting real-time category filtering and rich sender identity hydration.
+
+* **Query Parameters:**
+  * `page` *(optional, integer)*: Target pagination page (default: `1`).
+  * `filter` *(optional, string)*: Filter notifications by category:
+    * `all` (default): All notifications including quests and system announcements.
+    * `mentions`: Mentions in comments, topics, and feed posts (`@username`).
+    * `reactions`: Post and clip likes, loves, and emoji reactions.
+    * `comments`: Comments and replies across social feed, clips, and forums.
+    * `system`: Administrative alerts, completed quests, and store orders.
+
+* **Response Payload (`200 OK`):**
+  ```json
+  {
+      "success": true,
+      "data": [
+          {
+              "id": 232,
+              "type": "reaction",
+              "text": "قام mrghozzi بالتفاعل مع منشورك.",
+              "time": 1792376350,
+              "time_ago": "منذ 3 دقائق",
+              "state": 0,
+              "is_unread": true,
+              "icon": "like",
+              "target_url": "/clips/208",
+              "target_route": "/clips/208",
+              "sender": {
+                  "id": 1,
+                  "username": "mrghozzi",
+                  "name": "mrghozzi",
+                  "avatar": "https://adstn.ovh/upload/avatar.png",
+                  "is_verified": true
+              },
+              "source_user_id": 1
+          }
+      ],
+      "current_page": 1,
+      "last_page": 4,
+      "has_more": true,
+      "filter": "all"
+  }
+  ```
+
+#### 2. Unread Notification Counts (`GET /api/notifications/unread-count`)
+Returns the global unread count along with a categorized breakdown for filter badges:
+
+* **Response Payload (`200 OK`):**
+  ```json
+  {
+      "success": true,
+      "unread_count": 12,
+      "counts": {
+          "all": 12,
+          "mentions": 3,
+          "reactions": 6,
+          "comments": 3
+      }
+  }
+  ```
+
+#### 3. Mark Notification as Read (`POST /api/notifications/{id}/read`)
+Marks an individual notification as read (`state = 1`). Also aliased to `/api/notifications/{id}/mark-read`.
+
+* **Response Payload (`200 OK`):**
+  ```json
+  {
+      "success": true,
+      "message": "Notification marked as read"
+  }
+  ```
+
+#### 4. Mark All as Read (`POST /api/notifications/read-all`)
+Marks all unread notifications belonging to the user as read. Also aliased to `/api/notifications/mark-all-read`.
+
+* **Response Payload (`200 OK`):**
+  ```json
+  {
+      "success": true,
+      "message": "All notifications marked as read"
+  }
+  ```
+
+#### 5. Delete Notification (`DELETE /api/notifications/{id}`)
+Permanently deletes an individual notification record belonging to the authenticated user (powers mobile swipe-to-delete gestures).
+
+* **Response Payload (`200 OK`):**
+  ```json
+  {
+      "success": true,
+      "message": "Notification deleted"
+  }
+  ```
+
+#### 6. Register Device Token for FCM Push (`POST /api/settings/device-token`)
+Registers or updates the mobile device's Firebase Cloud Messaging registration token for push alert delivery.
+
+* **Payload:**
+  ```json
+  {
+      "token": "eX_91aBc...fcm_registration_token"
+  }
+  ```
+* **Response Payload (`200 OK`):**
+  ```json
+  {
+      "success": true,
+      "message": "Device token updated"
+  }
+  ```
+
+#### 7. Notification Preferences (`GET & POST /api/settings/notifications`)
+Retrieves and updates dual-mode notification preferences (Mobile Push Alerts & Email Notifications).
+
+* **GET Response (`200 OK`):**
+  ```json
+  {
+      "settings": { ... },
+      "push_mentions": true,
+      "push_messages": true,
+      "push_follows": true,
+      "push_comments": true,
+      "push_reactions": true,
+      "email_mentions": true,
+      "email_messages": true,
+      "email_follows": true,
+      "email_comments": true
+  }
+  ```
+* **POST Payload:** Supports boolean flags for any combination of `push_*` and `email_*` keys.
+
+---
+
+### G. Gamification & Wallet
 - `GET /api/wallet/balance`: Get current Points (PTS) balance and credit balances.
 - `GET /api/quests` (and `/api/gamification/quests`): Retrieve active gamification quests.
   - *Returns:*
@@ -1481,6 +1728,105 @@ All admin endpoints require `admin` middleware and permission verification:
 - `POST /admin/support/topics/{id}/pin`: Toggle topic sticky status (`is_pinned`).
 - `POST /admin/support/topics/{id}/lock`: Toggle topic discussion lock (`is_locked`).
 - `MATCH ['POST', 'DELETE'] /admin/support/topics/{id}`: Delete support topic.
+
+---
+
+### 8.8. Next-Gen Community Groups & Moderation API (`/api/groups/*`)
+
+The Groups API allows mobile companion clients (`myads_app`) and authorized web interfaces to discover, join, post, and administer community groups.
+
+All endpoints require both `X-API-KEY` and Sanctum `Authorization: Bearer {token}` headers.
+
+#### 1. Group Discovery & Details
+- `GET /api/groups`: List groups with pagination, search, category filter, and sorting.
+  - **Query Parameters:**
+    - `search`: (optional, string) Search by group name or description.
+    - `category`: (optional, string) Filter by taxonomy category: `technology`, `business`, `crypto`, `marketing`, `design`, `gaming`, `education`, `entertainment`, `community`, `other`.
+    - `sort`: (optional, enum) `trending` (default), `members`, `active`, `newest`.
+    - `per_page`: (optional, integer, default: 15).
+  - **Response:** Paginated list of groups transformed via `GroupResource`.
+
+- `GET /api/groups/my`: List groups joined or owned by the authenticated user.
+  - **Response:** List of groups with membership role metadata.
+
+- `POST /api/groups`: Create a new community group.
+  - **Payload:**
+    ```json
+    {
+      "name": "Full-Stack Webmasters",
+      "slug": "full-stack-webmasters",
+      "category": "technology",
+      "privacy": "public",
+      "posting_permission": "all_members",
+      "join_fee_pts": 0,
+      "short_description": "A group for discussing web development & hosting.",
+      "description": "Comprehensive long-form markdown description...",
+      "rules_markdown": "1. Be respectful\n2. No spam or clickbait."
+    }
+    ```
+  - **Response:** `HTTP 201 Created` with created group resource.
+
+- `GET /api/groups/{id_or_slug}`: Retrieve full group profile, membership status, and contextual user permissions.
+  - **Parameters:** Numeric `id` or string `slug`.
+  - **Response Data Object:**
+    ```json
+    {
+      "id": 12,
+      "name": "Full-Stack Webmasters",
+      "slug": "full-stack-webmasters",
+      "category": "technology",
+      "privacy": "public",
+      "posting_permission": "all_members",
+      "join_fee_pts": 0,
+      "members_count": 48,
+      "posts_count": 120,
+      "avatar_url": "http://localhost/storage/groups/avatar_xxx.webp",
+      "cover_url": "http://localhost/storage/groups/cover_xxx.webp",
+      "membership": {
+        "is_member": true,
+        "role": "moderator",
+        "status": "active"
+      },
+      "permissions": {
+        "can_view_content": true,
+        "can_post": true,
+        "can_moderate": true,
+        "can_manage": false
+      }
+    }
+    ```
+
+- `PUT /api/groups/{id}`: Update group settings (Owner / Admin only).
+  - **Payload:** Accepts `name`, `category`, `privacy`, `posting_permission`, `join_fee_pts`, `short_description`, `description`, `rules_markdown`.
+
+- `DELETE /api/groups/{id}`: Safely delete group (Owner / Super-Admin only).
+  - **Action:** Cascades cleanup of group posts, forum topics, memberships, join requests, and image files.
+
+#### 2. Membership & Moderation
+- `POST /api/groups/{id}/join`: Join public group or submit request for private group.
+  - **VIP Paid Groups:** If `join_fee_pts > 0`, verifies authenticated user has sufficient PTS balance, deducts the fee, and credits the group owner.
+- `POST /api/groups/{id}/leave`: Leave group (owners must transfer ownership or delete group first).
+- `GET /api/groups/{id}/members`: Paginated member roster with filters for `status` (`active`, `pending`, `banned`).
+- `POST /api/groups/{id}/members/{userId}/approve`: Approve membership request (Moderator/Admin).
+- `POST /api/groups/{id}/members/{userId}/reject`: Reject membership request (Moderator/Admin).
+- `PUT /api/groups/{id}/members/{userId}/role`: Change member role (`role`: `member` or `moderator`) (Owner/Admin).
+- `POST /api/groups/{id}/members/{userId}/kick`: Remove member from group (Moderator/Admin).
+- `POST /api/groups/{id}/members/{userId}/ban`: Toggle ban on a member (Moderator/Admin).
+  - **Payload:** `{"ban": true}` to ban or `{"ban": false}` to unban.
+  - **Effect:** Immediately revokes posting and content viewing privileges in private groups.
+
+#### 3. Post Moderation & Feed Controls
+- `POST /api/groups/{id}/posts/{postId}/pin`: Toggle pinning an announcement to the top of the group feed (Moderator/Admin).
+  - **Validation:** Target post must belong to `group_id` and be a valid root feed status (`s_type = 100`).
+  - **Response:**
+    ```json
+    {
+      "success": true,
+      "message": "Post pin state updated successfully.",
+      "pinned_post_id": 412,
+      "is_pinned": true
+    }
+    ```
 
 ---
 

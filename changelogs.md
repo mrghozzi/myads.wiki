@@ -1,5 +1,240 @@
 # v4.7.0
-> *Coming soon...*
+> **Zero-Trust Security Hardening, AI Support Deflection Engine, Webhook Replay Attack Protection v2, Strict Nonce-Based CSP, Cloudflare Turnstile Bot Defense, Limitless & Secure Plugin Architecture Overhaul & Dual DocumentRoot Architecture Release** — Major platform evolution implementing Phase 1 of the Comprehensive Roadmap (`proposals_evolution_and_hardening_roadmap.md`): Introduced Dual DocumentRoot path resolution across `public/index.php` and root `index.php` ensuring seamless deployment across all shared and cloud hosting configurations; modernized the platform's extension subsystem with a Limitless & Secure Plugin Architecture featuring WordPress-grade global hook functions, custom Blade directives (`@action`, `@filter`), zero-configuration PSR-4 autoloading, dynamic view overrides (`views/overrides/theme/`, `views/overrides/admin/`), pre-activation PHP syntax parsing (`token_get_all(TOKEN_PARSE)`), and safe-mode crash quarantine; upgraded developer platform webhooks with timestamp replay attack defense (`X-MYADS-Timestamp`, `X-MYADS-Signature: t={ts},v1={hash}`) and constant-time tolerance verification (`verifySignature`); transitioned to strict Nonce-based Content-Security-Policy (CSP) with dynamic per-request cryptographic nonces and helper `csp_nonce()`; built an intelligent, bilingual AI Support Deflection Engine (`SupportDeflectionService`, `/tickets/deflect`, `/support/deflect`, `/api/support/deflect`) analyzing user inquiries before ticket/topic creation to suggest instant verified solutions and Help Center guides; and integrated Cloudflare Turnstile CAPTCHA-free human verification in `/admin/security` and auth/support forms with automated test coverage in `V470RoadmapHardeningTest.php` and `LimitlessPluginSystemTest.php`.
+
+### Architectural & Security Hardening (Roadmap Phase 1)
+* **Dual DocumentRoot Path Resolution (`public/index.php`, `index.php`)**:
+  * Added resilient dynamic base path resolution (`$baseDir = file_exists(__DIR__ . '/../vendor/autoload.php') ? dirname(__DIR__) : __DIR__;`) across both `public/index.php` and root `index.php`.
+  * Ensured maintenance mode checks, `.env` initialization, storage directory creation, and Composer autoloader resolution function identically whether DocumentRoot points directly to `public/` or the project root.
+* **Webhook Replay Attack Defense & Signature v2 (`app/Services/WebhookDispatcherService.php`, `API_DOCS.md`, `API_DOCS_AR.md`)**:
+  * Enhanced outgoing webhook requests to include `X-MYADS-Timestamp` (UNIX epoch seconds) and `X-MYADS-Signature: t={timestamp},v1={hmac_sha256}` binding the timestamp to the raw JSON payload.
+  * Preserved full backward compatibility with legacy `X-MYADS-Signature-256` header.
+  * Added static `WebhookDispatcherService::verifySignature()` method with a 300-second replay attack tolerance window and constant-time `hash_equals()` validation.
+  * Updated developer documentation with verification code samples in English and Arabic.
+* **Balanced Content-Security-Policy & Cryptographic Nonce Architecture (`app/Http/Middleware/SecurityHeaders.php`, `app/helpers.php`)**:
+  * Implemented per-request cryptographically secure 16-byte random nonces generated before view rendering and shared via `view()->share('cspNonce', $nonce)` and `csp_nonce()` helper.
+  * Preserved full styling and admin panel compatibility with `'unsafe-inline'` across styles and scripts while automatically whitelisting Cloudflare Challenges endpoints (`https://challenges.cloudflare.com`) in script and frame directives when Turnstile is enabled.
+* **AI Support Deflection Engine (`app/Services/SupportDeflectionService.php`, `/tickets/deflect`, `/support/deflect`, `/api/support/deflect`)**:
+  * Created `SupportDeflectionService` with advanced Arabic and English text normalization (stripping tashkeel, normalizing alef/ya/ta-marbuta, lowercasing, and filtering conversational stop words).
+  * Built real-time semantic & keyword relevance search scanning the 27 Help Center articles and verified solved support topics (`support_topics` with `is_solved = 1` or `best_reply_id`).
+  * Added AJAX deflection endpoints in `SupportTicketController`, `SupportForumController`, and API routes.
+  * Designed reactive `@.superdesign` deflection suggestion cards in `themes/default/views/tickets/create.blade.php` and `themes/default/views/support/create.blade.php` with 350ms debouncing.
+* **Cloudflare Turnstile CAPTCHA-Free Bot Defense (`app/Services/TurnstileService.php`, `/admin/security`, `AuthController.php`, `<x-turnstile />`)**:
+  * Integrated Cloudflare Turnstile human verification into `SecuritySettings` (`turnstile_enabled`, `turnstile_site_key`, `turnstile_secret_key`, `turnstile_mode`, `turnstile_forms`).
+  * Created `TurnstileService` with server-side API verification (`https://challenges.cloudflare.com/turnstile/v0/siteverify`) using `http_secure()` and test-token bypass support.
+  * Added dedicated administrative configuration card in `/admin/security` (`admin_themes/default/views/admin/security/index.blade.php`).
+  * Created reusable Blade component `<x-turnstile :form="..." />` with dark mode detection and CSP nonce injection.
+  * Integrated Turnstile validation into `AuthController::login` and `AuthController::register`.
+* **Automated Test Coverage & Verification (`tests/Feature/V470RoadmapHardeningTest.php`)**:
+  * Created dedicated test suite with 9 feature tests and 62 assertions validating dual DocumentRoot resolution, webhook timestamp & replay defense, strict nonce CSP headers, deflection text normalization, AJAX endpoints, Turnstile service verification, and admin security settings updates.
+
+### Firebase Cloud Messaging (FCM) Push Engine & Tier-1 Notifications Ecosystem
+* **Firebase Cloud Messaging Push Notification Engine (`app/Services/FcmPushService.php`)**:
+  * Engineered a dual-protocol mobile push notification service supporting Google's modern **FCM HTTP v1 API** (OAuth2 JWT signing via `firebase/php-jwt`) alongside legacy server key fallback.
+  * Added high-priority Android alert configurations with notification sound, vibration, channel ID (`myads_general`), and structured data payloads (`click_action: FLUTTER_NOTIFICATION_CLICK`, `target_route`, `type`, `notification_id`, `actor_id`).
+  * Built database-first option resolution (`Option::where('o_type', 'firebase')`) with fallback to `.env` variables (`FIREBASE_CREDENTIALS`, `FIREBASE_PROJECT_ID`, `FCM_SERVER_KEY`), enabling zero-downtime configuration via the Admin Control Panel.
+  * Implemented safe no-op logging in debug mode when Firebase credentials are not yet configured, preventing uncaught exceptions or request blocking.
+* **Push Notification Integration & Route Resolution in Notification Core (`app/Services/NotificationService.php`)**:
+  * Upgraded `NotificationService::send()` to automatically record `sender_id` in database notifications and dispatch real-time mobile push notifications to recipients.
+  * Implemented an intelligent mobile route resolver (`resolveMobileRoute()`) translating web URLs into clean Flutter GoRouter paths (`/clips/{id}`, `/post?id={id}`, `/messages/{username}`, `/user-profile?username={username}`, `/orders/{id}`, `/settings/history`).
+  * Integrated recipient push preference evaluation (`push_reaction`, `push_new_comment`, `push_new_message`, `push_mention`, `push_new_follower`, `push_forum_reply`) ensuring members only receive opted-in push alerts.
+* **Tier-1 Mobile Notifications API Overhaul (`app/Http/Controllers/Api/NotificationController.php`, `routes/api.php`)**:
+  * **Category Filtering:** Added support for `?filter=` query parameter (`all`, `mentions`, `reactions`, `comments`, `system`) with database-level logo scoping.
+  * **Rich Sender Identity Hydration:** Enriched notification items with complete sender objects (`id`, `username`, `name`, `avatar`, `is_verified`) using `sender_id` relation or fallback username parsing for legacy records.
+  * **Human-Readable Relative Timestamps:** Added `time_ago` formatting via Carbon (`diffForHumans()`).
+  * **Clean In-App Mobile Routes:** Added `target_route` to payloads for direct in-app deep linking.
+  * **Categorized Unread Counts:** Upgraded `GET /api/notifications/unread-count` to return both total `unread_count` and a detailed category breakdown (`counts: {all, mentions, reactions, comments}`).
+  * **Single Notification Deletion:** Added `DELETE /api/notifications/{id}` endpoint with ownership authorization for dismissible swipe-to-delete gestures.
+* **Mobile Push Preferences API (`app/Http/Controllers/Api/SettingsController.php`)**:
+  * Extended `GET /api/settings/notifications` and `POST /api/settings/notifications` to handle granular mobile push toggles (`push_mentions`, `push_messages`, `push_follows`, `push_comments`, `push_reactions`).
+  * Maintained seamless backward compatibility with legacy email preferences.
+* **Database Architecture Migration (`database/migrations/2026_11_11_000001_add_push_settings_and_sender_id_to_notifications.php`)**:
+  * Added `push_new_follower`, `push_new_comment`, `push_new_message`, `push_mention`, `push_reaction`, and `push_forum_reply` boolean columns to `user_notification_settings` table.
+  * Added indexed `sender_id` unsigned big integer foreign column to `notif` table.
+  * Synchronized Eloquent model definitions in `UserNotificationSetting.php` and `Notification.php`.
+* **Admin Control Panel Mobile & Firebase Push Management (`/admin/settings/mobile`, `AdminController.php`, `mobile_settings.blade.php`)**:
+  * Redesigned `/admin/settings/mobile` with a dedicated **Firebase Cloud Messaging (FCM Push Engine Hub)** card.
+  * Added protocol mode selector (`fcm_v1` OAuth2 Service Account, `legacy` Server Key, `disabled`).
+  * Built file upload support (`enctype="multipart/form-data"`) for `service-account.json` with automatic secure storage in `storage/app/firebase/`.
+  * Added live registered device tokens KPI counter badge (`Option::where('o_type', 'fcm_token')->count()`).
+  * Created an instant **Live Test Push Dispatcher** (`POST /admin/settings/mobile/test-push`) allowing administrators to trigger immediate test notifications to verify Firebase connectivity.
+* **Automated Test Coverage (`tests/Feature/MobileNotificationApiTest.php`, `tests/Feature/AdminMobileSettingsTest.php`)**:
+  * Created `MobileNotificationApiTest.php` with 19 assertions validating notification retrieval, category filtering, unread count breakdowns, read status toggling, and individual deletion.
+  * Expanded `AdminMobileSettingsTest.php` with tests verifying Firebase setting persistence, service account handling, and live test push triggers (20 assertions, 100% pass rate).
+
+### Directory Categories & Taxonomy Management Overhaul (`/admin/directory/categories`)
+* **Next-Gen Directory Taxonomy Engine (`DirectoryCategory.php`, `AdminController.php`, `routes/web.php`)**:
+  * Added `directories()` and `listings()` relationships to `DirectoryCategory` model with automatic eager-loading and `withCount('directories as listings_count')`.
+  * Implemented automated Unicode & multilingual SEO slug generation on create/update with collision avoidance loop (`Str::slug()`), resolving 404 broken routes when routing by category slug (`/directory/category/{slug}`).
+  * Added dynamic display icon accessor (`getDisplayIconAttribute`) and integrated the standard admin icon picker partial with FontAwesome & Feather icons support.
+  * Added atomic status toggling (`POST /directory/categories/{id}/toggle-status`) with instantaneous UI feedback and toast notification.
+  * Built an AJAX tree hierarchy & reordering endpoint (`POST /directory/categories/reorder`) supporting nested drag-and-drop category restructuring with database transactions.
+  * Implemented smart safe deletion (`deleteDirectoryCategory`) allowing administrators to reassign existing directory listings to an alternative category before deletion, automatically moving subcategories to root level to prevent orphaned listings and broken database foreign keys.
+* **Modern `@.superdesign` Directory Categories Interface (`directory_categories.blade.php`)**:
+  * Replaced the legacy flat table with a dual-view interface: an interactive **Nestable Tree View** with drag-and-drop handles, expand/collapse toggles, subcategory nesting, and live count badges; alongside a comprehensive **Table View** with search and filter capabilities.
+  * Added a 4-KPI Global Stat Strip in the hero header displaying Total Categories, Root Categories, Subcategories, and Directory Listings in real-time.
+  * Built live client-side search filtering across both Tree and Table views simultaneously, plus filter chips for All, Root Only, Subcategories Only, Active Only, and Inactive Only.
+  * Eliminated DOM modal bloat by consolidating 40+ looping modals into a single lightweight, reusable dynamic modal for Add/Edit (`#categoryModal`) and a smart deletion confirmation modal (`#deleteCategoryModal`).
+  * Ensured 100% theme compatibility with Duralux dark mode (`app-skin-dark`), RTL layout, and `--admin-premium-*` design variables.
+  * Added comprehensive automated test suite (`tests/Feature/AdminDirectoryCategoriesModernizationTest.php`) with 8 feature tests and 46 assertions.
+
+### Legacy Emojis System Removal & Database Pruning
+* **Complete Deprecation & Deletion of `/admin/emojis` Ecosystem**:
+  * Safely dropped the obsolete `emojis` database table via migration (`2026_11_08_010000_drop_emojis_table.php`) and pruned legacy table definitions from core migrations.
+  * Deleted obsolete `App\Models\Emoji` Eloquent model and removed associated admin routes (`admin.emojis`, `admin.emojis.store`, `admin.emojis.delete`).
+  * Removed emoji CRUD controller methods (`emojis`, `storeEmoji`, `deleteEmoji`) from `AdminController.php` and deleted the legacy admin view (`admin_themes/default/views/admin/emojis.blade.php`).
+  * Removed the `/admin/emojis` menu item from the admin navigation sidebar (`admin.blade.php`) and pruned route access rules in `AdminAccessService.php`.
+  * Replaced the obsolete emojis count stat in `/admin/news` (`admin_themes/default/views/admin/news.blade.php`) with an active news KPI counter.
+
+### Community Portal Modernization & Interactive Polls Engine (`/portal`)
+* **Interactive Community Polls Post Type & Real-Time Voting Engine (`polls`, `poll_options`, `poll_votes`, `TYPE_POLL = 15`)**:
+  * Activated the previously disabled `create_poll` tool in the social feed composer (`add_post.blade.php`), enabling community webmasters to craft interactive polls with custom questions, dynamic 2–6 voting options, and configurable expiration periods (1, 3, 7, 14, 30 days, or unlimited).
+  * Built database architecture (`2026_11_07_000000_create_polls_tables.php`) for `polls`, `poll_options`, and `poll_votes` with cascade deletion and unique user voting constraints (`[poll_id, user_id]`).
+  * Created dedicated Eloquent models (`Poll`, `PollOption`, `PollVote`) and controller (`PollController@vote`) supporting instant AJAX voting with real-time percentage recalculation, anti-duplicate vote prevention, expiration validation, and optional gamification rewards (+1 PTS).
+  * Designed interactive feed poll cards (`poll.blade.php`) with animated percentage progress bars, checkmark indicators on selected options, and guest login CTA.
+* **Community Post Submission Flow & Portal Retention UX (`StatusController.php`)**:
+  * Eliminated post-creation redirect friction where posting from `/portal` navigated users to individual forum topic pages (`/t{id}`).
+  * Introduced seamless `/portal` return routing with success flash toasts and JSON AJAX responses, preserving user context on the social feed.
+* **Fast Clips & Stories Shelf (`portal_clips_reel_v1`, `/portal`)**:
+  * Implemented a horizontal scrolling clips carousel right above the community feed displaying the latest vertical clips (`s_type = 14`) with creator avatar badges, silent hover previews, view counters, and direct quick-publish shortcuts for logged-in members.
+* **Expanded Feed Filter Tabs (`trending`, `my_posts`, `saved`)**:
+  * Added "Trending" (`filter=trending`) with flame icon rendering high-engagement community discussions.
+  * Added "My Posts" (`filter=my_posts`) allowing authenticated members to isolate their own status updates with one click.
+  * Added "Saved" (`filter=saved`) leveraging `saved_statuses` to display bookmarked content directly within the portal feed.
+* **Live SSE Community Feed Stream Integration (`LiveEventStreamService.php`)**:
+  * Integrated feed update notices into the Server-Sent Events engine with `Status::visible()` scoping, surfacing a smooth floating notification banner ("🔔 New posts available — Click to refresh") without requiring full page reloads.
+* **Mobile API Parity & Dedicated Test Coverage (`Api/PortalController.php`, `PortalPollsAndEnhancementsTest.php`)**:
+  * Synchronized API portal feed parameters (`trending`, `saved`, `my_posts`, `media`, `groups`) with mobile clients and formatted poll payloads in `StatusResource.php`.
+  * Verified all functionality with dedicated PHPUnit feature tests in `PortalPollsAndEnhancementsTest.php` (8 tests, 44 assertions, 100% pass rate).
+* **Admin Panel Dashboard Statistics Overhaul & Live Refresh Engine (`/admin`, `AdminController.php`, `AdminDashboardAjaxTest.php`)**:
+  * Overhauled all administrative statistics and breakdown aggregations across `/admin` with support for the interactive Polls ecosystem (`s_type = 15`), accurately isolating polls from text posts.
+  * Added secondary KPI counters in `dashboard_activity.blade.php` displaying Services/Orders (`OrderRequest`), Interactive Polls (`Poll`), and Developer Applications (`DeveloperApp`) alongside Forum Topics, Directory Listings, and Store Products.
+  * Integrated interactive Polls timeseries data into 30-day community trend charts (`postsCommunityChart`) in `index.blade.php` and `ajaxDashboardCommunityCharts`.
+  * Implemented a real-time "Refresh Statistics" action button (`#btn-refresh-dashboard-stats`) and dedicated endpoint (`POST /admin/ajax/dashboard/refresh`) enabling instant cache flushing and live recalculation across all dashboard widgets without full page reloads.
+  * Extended all AJAX dashboard endpoints (`kpis`, `reactions`, `activity`, `ad-charts`, `community-charts`, `site-health`) with support for dynamic `?refresh=1` cache bypass.
+  * Expanded automated test suite `AdminDashboardAjaxTest.php` with 10 feature tests and 58 assertions covering live refresh and new metric structures.
+
+* **Symfony Ecosystem Security Remediation & DoS Prevention (`symfony/yaml`, Dependabot #98, `composer.lock`)**:
+  * Upgraded `symfony/yaml` and `symfony/mime` from `7.4.13` to `7.4.22` resolving GitHub Dependabot security alert #98 (`CVE-2026-109413`) and email header advisory (`CVE-2026-45070`).
+  * Fixed unbounded recursion in YAML inline lexer (`lexInlineStructure()`) where deeply nested inline sequences or mappings crashed PHP processes due to stack exhaustion.
+* **NPM Dependency Vulnerability Remediation (`follow-redirects`, Dependabot #99, `package-lock.json`)**:
+  * Upgraded `follow-redirects` from `1.16.1` to `1.16.2` resolving GitHub Dependabot security alert #99 (`CVE-2026-116689`).
+  * Fixed cross-realm `sensitiveHeaders` array validation bug where `instanceof Array` discarded custom sensitive headers in multi-realm execution contexts, preventing accidental forwarding of credentials during cross-origin redirects.
+* **Composer Dependency Maintenance (`symfony/http-foundation`, PR #143, `composer.lock`)**:
+  * Upgraded `symfony/http-foundation` from `7.4.13` to `7.4.22` in the composer group across 1 directory (`/`).
+  * Updated associated indirect dependencies and polyfill packages in the composer group:
+    * Upgraded `symfony/polyfill-mbstring` from `v1.38.2` to `v1.43.3`.
+    * Upgraded `symfony/polyfill-php80` from `v1.37.0` to `v1.43.0`.
+    * Upgraded `symfony/polyfill-php83` from `v1.38.2` to `v1.43.0`.
+    * Synchronized Composer `plugin-api-version` from `2.6.0` to `2.9.0`.
+  * Verified HTTP request/response handling lifecycle, header parsing, session management security, and regression-free compatibility with Laravel 12 on PHP 8.2+.
+  * Achieved zero reported security vulnerabilities across both `composer audit` and `npm audit`.
+
+### Limitless & Secure Plugin Architecture Overhaul (`PluginServiceProvider`, `Hooks`, `PluginManager`, `PLUGIN_GUIDE.md`)
+* **Global Hooks & Filters Engine (`app/Helpers/Hooks.php`, `app/helpers.php`)**:
+  * Implemented first-class global helper functions (`add_action`, `do_action`, `add_filter`, `apply_filters`, `has_action`, `has_filter`, `remove_action`, `remove_filter`) eliminating verbose facade calls for third-party developers.
+  * Added custom Blade directives `@action('hook_name', ...$args)` and `@filter('filter_name', $value, ...$args)` for clean, idiomatic template hook execution.
+  * Ensured hook helpers are universally available throughout the Laravel application lifecycle via `app/helpers.php`.
+* **Zero-Configuration PSR-4 Autoloading & Global Helpers (`app/Providers/PluginServiceProvider.php`)**:
+  * Added dynamic PSR-4 class autoloading for all active plugins: automatically maps `MyAds\Plugins\<StudlySlug>\` and `Plugins\<StudlySlug>\` to the plugin's `src/` directory, while supporting custom namespace mappings declared under `"autoload": { "psr-4": { ... } }` in `plugin.json`.
+  * Eliminated boilerplate `spl_autoload_register` calls from individual plugin `boot.php` files.
+  * Added automated `require_once` inclusion of `helpers.php` located in any active plugin's root directory.
+* **Dynamic View Overrides Architecture (Limitless UI Customization)**:
+  * Implemented an in-memory view resolution prepender allowing plugins to override any template across the platform without altering core files:
+    * `views/overrides/theme/` prepended to the `theme::` namespace (e.g. `views/overrides/theme/forum/video.blade.php`).
+    * `views/overrides/admin/` prepended to the `admin::` namespace (e.g. `views/overrides/admin/admin/dashboard.blade.php`).
+    * `views/overrides/` prepended to global view locations.
+  * Guaranteed instant, zero-risk fallback to original core templates whenever an overriding plugin is deactivated or uninstalled.
+  * Added dual namespace support for plugin views and translations (`loadViewsFrom` and `loadTranslationsFrom` by both physical directory name and manifest slug).
+* **Pre-Activation PHP Syntax Validation & Security Quarantine (`app/Services/PluginManager.php`, `lang/*/messages.php`)**:
+  * Integrated static pre-activation PHP parsing via `PluginManager::validatePluginSyntax()` utilizing `token_get_all(TOKEN_PARSE)` across all entry files (`boot.php`, `routes.php`, `activate.php`, migrations, and `src/`).
+  * Prevents White Screen of Death (WSOD) or fatal compile crashes by rejecting activation of corrupt code with detailed line-by-line syntax error messages.
+  * Added localized bilingual error notifications (`messages.plugin_syntax_error`) in Arabic and English.
+  * Preserved and strengthened the automated Safe-Mode crash isolation quarantining failing plugins without bringing down the platform.
+* **Strategic Core Lifecycle Hooks Integration**:
+  * **Content & Feed Lifecycle:** Added automatic hook dispatches inside Eloquent model events (`Status::booted()`) for `post_created`, `post_updated`, `post_deleted`, `status_created`, `status_updated`, and `status_deleted`.
+  * **User & Auth Lifecycle:** Added automatic hook dispatches inside `User::booted()` for `user_registered`, `after_user_register`, `user_updated`, and `user_deleted`, as well as Laravel `Login` and `Logout` event listeners for `user_logged_in` and `user_logged_out`.
+  * **Feed Card Injection Hooks:** Added `@action('post_card_header', $activity)`, `@action('post_card_footer', $activity)`, `@action('post_card_actions', $activity)`, and `@action('post_card_options', $activity)` in `wrapper.blade.php` and `post_footer_shared.blade.php`.
+  * **Profile Hub Injection Hooks:** Added `@action('user_profile_header', $user)`, `@action('user_profile_navigation_tabs', $user, $tab)`, and `@action('user_profile_content', $user)` in `themes/default/views/profile/`.
+  * **Theme Navigation Hooks:** Added `@action('theme_sidebar_nav_start')`, `@action('theme_sidebar_nav_end')`, `@action('theme_sidebar_menu_start')`, `@action('theme_sidebar_menu_end')`, and `@action('admin_head')`.
+* **Developer Documentation & Automated Test Coverage (`Documents/PLUGIN_GUIDE.md`, `LimitlessPluginSystemTest.php`)**:
+  * Fully rewrote `Documents/PLUGIN_GUIDE.md` with complete directory schemas, hook catalogs, manifest specifications, view override blueprints, security guidelines, and an end-to-end tutorial.
+  * Created dedicated test suite `tests/Feature/Plugins/LimitlessPluginSystemTest.php` with 4 feature tests and 17 assertions covering global hooks, Blade directives, syntax validation, and view overrides (100% pass rate).
+
+### Advanced, Secure & Hierarchical Theme Architecture Overhaul (`ThemeServiceProvider`, `ThemeManager`, `theme:create`, `Documents/THEME_GUIDE.md`)
+* **Hierarchical Parent/Child Theme Inheritance (`ThemeServiceProvider`, `theme.json`)**:
+  * Implemented declarative `"parent": "default"` inheritance in `theme.json`, eliminating the need for child themes to duplicate over 100 core Blade templates.
+  * Established multi-tier view resolution: Priority 1 = Active Child Theme (`themes/{child}/views`), Priority 2 = Parent Theme (`themes/{parent}/views`), Priority 3 = Core Fallback (`themes/default/views`), while preserving top precedence for plugin overrides prepended via `View::prependNamespace('theme', ...)`.
+  * Added multi-tier asset resolution in the global `theme_asset()` helper, automatically resolving static assets from active child theme $\rightarrow$ parent theme $\rightarrow$ core default assets.
+  * Added resilient safe-mode fallback to `default` if the configured active theme directory is missing, damaged, or corrupted.
+  * Shared `theme_name`, `theme_path`, `parent_theme`, and `theme_manifest` globally with all views.
+* **Enterprise-Grade Theme Security & Archive Hardening (`FileUploadSecurityService`, `ThemeManager`)**:
+  * Enhanced `FileUploadSecurityService` with `validateThemeArchive()`: enforcing strict directory traversal defense (`..`), blacklisting forbidden executable file extensions (`.exe`, `.sh`, `.bat`, `.cmd`, `.pif`, `.scr`, `.msi`, `.dll`), and verifying root `theme.json` structure.
+  * Added pre-activation static PHP syntax parsing in `ThemeManager::validateThemeSyntax()` utilizing `token_get_all(TOKEN_PARSE)` across all theme scripts, preventing White Screen of Death (WSOD) crashes by rejecting activation of broken code.
+  * Integrated multi-layered deletion safeguards: prohibiting deletion of `default`, active themes, and parent themes upon which child themes depend.
+* **Instant CLI & Web UI Scaffolding (`theme:create`, `#createThemeModal`)**:
+  * Created new Artisan console command `php artisan theme:create <slug> [--name=] [--parent=default] [--author=] [--description=]` scaffolding complete theme folder, `theme.json`, starter CSS/JS assets, and view partial overrides.
+  * Built an interactive Admin Web UI modal `#createThemeModal` allowing administrators to scaffold starter child themes with a single click directly from `/admin/themes`.
+* **Administrative Hub Modernization & Live Responsive Preview (`/admin/themes`, `index.blade.php`, `routes/web.php`)**:
+  * Added "Upload Theme" modal (`#uploadThemeModal`) with ZIP file selection, CSRF protection, and real-time validation via `POST /admin/themes/upload`.
+  * Built Live Theme Responsive Preview mode (`#themePreviewModal`) featuring interactive device viewport toggles (**Desktop 100%**, **Tablet 768px**, **Mobile 375px**) and external tab preview without activating the theme.
+  * Added administrative preview query parameter `?preview_theme=<slug>` and shortcut route `GET /admin/themes/preview/{slug}`.
+  * Implemented `ThemePreviewMiddleware` and dynamic request/cookie resolution (`ThemeServiceProvider::applyTheme()`), ensuring live preview loads the target previewed theme seamlessly across internal page navigation without losing state or caching conflicts (`GuestPageCacheMiddleware`).
+  * Enhanced root landing page route `GET /` to permit authenticated administrators to preview the target theme landing view (`view('theme::welcome')`) rather than redirecting to `/portal`.
+  * Added real-time page switcher dropdown (Landing `/`, Portal `/portal`, Forum `/forum`, Video `/video`, Store `/store`, Directory `/directory`) and a 1-click reload button inside the Live Preview modal toolbar.
+  * Displayed parent/child inheritance badges (`Inherits from: {parent}`) and template counter tokens on theme cards.
+  * Connected theme deletion to `#extensionDeleteModal` via `POST /admin/themes/delete`.
+* **Developer Documentation & Automated Test Coverage (`Documents/THEME_GUIDE.md`, `AdvancedThemeSystemTest.php`)**:
+  * Completely updated `Documents/THEME_GUIDE.md` detailing the modern parent/child inheritance system, manifest specification, CLI tools, lifecycle hooks, and security standards.
+  * Created dedicated test suite `tests/Feature/Themes/AdvancedThemeSystemTest.php` with 9 feature tests and 54 assertions covering scaffolding, inheritance, syntax validation, deletion safeguards, archive hardening, live preview routing, cookie persistence, and admin endpoints (100% pass rate).
+
+### Next-Gen Community Groups & Enterprise Moderation Suite (`/groups`, `/admin/groups/*`, `/api/groups/*`)
+* **Database Architecture & Model Enhancements (`database/migrations/2026_11_11_020000_upgrade_groups_system_tables.php`)**:
+  * Added `category` string column with index supporting 10 taxonomy categories (`technology`, `business`, `crypto`, `marketing`, `design`, `gaming`, `education`, `entertainment`, `community`, `other`).
+  * Added `posting_permission` enum column (`all_members`, `moderators_only`) giving owners control over who can post in the group feed.
+  * Added `join_fee_pts` unsigned integer column supporting VIP paid membership groups with points-based entrance fees.
+  * Added `pinned_post_id` nullable unsigned big integer with foreign key cascading to `status` table for pinning key announcements to the group feed.
+  * Added `banned_at` and `banned_by` columns to `group_memberships` table, alongside compound index `gm_group_status_role_idx` (`[group_id, status, role]`) for high-performance membership and access checks.
+  * Updated `Group` and `GroupMembership` Eloquent models with constants, fillable attributes, casts, and relations (`pinnedPost()`, `bannedMemberships()`, `bannedBy()`).
+* **Granular Moderation & Permissions Logic (`GroupAccessService`, `GroupMembershipService`, `StatusPostService`)**:
+  * Enhanced `GroupAccessService` with `isBanned()`, updated `canViewGroupContent()` to enforce ban restrictions, updated `canPostToGroup()` to respect posting permissions and active ban states, and added `canPinPost()`, `canBanMember()`, and `canDeleteGroupPost()`.
+  * Enhanced `GroupMembershipService` with VIP group join PTS settlement: deducting entrance points from joining members and crediting the group owner with a clear ledger note.
+  * Implemented `ban()` and `unban()` member enforcement actions, updating membership status and timestamps.
+  * Implemented `togglePinPost()` with validation ensuring the target post belongs to the group and is an active root topic status (`s_type = 100`).
+  * Implemented safe group deletion (`deleteGroup`) with cascading cleanups of posts, topics, memberships, join requests, and avatar/cover file assets.
+  * Updated `StatusPostService::delete()` so group owners and moderators can delete spam or abusive posts belonging to their group (`status->group_id`), and automatically unpins the post if it was pinned.
+  * Upgraded avatar and cover uploads in `saveGroupImage()` with strict MIME validation (`image/jpeg, image/png, image/webp, image/gif`), extension whitelisting, cryptographic filenames, and cleanup of obsolete media assets.
+* **Modern `@.superdesign` Frontend Experience (`themes/default/views/groups/`)**:
+  * **Groups Directory (`index.blade.php`)**: Completely overhauled with a glassmorphic hero header, category filter pills with active counters, multi-criteria sorting pills (Trending, Most Members, Most Active, Newest), PTS fee badge chips, privacy indicators, and responsive card layouts.
+  * **Group Showcase (`show.blade.php`)**: Enhanced group header with category pill, posting permission badge, PTS fee badge, pinned post hero widget at the top of the feed with visual unpin controls, in-feed moderation action dropdowns (Pin/Unpin and Delete Post), member moderation flyouts (Ban Member), banned members inspection drawer, and owner group deletion with confirmation modal.
+  * **Group Creation Wizard (`create.blade.php`)**: Rebuilt as a modern 2-column layout with an interactive live preview card that updates dynamically as the user types group name, description, privacy, category, and PTS fee.
+  * **Group Settings Editor (`edit.blade.php`)**: Enhanced with category selector, posting permissions, PTS entry fee, and a danger zone panel for group deletion.
+* **Administrative Control Center (`admin_themes/default/views/admin/groups/`, `AdminGroupController`)**:
+  * Upgraded `/admin/groups` with 5 real-time KPI summary cards: Total Groups, Active, Pending Review, Total Memberships, and VIP Paid Groups.
+  * Integrated debounced live search and category dropdown filters.
+  * Added administrative group deletion with confirmation modal and media asset purging.
+  * Added avatar and cover media clearing buttons in `/admin/groups/{id}/edit` allowing administrators to safely reset inappropriate group media to defaults.
+  * Added direct administrative member ban enforcement in `/admin/groups/{id}/members`.
+* **Mobile Sanctum RESTful API Suite (`/api/groups/*`, `GroupApiController`)**:
+  * Created 15 RESTful endpoints under `Route::middleware(['api.key', 'auth:sanctum'])`:
+    * `GET /api/groups` (Directory listing with category and search filters)
+    * `GET /api/groups/my` (Authenticated user's joined groups)
+    * `POST /api/groups` (Create group with validation and eligibility checks)
+    * `GET /api/groups/{id_or_slug}` (Detailed group metadata and user permissions)
+    * `PUT /api/groups/{id}` (Update group settings)
+    * `DELETE /api/groups/{id}` (Delete group)
+    * `POST /api/groups/{id}/join` (Join group or request membership, with VIP PTS handling)
+    * `POST /api/groups/{id}/leave` (Leave group)
+    * `GET /api/groups/{id}/members` (Paginated member listing)
+    * `POST /api/groups/{id}/members/{userId}/approve` (Approve membership request)
+    * `POST /api/groups/{id}/members/{userId}/reject` (Reject membership request)
+    * `PUT /api/groups/{id}/members/{userId}/role` (Change member role: member, moderator, admin)
+    * `POST /api/groups/{id}/members/{userId}/kick` (Remove member)
+    * `POST /api/groups/{id}/members/{userId}/ban` (Ban/unban member)
+    * `POST /api/groups/{id}/posts/{postId}/pin` (Pin/unpin post)
+  * Built `GroupResource` and `GroupMembershipResource` transforming model data with computed fields, active role, permissions flags (`can_post`, `can_moderate`, `can_manage`), and formatted URLs.
+* **Comprehensive 14-Language Localization & Automated Test Coverage**:
+  * Added 43 localized keys across all 14 platform languages (`lang/*/messages.php`).
+  * Created comprehensive test suites: `tests/Feature/GroupsFeatureTest.php`, `tests/Feature/GroupApiTest.php`, and `tests/Feature/V430GroupsTranslationsFeatureTest.php` with 20 passing tests and 2,657 assertions (100% pass rate).
 
 ---
 
@@ -17,7 +252,34 @@
   * Enhanced `CheckSystemVersion` middleware to automatically synchronize the physical `public/sitemap.xsl` file whenever a version bump occurs, preventing future version drift.
   * Added dedicated automated test coverage in `SeoSystemTest.php` (8 tests, 84 assertions, 100% pass rate).
 
-### Security Hardening & Dependency Updates
+### Legacy Emojis System Removal & Database Pruning
+* **Complete Deprecation & Deletion of `/admin/emojis` Ecosystem**:
+  * Safely dropped the obsolete `emojis` database table via migration (`2026_11_08_010000_drop_emojis_table.php`) and pruned legacy table definitions from core migrations.
+  * Deleted obsolete `App\Models\Emoji` Eloquent model and removed associated admin routes (`admin.emojis`, `admin.emojis.store`, `admin.emojis.delete`).
+  * Removed emoji CRUD controller methods (`emojis`, `storeEmoji`, `deleteEmoji`) from `AdminController.php` and deleted the legacy admin view (`admin_themes/default/views/admin/emojis.blade.php`).
+  * Removed the `/admin/emojis` menu item from the admin navigation sidebar (`admin.blade.php`) and pruned route access rules in `AdminAccessService.php`.
+  * Replaced the obsolete emojis count stat in `/admin/news` (`admin_themes/default/views/admin/news.blade.php`) with an active news KPI counter.
+
+### Community Portal Modernization & Interactive Polls Engine (`/portal`)
+* **Interactive Community Polls Post Type & Real-Time Voting Engine (`polls`, `poll_options`, `poll_votes`, `TYPE_POLL = 15`)**:
+  * Activated the previously disabled `create_poll` tool in the social feed composer (`add_post.blade.php`), enabling community webmasters to craft interactive polls with custom questions, dynamic 2–6 voting options, and configurable expiration periods (1, 3, 7, 14, 30 days, or unlimited).
+  * Built database architecture (`2026_11_07_000000_create_polls_tables.php`) for `polls`, `poll_options`, and `poll_votes` with cascade deletion and unique user voting constraints (`[poll_id, user_id]`).
+  * Created dedicated Eloquent models (`Poll`, `PollOption`, `PollVote`) and controller (`PollController@vote`) supporting instant AJAX voting with real-time percentage recalculation, anti-duplicate vote prevention, expiration validation, and optional gamification rewards (+1 PTS).
+  * Designed interactive feed poll cards (`poll.blade.php`) with animated percentage progress bars, checkmark indicators on selected options, and guest login CTA.
+* **Community Post Submission Flow & Portal Retention UX (`StatusController.php`)**:
+  * Eliminated post-creation redirect friction where posting from `/portal` navigated users to individual forum topic pages (`/t{id}`).
+  * Introduced seamless `/portal` return routing with success flash toasts and JSON AJAX responses, preserving user context on the social feed.
+* **Fast Clips & Stories Shelf (`portal_clips_reel_v1`, `/portal`)**:
+  * Implemented a horizontal scrolling clips carousel right above the community feed displaying the latest vertical clips (`s_type = 14`) with creator avatar badges, silent hover previews, view counters, and direct quick-publish shortcuts for logged-in members.
+* **Expanded Feed Filter Tabs (`trending`, `my_posts`, `saved`)**:
+  * Added "Trending" (`filter=trending`) with flame icon rendering high-engagement community discussions.
+  * Added "My Posts" (`filter=my_posts`) allowing authenticated members to isolate their own status updates with one click.
+  * Added "Saved" (`filter=saved`) leveraging `saved_statuses` to display bookmarked content directly within the portal feed.
+* **Live SSE Community Feed Stream Integration (`LiveEventStreamService.php`)**:
+  * Integrated feed update notices into the Server-Sent Events engine with `Status::visible()` scoping, surfacing a smooth floating notification banner ("🔔 New posts available — Click to refresh") without requiring full page reloads.
+* **Mobile API Parity & Dedicated Test Coverage (`Api/PortalController.php`, `PortalPollsAndEnhancementsTest.php`)**:
+  * Synchronized API portal feed parameters (`trending`, `saved`, `my_posts`, `media`, `groups`) with mobile clients and formatted poll payloads in `StatusResource.php`.
+  * Verified all functionality with dedicated PHPUnit feature tests in `PortalPollsAndEnhancementsTest.php` (8 tests, 44 assertions, 100% pass rate).
 * **Vite Ecosystem Security Remediation & Advisory Elimination (`vite` 8.3.5, `package.json`, `package-lock.json`)**:
   * Upgraded `vite` from `8.0.16` to `8.3.5` resolving all 5 active GitHub Dependabot security advisories:
     * **#93 (High)**: Fixed Windows `fs.existsSync()` existence check bypass in `launch-editor`.
@@ -3335,4 +3597,80 @@
 * **Improvement**: UI and security in state and template files
 # v3.1.0
 * **Improvement**: Site directory
-* 
+* **Update**: privacy policy
+* **Fix**: Error in advertisement manager template
+* **Improvement**: admin_nav & admin_home template
+* **Addition**: Follow all posts or posts from those you follow in the community
+* **Improvement**: Private message template
+* **Improvement**: Community posts and images template
+* **Fix**: Bugs and vulnerabilities
+* **Addition**: The ability to arrange forum categories
+* **Added**: Description of forum categories
+# v3.0.6-beta
+* Fix: security bugs.
+* Added: PTS History.
+* Fix: Syntax error in language files.
+* Fix: Error in site directory notifications.
+* Added: Button to report ads.
+* Improve the template /follow.php
+* Change: Twitter logo
+* Update: Font Awesome library to version v6.4.2
+* Improvement: The appearance of forum topics in the portal
+# v3.0.5-beta
+* Fix: Message template and add `reloadChat()` to even see incoming messages without resorting to reloading the page.
+* Fix: Wrongly translated dates.
+* Improvement: List of ad banners.
+* Fix: Error with writing editor in store knowledge base.
+* Fix: Error when a white page appears when entering a non-existent member page.
+* Fix: The problem of entering a member profile whose name consists of numbers only.
+* Add: Earn points by posting in the community and participating in posts and comments.
+* Add: Stats Box widgets.
+* Fix: Problem showing posts.
+# v3.0.4-beta
+* Add: French language
+* fix: some bugs
+# v3.0.3-beta
+* Improvement: multi-language
+* Fix: Some errors in templates
+* Add: Number of views for text ads
+# v3.0.2-beta
+* Addition: Find out who interacted with the posts in the community
+* Fix: Some errors in templates
+# v3.0.1-beta
+* Fix: Error on product update page
+* Addition: The ability to change the user's password from the admin panel
+* Fix: Error in the number of posts by the user on his personal page
+* Fix: Some errors in templates
+* FIX: Error editing ads when activating manager mode
+* Fix: Error showing some components about visitors assigned to members (such as: the number of points and the edit box for posts)
+* Improvement: Multilingualism
+* Fix: Error calculating the number of incoming notifications and messages
+* Addition: The option to block educational links from members and visitors to the site
+* Improvement: Posts from plugin codes
+* Fix: Error in admin panel when long links or long names appear
+* Add: The ability to add footer ads.
+* Add: human verification code when registering a new account
+* Add: Widgets (suggested users) can be controlled from the admin panel widgets page
+# v3.0.0-beta
+* ***[Update]*** : in general appearance (updated all templates and updated Bootstrap library to v4.4.1
+* ***[Add]*** : Publish text posts
+* ***[Addition]*** : The system for interacting with publications (👍❤️👎☺️😄😮😡😢)
+* ***[Delete]*** : Sharing posts between members to be rebuilt again in future versions
+* ***[Improvement]*** : posting images within the community and removing the (beta) tag
+* ***[Improvement]*** : the store, adding sections and deleting the (beta) tag
+* ***[Improvement]*** : notifications and messages system
+* ***[Improvement]*** : the community comments system and adding the ability to comment on links
+* ***[Update]*** : Forum and Website Directory
+* ***[Update]*** : User's personal page
+* ***[Update]*** : Sitemap and rebuilding
+# v2.4.6
+* Fix : A problem with responsive ad banners appearing
+* Various fixes and script preparation for the transition to the 3rd generation
+# v2.4.5
+* Fix some bugs during installation
+* Some minor tweaks
+# v2.4.4
+* Fix : the problem of editing posts.
+* Fix : multiple pages.
+* Improve : the appearance of posts.
+* Addition: Automatic update of the latest "myads" updates.

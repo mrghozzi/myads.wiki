@@ -35,7 +35,31 @@ MyAds' notification system is based on a custom `AdminNotificationService`, whic
 
 * **Filter by permissions:** If an administrator account has access to a specific administrative section (such as `billing`, `reports`, or `updates`), it will only receive notifications related to that section.This ensures focus and reduces unnecessary alerts.
 * **Smart Grouping:** The system groups similar notifications and presents them in a concise, clear view, reducing clutter and helping you focus on more important tasks.
-* **Automatic and Instant Update:** Notifications are dynamically updated to reflect the latest system status, with support for instant updates via the built-in Server-Sent Events (SSE) Engine (RT-04), ensuring you always receive accurate and up-to-date information in real time without the need to manually refresh the page.## Manage notifications effectively
+* **Automatic and Instant Update:** Notifications are dynamically updated to reflect the latest system status, with support for instant updates via the built-in Server-Sent Events (SSE) Engine (RT-04), ensuring you always receive accurate and up-to-date information in real time without the need to manually refresh the page.
+
+## Mobile App Push Notifications Management (`/admin/settings/mobile`)
+
+Starting in **v4.7.0**, MYADS features a dedicated **Mobile Push Notification Engine** powered by Google Firebase Cloud Messaging (FCM). Platform administrators can configure and monitor mobile push delivery directly from `/admin/settings/mobile`:
+
+### 1. Dual Protocol Support
+* **FCM HTTP v1 (OAuth2 — Recommended):** Modern, high-security protocol using Google Cloud Service Account credentials with short-lived access tokens signed via RS256 JWTs.
+* **Legacy HTTP Protocol:** Backward-compatible protocol utilizing a static Server Key.
+
+### 2. Configuration Steps
+1. Navigate to **Admin Panel -> Settings -> Mobile Settings** (`/admin/settings/mobile`).
+2. Select your preferred dispatch mode (**FCM HTTP v1** or **Legacy Protocol**).
+3. If using **HTTP v1**:
+   - Provide your **Firebase Project ID** (e.g. `myads-platform`).
+   - Upload your Google Cloud Service Account JSON file (or specify an absolute filesystem path). The system securely stores it in `storage/app/firebase/service-account.json`.
+4. If using **Legacy Protocol**:
+   - Enter your Firebase **Cloud Messaging Server Key**.
+5. Save settings.
+
+### 3. Monitoring & Testing
+* **Registered Device Counter:** Displays the live number of active mobile devices registered across all platform members.
+* **Live Test Push Dispatcher:** Administrators can click **Send Test Push Notification** to launch a modal, select a registered device or supply a custom token, define a custom title and body, and trigger an instant test push. The system provides real-time HTTP response status and error diagnostics.
+
+## Manage notifications effectively
 
 To get the most out of the admin notifications system, follow these steps:
 
