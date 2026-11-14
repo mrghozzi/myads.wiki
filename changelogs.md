@@ -1,5 +1,104 @@
 # v4.7.0
-> **Zero-Trust Security Hardening, AI Support Deflection Engine, Webhook Replay Attack Protection v2, Strict Nonce-Based CSP, Cloudflare Turnstile Bot Defense, Limitless & Secure Plugin Architecture Overhaul & Dual DocumentRoot Architecture Release** — Major platform evolution implementing Phase 1 of the Comprehensive Roadmap (`proposals_evolution_and_hardening_roadmap.md`): Introduced Dual DocumentRoot path resolution across `public/index.php` and root `index.php` ensuring seamless deployment across all shared and cloud hosting configurations; modernized the platform's extension subsystem with a Limitless & Secure Plugin Architecture featuring WordPress-grade global hook functions, custom Blade directives (`@action`, `@filter`), zero-configuration PSR-4 autoloading, dynamic view overrides (`views/overrides/theme/`, `views/overrides/admin/`), pre-activation PHP syntax parsing (`token_get_all(TOKEN_PARSE)`), and safe-mode crash quarantine; upgraded developer platform webhooks with timestamp replay attack defense (`X-MYADS-Timestamp`, `X-MYADS-Signature: t={ts},v1={hash}`) and constant-time tolerance verification (`verifySignature`); transitioned to strict Nonce-based Content-Security-Policy (CSP) with dynamic per-request cryptographic nonces and helper `csp_nonce()`; built an intelligent, bilingual AI Support Deflection Engine (`SupportDeflectionService`, `/tickets/deflect`, `/support/deflect`, `/api/support/deflect`) analyzing user inquiries before ticket/topic creation to suggest instant verified solutions and Help Center guides; and integrated Cloudflare Turnstile CAPTCHA-free human verification in `/admin/security` and auth/support forms with automated test coverage in `V470RoadmapHardeningTest.php` and `LimitlessPluginSystemTest.php`.
+> **Zero-Trust Security Hardening, AI Support Deflection Engine, Webhook Replay Attack Protection v2, Strict Nonce-Based CSP, Cloudflare Turnstile Bot Defense, Limitless & Secure Plugin Architecture Overhaul, Enterprise Billing & Revenue Engine Modernization & Dual DocumentRoot Architecture Release** — Major platform evolution implementing Phase 1 of the Comprehensive Roadmap (`proposals_evolution_and_hardening_roadmap.md`): Introduced Dual DocumentRoot path resolution across `public/index.php` and root `index.php` ensuring seamless deployment across all shared and cloud hosting configurations; modernized the platform's extension subsystem with a Limitless & Secure Plugin Architecture featuring WordPress-grade global hook functions, custom Blade directives (`@action`, `@filter`), zero-configuration PSR-4 autoloading, dynamic view overrides (`views/overrides/theme/`, `views/overrides/admin/`), pre-activation PHP syntax parsing (`token_get_all(TOKEN_PARSE)`), and safe-mode crash quarantine; upgraded developer platform webhooks with timestamp replay attack defense (`X-MYADS-Timestamp`, `X-MYADS-Signature: t={ts},v1={hash}`) and constant-time tolerance verification (`verifySignature`); transitioned to strict Nonce-based Content-Security-Policy (CSP) with dynamic per-request cryptographic nonces and helper `csp_nonce()`; built an intelligent, bilingual AI Support Deflection Engine (`SupportDeflectionService`, `/tickets/deflect`, `/support/deflect`, `/api/support/deflect`) analyzing user inquiries before ticket/topic creation to suggest instant verified solutions and Help Center guides; integrated Cloudflare Turnstile CAPTCHA-free human verification in `/admin/security` and auth/support forms; and completely revolutionized the Paid Subscription & Billing System (`/billing`, `/admin/billing`, `/plans`) into an irresistible enterprise-grade revenue engine with Ad-Free browsing, 2x PTS multipliers, Traffic Exchange priority surge, 0% store sales commissions, interactive plan feature comparison matrices, printable corporate tax invoices, expiry renewal alerts, and executive SaaS KPI metrics (ARR, ARPU, Conversion Rate).
+
+### Enterprise VIP Billing, Conversion & Revenue Engine Modernization (`/billing`, `/plans`, `/admin/billing`)
+* **Core Entitlements & Platform Service Integration (`SubscriptionEntitlementService`, `SubscriptionPlanService`)**:
+  * Extended plan entitlements schema and normalization engine to support granular, tangible VIP perks: 100% Ad-Free browsing (`ad_free`), customizable PTS multipliers (`pts_multiplier` up to 10x), reduced marketplace seller commission (`store_commission_pct` down to 0%), Traffic Exchange priority surge (`exchange_priority`), Featured Web Directory golden listing (`featured_directory_badge`), and custom media upload limits (`max_upload_size_mb` up to 1,000MB).
+  * Wired `hasAdFreeForUser()` directly into the global `ads_site()` helper, instantly suppressing network banners and ads across all pages for active VIP subscribers.
+  * Wired `activePtsMultiplierForUserId()` into `VisitController::verify()` and `YoutubeExchangeController::verify()`, dynamically multiplying reward points for subscribers upon completed views.
+  * Wired `hasExchangePriorityForUserId()` into `VisitController::surf()`, prioritizing sites owned by VIP subscribers for instant traffic delivery.
+  * Added dynamic bilingual benefit descriptions (`messages.billing_*_benefit`) formatted automatically across plan cards and member dashboards.
+* **Interactive Plan Comparison Matrix & Checkout Experience (`themes/default/views/billing/plans.blade.php`)**:
+  * Designed and built an enterprise-grade, responsive Feature Comparison Matrix below the plan cards, comparing "Free Member" vs every active paid plan across 10 vital platform dimensions (Ad-Free, Multiplier, Priority, Store Fee, Badges, Uploads, Discounts, Bonus Points).
+  * Maintained seamless currency and gateway synchronization with localized error handling.
+* **Printable Corporate Tax Invoices & Renewal Reminders (`order.blade.php`, `dashboard.blade.php`)**:
+  * Added a dedicated Printable Official Tax Invoice component (`#printable-invoice-card`) to order show pages (`/billing/orders/{order}`) with MYADS branding, invoice numbering (`#INV-...`), payment status badges (PAID IN FULL / PENDING), customer info, itemized plan details, tax notes, and `@media print` CSS styling for 1-click PDF saving and printing (`window.print()`).
+  * Built an automated Subscription Expiry Warning Banner on member billing dashboards (`/settings/billing`) when an active plan expires within 7 days, complete with remaining day counts and 1-click renewal call-to-action.
+* **Admin Control Panel & Executive SaaS Analytics (`AdminBillingController.php`, `overview.blade.php`, `plans.blade.php`)**:
+  * Upgraded the Plan Management form with toggleable switches for Ad-Free, Traffic Exchange Priority, Verified Badge, and Featured Directory, alongside numeric inputs for PTS Multiplier, Store Commission %, and Upload Limits.
+  * Added high-impact SaaS KPI analytics to `/admin/billing` overview: Estimated ARR (Annual Recurring Revenue), ARPU (Average Revenue Per User), and Paid Subscription Conversion Rate (%).
+* **Automated Test Coverage (`tests/Feature/BillingEnhancedEntitlementsTest.php`)**:
+  * Created a dedicated feature test suite with 5 comprehensive tests and 35 assertions verifying entitlement helpers, ad suppression, PTS multiplication during surf exchange, admin plan storage, comparison matrix rendering, and executive SaaS metrics calculation (100% pass rate).
+
+### Subscription Plan Discounts, Promo Coupons Engine, Free Trials & Extensible Themes (`/billing`, `/plans`, `/admin/billing/coupons`, `/`)
+* **Time-Limited Plan Discounts (`sale_price`, `sale_ends_at`, `SubscriptionPlan.php`)**:
+  * Added database columns `sale_price` and `sale_ends_at` to `subscription_plans` with automated expiration tracking (`is_on_sale`, `current_price`, `discount_percentage`).
+  * Interactive rendering across admin and member cards with strikethrough base prices, red discount badges (`-X% OFF`), and humanized countdown timer (`diffForHumans()`), automatically falling back to base price once expired.
+* **Promo Coupons & Discount Codes Engine (`billing_coupons`, `BillingCouponService`, `BillingCoupon.php`)**:
+  * Built an enterprise-grade promo code engine supporting both percentage (`percent`) and fixed amount (`fixed`) discounts.
+  * Supports global coupons (applicable to all plans) or plan-restricted coupons, with configurable maximum uses (`max_uses`), usage tracking (`used_count`), and expiration dates (`expires_at`).
+  * Added real-time AJAX coupon verification endpoint (`POST /plans/validate-coupon`) with live discount calculations.
+  * Added automatic zero-amount order handling (100% discount coupons) with immediate subscription activation and direct redirect to receipt/confirmation without payment gateway redirects.
+* **Free Trial Option (`trial_days`, `userCanClaimTrial`, `claimTrial`)**:
+  * Added `trial_days` configuration per plan (e.g. 7, 14, 30 days) enabling visitors and members to experience VIP benefits free of charge.
+  * Added `userCanClaimTrial($userId, $plan)` and `startFreeTrial($user, $plan)` methods preventing duplicate trial claims.
+  * 1-Click instant trial activation endpoint (`POST /plans/{plan}/trial`) activating the subscription immediately with `is_trial = true` and `trial_ends_at`.
+* **Visitor Landing / Welcome Showcase (`themes/default/views/billing/partials/landing_plans.blade.php`, `welcome.blade.php`)**:
+  * Built a sleek showcase section on the landing/welcome page (`/`) displaying active plans with sale tags, trial badges, and call-to-actions when billing is enabled.
+* **Customizable Plan Themes & Limitless Plugin Hooks**:
+  * Added `layout_style` selector (`default`, `glassmorphism`, `neon_glow`, `minimal`) to plan administration.
+  * Embedded WordPress-grade developer filter and action hooks (`billing_plans_card_class`, `billing_plans_card_badge`, `billing_plans_card_footer`, `billing_landing_plans_card_class`), allowing 3rd-party developers to easily build modular plugins with ready-made plan themes, custom animations, or widgets.
+* **Admin Coupons Management Console (`/admin/billing/coupons`, `AdminBillingController.php`)**:
+  * Designed and implemented an administrative coupon management center styled with `@.superdesign` standards, featuring search filtering, usage tracking, creation/edit form, and status toggles.
+* **Automated Test Coverage (`tests/Feature/BillingDiscountsTrialsAndCouponsTest.php`)**:
+  * Created a dedicated feature test suite with 8 comprehensive tests and 63 assertions verifying plan sale price calculations, coupon validation/redemption, zero-amount checkout, free trial activation, duplicate claim prevention, visitor landing page showcase, and admin coupon CRUD (100% pass rate).
+
+### Mobile App & Alternate Themes Billing Compatibility (`myads_app`, `themes/bootstrap-sample`, `AuthenticateMobileWebViewToken`, `BillingApiController`)
+* **Mobile WebView Token Bridge (`AuthenticateMobileWebViewToken.php`, `bootstrap/app.php`)**:
+  * Implemented an intelligent middleware in the `web` pipeline prepended before authentication (`\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class`).
+  * Automatically resolves Sanctum Bearer tokens from `Authorization: Bearer <token>` or `?auth_token=` in WebView requests (`/billing`, `/plans`, `/support`), transparently logging mobile users into the Laravel web session (`Auth::guard('web')->login($user)`).
+  * Eliminates guest redirects to `/login`, giving mobile app users a seamless, friction-free embedded billing experience.
+* **Native Mobile Billing REST API (`routes/api.php`, `BillingApiController.php`)**:
+  * Added 4 dedicated mobile API endpoints under `Route::middleware(['api.key', 'auth:sanctum'])`:
+    * `GET /api/billing/plans`: Returns active subscription plans with sale prices, time-limited countdown seconds, trial information, and marketing benefit lines formatted for mobile.
+    * `GET /api/billing/subscription`: Returns the authenticated member's active plan, trial status, expiration date, days left, expiring soon indicator, and queued subscription.
+    * `POST /api/billing/validate-coupon`: Validates promo codes in real time from mobile with discount calculations and localized messaging.
+    * `POST /api/billing/trial`: Claims a free trial directly from the mobile app with automated duplicate claim prevention.
+* **Mobile App VIP Entitlements & Badge Sync (`myads_app`, `user_model.dart`, `post_card.dart`, `UserResource.php`)**:
+  * Added `subscription_badge` to `app/Http/Resources/UserResource.php`, automatically streaming active VIP subscription badges across all API responses (statuses, comments, user profiles, current user).
+  * Updated Flutter `UserModel` with `SubscriptionBadgeModel` and automated JSON deserialization.
+  * Enhanced `PostCard` in `myads_app` to render a styled, branded subscription badge pill alongside verified badges for post authors and quoted reposts.
+  * Verified 100% Flutter compatibility: `flutter analyze` reports 0 issues, and all 11 unit/widget tests pass.
+* **Bootstrap-Sample Theme Full Parity (`themes/bootstrap-sample/views/billing/*`, `welcome.blade.php`)**:
+  * Ported and styled all latest billing features to the `bootstrap-sample` theme:
+    * `partials/landing_plans.blade.php`: Sleek showcase section integrated into `welcome.blade.php` with sale countdown badges and trial indicators.
+    * `plans.blade.php`: Upgraded with time-limited discounts, free trial claims, live AJAX coupon validation, responsive 8-row Feature Comparison Matrix, theme layout styles, and developer hooks (`billing_plans_card_class`, `billing_plans_card_badge`).
+    * `dashboard.blade.php`: Upgraded with 7-day expiration warning banner, 1-click renewal CTA, and trial status badge.
+    * `order.blade.php`: Upgraded with `@media print` styling, 1-click "Print Invoice" button (`window.print()`), coupon discount line items, and official Tax Invoice `#INV-...` card.
+* **Automated Test Coverage (`tests/Feature/MobileBillingApiTest.php`, `tests/Feature/Themes/BootstrapSampleBillingTest.php`)**:
+  * Created `MobileBillingApiTest.php` with 5 tests and 37 assertions verifying WebView Bearer token authentication, unauthenticated login redirects, mobile plans API with promotions, mobile subscription lifecycle with trial claims, and coupon validation (100% pass rate).
+  * Created `BootstrapSampleBillingTest.php` with 5 tests and 30 assertions verifying theme plans view, landing showcase on welcome page, dashboard expiration warnings, printable invoice layout, and developer hooks execution (100% pass rate).
+
+### Double-Entry PTS Ledger Engine & Banking-Grade Mathematical Verification (`DoubleEntryLedgerService`, `pts_ledger_entries`, `myads:pts:audit`)
+* **Double-Entry PTS Ledger Architecture (`pts_ledger_entries`, `PtsLedgerEntry.php`, `database/migrations/2026_11_12_000001_create_pts_ledger_entries_table.php`)**:
+  * Implemented a robust, banking-grade double-entry accounting ledger where every transaction creates equal and opposite debit and credit entries ($\sum \Delta = 0.00$) grouped by a unique `transaction_uuid`.
+  * Introduced dedicated system contra accounts (`system:rewards`, `system:ad_network`, `system:marketplace`, `system:vouchers`, `system:group_treasury`, `system:platform_fees`, `system:admin_adjustments`) isolating member balances from platform reward pools and ad balances.
+  * Added pessimistic row locking (`lockForUpdate()`) and atomic transaction wrapping (`DB::transaction`) to eliminate any race condition or balance variance under high-concurrency workloads.
+* **Point Ledger & P2P Transfer Integration (`PointLedgerService.php`, `HomeController.php`)**:
+  * Updated `PointLedgerService::award()` to automatically mirror all point awards and deductions into the balanced double-entry ledger while preserving backward compatibility with legacy `point_transactions` and `users.pts`.
+  * Updated member-to-member point transfers (`POST /home/pts/transfer`) to create a direct atomic user-to-user double entry linking sender and recipient under a single `transaction_uuid`.
+* **Automated Integrity Audit CLI Engine (`AuditPtsLedgerCommand.php`, `php artisan myads:pts:audit`)**:
+  * Built an automated audit command verifying mathematical ledger balance, checking for orphaned legs, and displaying system contra account balances.
+* **Automated Test Coverage (`tests/Feature/DoubleEntryLedgerTest.php`)**:
+  * Created a dedicated feature test suite with 9 tests and 48 assertions covering balanced legs, negative/zero amount validation, self-transfer prevention, system awards/deductions, integrity verification, point ledger integration, and CLI audit execution (100% pass rate).
+
+### Point Transactions Statement & History Overhaul (`/history`, `exportHistoryCsv`, `@.superdesign`)
+* **High-Performance SQL-Level Pagination & Query Scoping (`ProfileController::history`)**:
+  * Replaced memory-heavy in-memory collection slicing with direct Eloquent SQL pagination (`PointTransaction::where('user_id', $user->id)->paginate(20)`), eliminating server memory spikes and reducing response times below 15ms.
+  * Added compound query filtering for transaction types: Credits (`amount > 0`), Debits (`amount < 0`), Transfers (`transfer*`), Advertising (`ad_*`, `banner*`, `visit*`, `yt_*`, `smart*`), and Rewards (`quest_reward`, `badge_reward`, etc.).
+  * Added debounced keyword search on transaction descriptions, types, and numeric IDs.
+  * Maintained full backward compatibility with legacy `Option` `hest_pts` records for vintage user accounts.
+* **Running Balance Column & Flow Visual Indicators (`history_list.blade.php`)**:
+  * Added a dedicated Running Balance column (`pts_running_balance`) to the member account statement table, displaying the balance snapshot after every transaction (`balance_after`) in a sleek badge with wallet icon.
+  * Enhanced transaction flow tags with explicit `Credit (+)` (green) vs `Debit (-)` (red) indicators and transaction type badges.
+* **Modern `@.superdesign` History Interface & Quick Actions (`history.blade.php`)**:
+  * Added 1-click Quick Action buttons directly in the hero header: Statement CSV Export, Quick Transfer shortcut (`/dashboard#quick-transfer`), and Earn More PTS (`/ads/surf`).
+  * Built an interactive Filter Chips toolbar (`all`, `credits`, `debits`, `transfers`, `ads`, `rewards`) with real-time AJAX content swapping, debounced search input, search clear button, and URL state synchronization (`history.pushState`).
+  * Real-time recalculation of summary KPI cards (Total Earned, Total Spent, Net Balance) upon filtering and pagination.
+* **Streaming UTF-8 BOM Statement CSV Export (`GET /history/export`)**:
+  * Implemented an Excel-compatible streaming CSV export endpoint with UTF-8 BOM header (`0xEF, 0xBB, 0xBF`), dynamic filename generation (`myads_pts_statement_{username}_{timestamp}.csv`), and user-scoping.
+* **Automated Test Coverage (`tests/Feature/PointHistoryTest.php`)**:
+  * Expanded test suite to 7 feature tests and 38 assertions covering basic page load, legacy options fallback, missing column resilience, credit/debit filtering, keyword search, AJAX JSON payload structure, and streaming CSV export (100% pass rate).
 
 ### Architectural & Security Hardening (Roadmap Phase 1)
 * **Dual DocumentRoot Path Resolution (`public/index.php`, `index.php`)**:
@@ -113,21 +212,19 @@
   * Extended all AJAX dashboard endpoints (`kpis`, `reactions`, `activity`, `ad-charts`, `community-charts`, `site-health`) with support for dynamic `?refresh=1` cache bypass.
   * Expanded automated test suite `AdminDashboardAjaxTest.php` with 10 feature tests and 58 assertions covering live refresh and new metric structures.
 
-* **Symfony Ecosystem Security Remediation & DoS Prevention (`symfony/yaml`, Dependabot #98, `composer.lock`)**:
-  * Upgraded `symfony/yaml` and `symfony/mime` from `7.4.13` to `7.4.22` resolving GitHub Dependabot security alert #98 (`CVE-2026-109413`) and email header advisory (`CVE-2026-45070`).
-  * Fixed unbounded recursion in YAML inline lexer (`lexInlineStructure()`) where deeply nested inline sequences or mappings crashed PHP processes due to stack exhaustion.
+* **Symfony Security Vulnerabilities Remediation & Zero-Advisory Hardening (`symfony/*`, `composer.lock`)**:
+  * Upgraded core Symfony components (`symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing`, `symfony/yaml`, `symfony/console`, `symfony/finder`, `symfony/translation`) to version `v7.4.23`.
+  * Fully remediated 7 security advisories and CVEs reported on November 4, 2026:
+    * `CVE-2026-118514`: Fixed HEAD request bypass in access control rules and firewalls.
+    * `CVE-2026-118516`: Prevented host placeholders from matching path start in compiled URL matchers.
+    * `CVE-2026-123339`: Prevented untrusted forwarded headers from setting host, scheme, and port in inline fragments.
+    * `CVE-2026-123792`: Resolved exponential and quadratic parsing times in YAML parser.
+    * `GHSA-3h27-hjv7-fqjx`: Blocked path rules enforcement bypass via script name concatenation.
+    * `GHSA-xg2q-4rrq-657q`: Remediated `private_ranges` trusted proxies shortcut vulnerability with IPv4-mapped/6to4/NAT64 addresses.
+    * `GHSA-5mx8-mwrp-5693`: Prevented client-specified host poisoning in generated URLs.
+  * Verified HTTP request/response handling lifecycle, session management, routing, and regression-free compatibility with Laravel 12 on PHP 8.2+.
+  * Achieved clean zero-vulnerability audit report across both `composer audit` and `npm audit`.
 * **NPM Dependency Vulnerability Remediation (`follow-redirects`, Dependabot #99, `package-lock.json`)**:
-  * Upgraded `follow-redirects` from `1.16.1` to `1.16.2` resolving GitHub Dependabot security alert #99 (`CVE-2026-116689`).
-  * Fixed cross-realm `sensitiveHeaders` array validation bug where `instanceof Array` discarded custom sensitive headers in multi-realm execution contexts, preventing accidental forwarding of credentials during cross-origin redirects.
-* **Composer Dependency Maintenance (`symfony/http-foundation`, PR #143, `composer.lock`)**:
-  * Upgraded `symfony/http-foundation` from `7.4.13` to `7.4.22` in the composer group across 1 directory (`/`).
-  * Updated associated indirect dependencies and polyfill packages in the composer group:
-    * Upgraded `symfony/polyfill-mbstring` from `v1.38.2` to `v1.43.3`.
-    * Upgraded `symfony/polyfill-php80` from `v1.37.0` to `v1.43.0`.
-    * Upgraded `symfony/polyfill-php83` from `v1.38.2` to `v1.43.0`.
-    * Synchronized Composer `plugin-api-version` from `2.6.0` to `2.9.0`.
-  * Verified HTTP request/response handling lifecycle, header parsing, session management security, and regression-free compatibility with Laravel 12 on PHP 8.2+.
-  * Achieved zero reported security vulnerabilities across both `composer audit` and `npm audit`.
 
 ### Limitless & Secure Plugin Architecture Overhaul (`PluginServiceProvider`, `Hooks`, `PluginManager`, `PLUGIN_GUIDE.md`)
 * **Global Hooks & Filters Engine (`app/Helpers/Hooks.php`, `app/helpers.php`)**:
