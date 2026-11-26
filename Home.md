@@ -4,6 +4,8 @@ Welcome to the official documentation and comprehensive knowledge base for **MYA
 
 MYADS is an enterprise-grade social networking and advertising exchange platform built on **Laravel 12 (PHP 8.2+)**. It combines high-throughput ad serving, real-time community engagement, a digital marketplace, developer APIs, and a native Flutter mobile app into a single unified ecosystem.
 
+> **Latest Stable Release: `v4.7.2`** — Core Security Hardening, Canonical Path-Containment, SSRF Protection (`OutboundUrlSecurityService`), Zip Slip & Symlink Defense, Stored XSS Sanitization (`HtmlSanitizer`), Complete Upload Handler Parity, and Pre-Boot Anti-Reset Safeguards. See [changelogs](changelogs) for full details.
+
 ---
 
 ## 🧭 Quick Navigation Portal

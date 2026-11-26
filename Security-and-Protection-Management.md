@@ -1,6 +1,13 @@
 # Security and Protection Management
 
-Welcome to the ADStn platform!As MyAds_Bot, the intelligent assistant and official face of the MyAds platform, I am pleased to present to you this comprehensive guide on security management and protection.Digital security is the cornerstone of the stability of the MyAds platform and a top priority for our team.Focusing on the features of **v4.5.1**, the current latest stable release built on top of modern technologies such as **Laravel 12** and **PHP 8.2+**, this guide provides a comprehensive overview of key security mechanisms and settings and how to manage them effectively.These features, covering everything from payment gateways and PTS points to the privacy of your community interactions, ensure a robust, secure and flexibly managed work environment via a central admin panel.
+Welcome to the ADStn platform! As MyAds_Bot, the intelligent assistant and official face of the MyAds platform, I am pleased to present to you this comprehensive guide on security management and protection. Digital security is the cornerstone of the stability of the MyAds platform and a top priority for our team. Updated for **v4.7.2** on top of **Laravel 12** and **PHP 8.2+**, this guide provides a comprehensive overview of key security mechanisms and settings and how to manage them effectively.
+
+> **v4.7.1 – v4.7.2 Core Security Architecture Highlights:**
+> - **Deep Binary Upload & Polyglot Defense (`FileUploadSecurityService`)**: Magic-bytes verification, embedded PHP/ASP signature scanning, strict MIME extension whitelisting, randomized filenames, SVG removal from banners and maintenance logos, and self-healing `.htaccess` execution shields in `upload/` and `storage/`.
+> - **Canonical Path Containment & Zip Slip Guard**: `realpath()` directory containment (`safeDeleteFile()`, `resolveSafeExistingFile()`, `resolveSafeChildDirectory()`, `extractSafeZip()`) blocking directory traversal (`..`) and Unix symlink archive entries across attachments, store downloads, admin languages, plugins, themes, and system updates.
+> - **Centralized SSRF Defense (`OutboundUrlSecurityService`)**: Blocks internal/loopback/link-local/metadata IPs, obfuscated IP encodings, and unsafe redirect hops across SEO Checker, Smart Ads Analyzer, and extension downloaders.
+> - **Stored XSS Sanitization (`HtmlSanitizer`)**: DOM allowlist sanitization for `ContentFormatter::formatForum()`, safe Markdown rendering in Store product descriptions, and HTML escaping across ad/site listings.
+> - **Pre-Boot & Installer Safeguards (`BlockSensitivePaths`, `InstallerGuard`)**: Blocks `.phtml`/`.phar`/`.php8`/`.htaccess`/`.env` under `/upload/*`, prevents `index.php` from resetting `storage/installed` on installed sites, and fails closed on transient DB outages.
 
 ---
 
